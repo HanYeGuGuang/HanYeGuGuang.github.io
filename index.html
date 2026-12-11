@@ -27,8 +27,9 @@
   .card .sub{color:var(--dim);font-size:14px;margin:0 0 14px}
   .card ul{margin:0 0 16px;padding-left:18px;font-size:14.5px;color:var(--dim)}
   .card li{margin:3px 0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
   .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;
-    text-decoration:none;font-size:14.5px;font-weight:600;margin-right:8px;margin-top:auto;align-self:flex-start}
+    text-decoration:none;font-size:14.5px;font-weight:600}
   .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
   img.shot{width:100%;max-height:330px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);margin-bottom:14px;display:block}
   pre{background:#0b0d11;color:#c8d3e5;border:1px solid var(--line);border-radius:10px;
@@ -62,8 +63,10 @@
         <li>多城市时间与日期，支持 +5:30 等非整小时时区</li>
         <li>断网回退本机时间</li>
       </ul>
+      <div class="btns">
       <a class="btn" href="https://github.com/HanYeGuGuang/WorldClock-Win32/releases/latest">下载 exe</a>
       <a class="btn ghost" href="https://github.com/HanYeGuGuang/WorldClock-Win32">源码</a>
+      </div>
     </div>
 
     <div class="card">
@@ -80,8 +83,10 @@
         <li>交互界面 + <code>--once</code> 单次输出</li>
         <li>其他架构用 <code>./build.sh</code> 自行编译</li>
       </ul>
+      <div class="btns">
       <a class="btn" href="https://github.com/HanYeGuGuang/WorldClock-Linux/releases/latest">下载 tar.gz</a>
       <a class="btn ghost" href="https://github.com/HanYeGuGuang/WorldClock-Linux">源码</a>
+      </div>
     </div>
 
     <div class="card wide">
@@ -97,8 +102,10 @@
           <p class="note">IPA 未签名，不能直接安装。需用 AltStore / Sideloadly 以自己的 Apple ID 重签，自签 7 天有效。</p>
         </div>
         <div style="flex:0 0 auto">
-          <a class="btn" href="https://github.com/HanYeGuGuang/WorldClock-iOS/releases/latest">下载 IPA</a>
+          <div class="btns">
+      <a class="btn" href="https://github.com/HanYeGuGuang/WorldClock-iOS/releases/latest">下载 IPA</a>
           <a class="btn ghost" href="https://github.com/HanYeGuGuang/WorldClock-iOS">源码</a>
+      </div>
         </div>
       </div>
     </div>
