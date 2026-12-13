@@ -1,5 +1,9 @@
 name: stars
 # 定时把各仓库的 Star 数写进 stars.json，页面优先读它，避免访客因 api.github.com 未认证限流（60 次/小时）而看到空值
+# 每天检查一次；只有「数字变了」或「stars.json 的 updated 已超过 6 天」才提交（后者是心跳）：
+#  - 平时不产生无意义提交，数字变化最迟次日就会落盘；
+#  - 心跳保证 updated 最多落后约一周，页面据此判断静态数据是否陈旧（>8 天 = 工作流已坏，改走 API 并标记）；
+#  - 心跳提交同时让仓库保持活跃，避免 60 天无活动被 GitHub 停用定时任务。
 #
 # 为什么还要单独“触发 Pages 重建”：
 # 用内置 GITHUB_TOKEN 推送的提交不会触发任何 workflow（防止递归触发），而 Pages 的构建自 2021 年起
@@ -7,7 +11,7 @@ name: stars
 # 但线上站点仍是旧的那一份。这里在提交之后显式调用一次 Pages builds API，强制重建。
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,6 +19,8 @@ permissions:
 concurrency: stars
 jobs:
   stars:
+    # 防止被 fork 后在别人的仓库里乱跑
+    if: github.repository_owner == 'HanYeGuGuang'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,16 +37,21 @@ jobs:
           jq -e 'type == "array" and length > 0' /tmp/raw.json > /dev/null
           jq '{updated: (now | todate), repos: (map({(.full_name): .stargazers_count}) | add)}' /tmp/raw.json > /tmp/stars.new.json
           jq -e '.repos and (.repos | length > 0)' /tmp/stars.new.json > /dev/null
-          # 只比较 repos 部分，数字没变就不提交，避免每 6 小时一次无意义提交
+          # 数字没变且 updated 还新（< 6 天）：不提交
           if [ -f stars.json ] && [ "$(jq -S .repos stars.json)" = "$(jq -S .repos /tmp/stars.new.json)" ]; then
-            echo "no change"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            old=$(date -d "$(jq -r '.updated // empty' stars.json)" +%s 2>/dev/null || echo 0)
+            if [ $(( $(date +%s) - old )) -lt $(( 6 * 86400 )) ]; then
+              echo "no change"
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "数字未变，但 updated 已超过 6 天，提交一次心跳"
           fi
           cp /tmp/stars.new.json stars.json
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add stars.json
+          if git diff --cached --quiet; then echo "nothing to commit"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "chore: update stars.json"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
