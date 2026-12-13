@@ -257,6 +257,8 @@
   .mp-item .t b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mp-item .t span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mp-item.on .t b,.mp-item.on i{color:var(--accent)}
+  .mp-item.bad{opacity:.55;cursor:not-allowed}
+  .mp-item.bad:hover{background:none}
   .mp-item .eq{display:none;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto}
   .mp-item .eq s{display:block;width:2px;background:var(--accent);border-radius:2px;animation:mp-eq .9s ease-in-out infinite}
   .mp-item .eq s:nth-child(2){animation-delay:.3s}
@@ -855,8 +857,28 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
 
   /* 换歌就在这里改：name 歌名 / artist 歌手 / cover 封面图 / url 音频直链 */
   var LIST = [
-    { name: '平凡之路', artist: '朴树', cover: 'music/cover-pingfan.jpg', url: 'music/pingfan-zhilu.ogg' }
+    { name: '平凡之路', artist: '朴树', cover: 'music/cover-pingfan.jpg',
+      url: 'music/pingfan-zhilu.ogg', urlAlt: 'music/pingfan-zhilu.m4a' }
   ];
+
+  /* 多格式兜底：Safari/iOS 不支持 Ogg，自动换 m4a；都不支持时标灰不可点 */
+  var MIME = {
+    ogg: 'audio/ogg; codecs="vorbis"', oga: 'audio/ogg; codecs="vorbis"',
+    m4a: 'audio/mp4; codecs="mp4a.40.2"', mp4: 'audio/mp4; codecs="mp4a.40.2"',
+    mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', webm: 'audio/webm'
+  };
+  var probe = document.createElement('audio');
+  function canPlayUrl(u) {
+    if (!u) return false;
+    var e = (u.split('?')[0].split('.').pop() || '').toLowerCase();
+    return !!probe.canPlayType(MIME[e] || ('audio/' + e));
+  }
+  function srcOf(o) {
+    if (canPlayUrl(o.url)) return o.url;
+    if (o.urlAlt && canPlayUrl(o.urlAlt)) return o.urlAlt;
+    return o.url || o.urlAlt || '';
+  }
+  function playable(o) { return canPlayUrl(o.url) || (o.urlAlt && canPlayUrl(o.urlAlt)); }
 
   var KEY = 'hg_music_1';
   var audio = new Audio();
@@ -882,9 +904,10 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var html = '';
     for (var i = 0; i < LIST.length; i++) {
       var s = LIST[i];
-      html += '<button class="mp-item' + (i === idx ? ' on' : '') + '" data-i="' + i + '">' +
+      var ok = playable(s);
+      html += '<button class="mp-item' + (i === idx ? ' on' : '') + (ok ? '' : ' bad') + '" data-i="' + i + '">' +
         '<i>' + (i + 1) + '</i>' +
-        '<span class="t"><b>' + s.name + '</b><span>' + s.artist + '</span></span>' +
+        '<span class="t"><b>' + s.name + '</b><span>' + (ok ? s.artist : '当前浏览器不支持该格式') + '</span></span>' +
         '<span class="eq"><s></s><s></s><s></s></span></button>';
     }
     elListBox.innerHTML = html;
@@ -911,7 +934,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
 
   function load(i, autoplay) {
     idx = (i + LIST.length) % LIST.length;
-    audio.src = LIST[idx].url;
+    audio.src = srcOf(LIST[idx]);
     elCur.textContent = '0:00'; elDur.textContent = '0:00';
     elSeek.value = 0; fill(elSeek, 0);
     paint();
