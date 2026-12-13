@@ -107,8 +107,13 @@
   .section{font-size:clamp(20px,.7vw + 17px,28px);margin:clamp(38px,4vw,60px) 0 0;letter-spacing:-.3px;grid-column:1/-1}
   .card h2 .tag{font-size:clamp(11.5px,.15vw + 10.8px,12.5px);font-weight:400}
   .topbar{position:fixed;top:0;left:0;right:0;z-index:60;height:56px;border-bottom:1px solid var(--line);
-    background:rgba(15,17,21,.86)}
-  @media (prefers-color-scheme: light){ .topbar{background:rgba(245,246,248,.92)} }
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+  @media (prefers-color-scheme: light){ .topbar{
+      background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.16));
+      border-bottom-color:rgba(255,255,255,.55);
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 24px -18px rgba(23,32,54,.35)} }
   .topbar-inner{max-width:1840px;margin:0 auto;height:100%;display:flex;align-items:center;gap:12px;
     padding:0 clamp(16px,3vw,56px)}
   .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg);font-weight:700;
