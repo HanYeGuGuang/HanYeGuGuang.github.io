@@ -837,7 +837,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
 <!-- 音乐播放器 -->
 <div class="mp" id="mp" aria-label="音乐播放器">
   <div class="mp-bar">
-    <button class="mp-disc" id="mpDisc" aria-label="展开播放器"><img id="mpCover" src="music/cover1.jpg" alt=""></button>
+    <button class="mp-disc" id="mpDisc" aria-label="展开播放器"><img id="mpCover" src="music/pingfan-zhilu.jpg" alt=""></button>
     <div class="mp-meta" id="mpMeta">
       <b id="mpName">所念皆星河</b>
       <span id="mpArtist">CMJ</span>
@@ -877,11 +877,24 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* 换歌就在这里改：name 歌名 / artist 歌手 / cover 封面图 / url 音频直链 */
+  /* 加歌只用写一行：file 音频路径 + name 歌名 + artist 歌手
+     url / urlAlt / cover / lrc 全部按同名自动推导：
+       music/abc.ogg  ->  music/abc.m4a  music/abc.jpg  music/abc.lrc
+     想手动指定就额外写 url / urlAlt / cover / lrc 任一字段覆盖 */
   var LIST = [
-    { name: '平凡之路', artist: '朴树', cover: 'music/cover-pingfan.jpg',
-      url: 'music/pingfan-zhilu.ogg', urlAlt: 'music/pingfan-zhilu.m4a' }
+    { file: 'music/pingfan-zhilu.ogg', name: '平凡之路', artist: '朴树' }
   ];
+
+  function norm(o) {
+    if (!o || !o.file) return o;
+    var base = String(o.file).replace(/\.[a-z0-9]+(\?.*)?$/i, '');
+    o.url = o.url || o.file;
+    o.urlAlt = o.urlAlt || (/m4a$/i.test(o.url) ? '' : base + '.m4a');
+    o.cover = o.cover || base + '.jpg';
+    o.lrc = o.lrc || base + '.lrc';
+    return o;
+  }
+  LIST = LIST.map(norm);
 
   /* 多格式兜底：Safari/iOS 不支持 Ogg，自动换 m4a；都不支持时标灰不可点 */
   var MIME = {
