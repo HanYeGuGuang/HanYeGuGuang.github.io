@@ -198,6 +198,80 @@
   .idcard .qrlink{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:1px;font:inherit;font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
   .idcard .qrlink:hover{text-decoration:underline}
   @media(max-width:520px){ .wrap{padding:22px 14px 48px} .card{border-radius:14px} }
+
+  /* ---------- 音乐播放器 ---------- */
+  .mp{position:fixed;left:16px;bottom:16px;z-index:70;width:min(340px,calc(100vw - 24px));
+    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:0 18px 44px rgba(0,0,0,.28);font-size:13px;line-height:1.4;
+    -webkit-tap-highlight-color:transparent;transition:width .22s ease,box-shadow .22s ease}
+  .mp.playing{box-shadow:0 18px 44px rgba(0,0,0,.34)}
+  .mp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
+  .mp-disc{position:relative;width:46px;height:46px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+    border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
+  .mp-disc img{width:100%;height:100%;object-fit:cover;display:block}
+  .mp-disc::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
+    border-radius:50%;background:var(--card);border:1px solid var(--line)}
+  .mp.playing .mp-disc img{animation:mp-spin 20s linear infinite}
+  @keyframes mp-spin{to{transform:rotate(360deg)}}
+  .mp-meta{min-width:0;flex:1;cursor:default}
+  .mp-meta b{display:block;font-size:13px;font-weight:650;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-meta span{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-ctrl{display:flex;align-items:center;gap:1px;flex:0 0 auto}
+  .mp-ctrl button{border:0;background:none;color:var(--dim);padding:0;cursor:pointer;
+    width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
+    transition:color .15s,background .15s,transform .12s}
+  .mp-ctrl button:hover{color:var(--fg);background:rgba(127,127,127,.14)}
+  .mp-ctrl button:active{transform:scale(.94)}
+  .mp-ctrl svg{width:15px;height:15px;fill:currentColor;display:block}
+  .mp-ctrl button.pri{width:32px;height:32px;background:var(--accent);color:#fff;margin:0 1px}
+  .mp-ctrl button.pri:hover{color:#fff;background:var(--accent);opacity:.9}
+  .mp-ctrl button.pri svg{width:17px;height:17px}
+  .mp-ctrl button.list{color:var(--dim)}
+  .mp-ctrl button.list.on{color:var(--accent)}
+  .mp-progwrap{display:flex;align-items:center;gap:8px;padding:0 12px 9px}
+  .mp-time{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:30px}
+  .mp-time.r{text-align:right}
+  input.mp-range{-webkit-appearance:none;appearance:none;flex:1;height:12px;background:none;margin:0;cursor:pointer;outline:none}
+  input.mp-range::-webkit-slider-runnable-track{height:3px;border-radius:99px;
+    background:linear-gradient(to right,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+  input.mp-range::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
+    background:var(--accent);margin-top:-4px;border:0;box-shadow:0 0 0 1px var(--card)}
+  input.mp-range::-moz-range-track{height:3px;border-radius:99px;background:var(--line)}
+  input.mp-range::-moz-range-progress{height:3px;border-radius:99px;background:var(--accent)}
+  input.mp-range::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--accent)}
+  .mp{display:flex;flex-direction:column}
+  .mp-panel{order:-1;max-height:0;overflow:hidden auto;border-bottom:1px solid transparent;transition:max-height .26s ease}
+  .mp.open .mp-panel{max-height:min(322px,calc(100vh - 190px));border-bottom-color:var(--line)}
+  .mp-tools{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--card);z-index:1}
+  .mp-tools button{border:0;background:none;color:var(--dim);cursor:pointer;padding:2px;display:grid;place-items:center;border-radius:6px}
+  .mp-tools button:hover{color:var(--fg)}
+  .mp-tools button.on{color:var(--accent)}
+  .mp-tools svg{width:14px;height:14px;fill:currentColor}
+  .mp-tools input.mp-range{--p:70%}
+  .mp-item{display:flex;align-items:center;gap:9px;padding:7px 12px;cursor:pointer;color:var(--fg);
+    border:0;background:none;width:100%;text-align:left;font:inherit}
+  .mp-item:hover{background:rgba(127,127,127,.1)}
+  .mp-item i{font-style:normal;font-size:10.5px;color:var(--dim);width:16px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .mp-item .t{min-width:0;flex:1}
+  .mp-item .t b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-item .t span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-item.on .t b,.mp-item.on i{color:var(--accent)}
+  .mp-item .eq{display:none;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto}
+  .mp-item .eq s{display:block;width:2px;background:var(--accent);border-radius:2px;animation:mp-eq .9s ease-in-out infinite}
+  .mp-item .eq s:nth-child(2){animation-delay:.3s}
+  .mp-item .eq s:nth-child(3){animation-delay:.6s}
+  .mp-item.on .eq{display:flex}
+  @keyframes mp-eq{0%,100%{height:3px}50%{height:11px}}
+  .mp.min{width:58px}
+  .mp.min .mp-meta,.mp.min .mp-ctrl,.mp.min .mp-progwrap,.mp.min .mp-panel{display:none}
+  .mp.min .mp-bar{padding:6px}
+  @media (max-width:620px){
+    .mp{left:10px;right:10px;bottom:10px;width:auto}
+    .mp.open .mp-panel{max-height:44vh}
+    .wrap{padding-bottom:120px}
+  }
+  @media (min-width:621px){ .wrap{padding-bottom:clamp(120px,7vw,150px)} }
 </style>
 </head>
 <nav class="topbar" id="top">
@@ -741,6 +815,228 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   links.forEach(function (a) {
     a.addEventListener('click', function () { set(a.dataset.spy); });
   });
+})();
+</script>
+
+<!-- 音乐播放器 -->
+<div class="mp" id="mp" aria-label="音乐播放器">
+  <div class="mp-bar">
+    <button class="mp-disc" id="mpDisc" aria-label="展开播放器"><img id="mpCover" src="music/cover1.jpg" alt=""></button>
+    <div class="mp-meta" id="mpMeta">
+      <b id="mpName">所念皆星河</b>
+      <span id="mpArtist">CMJ</span>
+    </div>
+    <div class="mp-ctrl">
+      <button id="mpPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+      <button id="mpPlay" class="pri" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" id="mpPlayIco"/></svg></button>
+      <button id="mpNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+      <button id="mpListBtn" class="list" aria-label="播放列表"><svg viewBox="0 0 24 24"><path d="M4 6h12v2H4zm0 5h12v2H4zm0 5h8v2H4zm12-1.5l4 2.5-4 2.5z"/></svg></button>
+    </div>
+  </div>
+  <div class="mp-progwrap">
+    <span class="mp-time" id="mpCur">0:00</span>
+    <input class="mp-range" id="mpSeek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+    <span class="mp-time r" id="mpDur">0:00</span>
+  </div>
+  <div class="mp-panel" id="mpPanel">
+    <div class="mp-tools">
+      <button id="mpMode" aria-label="循环模式"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      <button id="mpVolIco" aria-label="音量"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm11.5-1.4a5 5 0 010 8.8v-2.1a3 3 0 000-4.6z"/></svg></button>
+      <input class="mp-range" id="mpVol" type="range" min="0" max="100" value="70" aria-label="音量">
+      <button id="mpMin" aria-label="收起播放器"><svg viewBox="0 0 24 24"><path d="M5 13h14v-2H5z"/></svg></button>
+    </div>
+    <div id="mpItems"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var mp = document.getElementById('mp');
+  if (!mp) return;
+
+  /* 换歌就在这里改：name 歌名 / artist 歌手 / cover 封面图 / url 音频直链 */
+  var LIST = [
+    { name: '星海慢行', artist: '寒夜孤光 · 电子氛围', cover: 'music/cover1.jpg', url: 'music/starlight.m4a' },
+    { name: '雨夜钢琴', artist: '寒夜孤光 · 钢琴独奏', cover: 'music/cover2.jpg', url: 'music/rainy-piano.m4a' },
+    { name: '深夜代码', artist: '寒夜孤光 · Lo-fi',    cover: 'music/cover3.jpg', url: 'music/lofi-night.m4a' }
+  ];
+
+  var KEY = 'hg_music_1';
+  var audio = new Audio();
+  audio.preload = 'metadata';
+  audio.volume = 0.7;
+
+  var idx = 0, mode = 0; // 0 顺序播放 1 单曲循环
+  var $ = function (id) { return document.getElementById(id); };
+  var elCover = $('mpCover'), elName = $('mpName'), elArtist = $('mpArtist');
+  var elPlay = $('mpPlay'), elPlayIco = $('mpPlayIco');
+  var elCur = $('mpCur'), elDur = $('mpDur'), elSeek = $('mpSeek'), elVol = $('mpVol');
+  var elListBox = $('mpItems'), elPanel = $('mpPanel'), elListBtn = $('mpListBtn'), elMode = $('mpMode');
+  var ICON_PLAY = 'M7 4l14 8-14 8z', ICON_PAUSE = 'M6 4h4v16H6zm8 0h4v16h-4z';
+
+  function fmt(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function fill(el, pct) { el.style.setProperty('--p', pct + '%'); }
+
+  function renderList() {
+    var html = '';
+    for (var i = 0; i < LIST.length; i++) {
+      var s = LIST[i];
+      html += '<button class="mp-item' + (i === idx ? ' on' : '') + '" data-i="' + i + '">' +
+        '<i>' + (i + 1) + '</i>' +
+        '<span class="t"><b>' + s.name + '</b><span>' + s.artist + '</span></span>' +
+        '<span class="eq"><s></s><s></s><s></s></span></button>';
+    }
+    elListBox.innerHTML = html;
+  }
+
+  function paint() {
+    var s = LIST[idx];
+    elCover.src = s.cover; elCover.alt = s.name;
+    elName.textContent = s.name; elArtist.textContent = s.artist;
+    elPlayIco.setAttribute('d', audio.paused ? ICON_PLAY : ICON_PAUSE);
+    elPlay.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
+    mp.classList.toggle('playing', !audio.paused);
+    var items = elListBox.querySelectorAll('.mp-item');
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', +items[i].dataset.i === idx);
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: s.name, artist: s.artist, album: '寒夜孤光的歌单',
+          artwork: [{ src: new URL(s.cover, location.href).href, sizes: '200x200', type: 'image/jpeg' }]
+        });
+      } catch (e) {}
+    }
+  }
+
+  function load(i, autoplay) {
+    idx = (i + LIST.length) % LIST.length;
+    audio.src = LIST[idx].url;
+    elCur.textContent = '0:00'; elDur.textContent = '0:00';
+    elSeek.value = 0; fill(elSeek, 0);
+    paint();
+    save();
+    if (autoplay) play();
+  }
+
+  function play() {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { paint(); });
+  }
+  function toggle() { if (audio.paused) play(); else audio.pause(); }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ i: idx, t: audio.currentTime || 0, v: audio.volume, m: mode }));
+    } catch (e) {}
+  }
+
+  /* 事件 */
+  elPlay.addEventListener('click', toggle);
+  $('mpPrev').addEventListener('click', function () { load(idx - 1, true); });
+  $('mpNext').addEventListener('click', function () { load(idx + 1, true); });
+
+  audio.addEventListener('play', paint);
+  audio.addEventListener('pause', function () { paint(); save(); });
+  audio.addEventListener('loadedmetadata', function () {
+    elDur.textContent = fmt(audio.duration);
+    try { if (restore.t > 1) { audio.currentTime = restore.t; restore.t = 0; } } catch (e) {}
+  });
+  audio.addEventListener('timeupdate', function () {
+    if (!audio.duration) return;
+    var pct = audio.currentTime / audio.duration * 100;
+    fill(elSeek, pct);
+    elSeek.value = Math.round(pct * 10);
+    elCur.textContent = fmt(audio.currentTime);
+  });
+  audio.addEventListener('ended', function () {
+    if (mode === 1) { audio.currentTime = 0; play(); }
+    else load(idx + 1, true);
+  });
+  audio.addEventListener('error', function () {
+    elArtist.textContent = '加载失败，点下一首试试';
+    paint2err();
+  });
+  function paint2err() { elPlayIco.setAttribute('d', ICON_PLAY); }
+
+  elSeek.addEventListener('input', function () {
+    if (!audio.duration) return;
+    var pct = elSeek.value / 10;
+    fill(elSeek, pct);
+    elCur.textContent = fmt(audio.duration * pct / 100);
+  });
+  elSeek.addEventListener('change', function () {
+    if (audio.duration) audio.currentTime = audio.duration * (elSeek.value / 1000);
+  });
+
+  /* 播放列表 */
+  elListBtn.addEventListener('click', function () {
+    var open = mp.classList.toggle('open');
+    elListBtn.classList.toggle('on', open);
+  });
+  elListBox.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.mp-item') : null;
+    if (!b) return;
+    var i = +b.dataset.i;
+    if (i === idx) toggle(); else load(i, true);
+  });
+
+  /* 音量 */
+  elVol.addEventListener('input', function () {
+    audio.volume = elVol.value / 100;
+    fill(elVol, elVol.value);
+    save();
+  });
+
+  /* 循环模式 */
+  elMode.addEventListener('click', function () {
+    mode = mode ? 0 : 1;
+    elMode.classList.toggle('on', mode === 1);
+    elMode.setAttribute('aria-label', mode ? '单曲循环' : '顺序播放');
+    elMode.title = mode ? '单曲循环' : '顺序播放';
+    save();
+  });
+
+  /* 收起/展开 */
+  $('mpMin').addEventListener('click', function (e) { e.stopPropagation(); mp.classList.add('min'); });
+  $('mpDisc').addEventListener('click', function () {
+    if (mp.classList.contains('min')) { mp.classList.remove('min'); return; }
+    toggle();
+  });
+
+  /* 键盘 */
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space' && !mp.classList.contains('min')) { e.preventDefault(); toggle(); }
+  });
+
+  /* 恢复上次进度 */
+  var restore = { i: 0, t: 0, v: 0.7, m: 0 };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var o = JSON.parse(raw); if (o && typeof o.i === 'number') restore = { i: o.i % LIST.length, t: o.t || 0, v: typeof o.v === 'number' ? o.v : 0.7, m: o.m ? 1 : 0 }; }
+  } catch (e) {}
+
+  audio.volume = restore.v; elVol.value = Math.round(restore.v * 100); fill(elVol, restore.v * 100);
+  mode = restore.m; elMode.classList.toggle('on', mode === 1);
+  elMode.title = mode ? '单曲循环' : '顺序播放';
+
+  renderList();
+  load(restore.i, false);
+  if (restore.t > 1) audio.addEventListener('canplay', function once() {
+    try { audio.currentTime = restore.t; } catch (e) {}
+    audio.removeEventListener('canplay', once);
+  });
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', play);
+    navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+    navigator.mediaSession.setActionHandler('previoustrack', function () { load(idx - 1, true); });
+    navigator.mediaSession.setActionHandler('nexttrack', function () { load(idx + 1, true); });
+  }
 })();
 </script>
 
