@@ -26,12 +26,17 @@
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:72px; }
   body{margin:0;padding-top:56px;background:var(--bg);color:var(--fg);
     font:500 clamp(15px,.35vw + 13.6px,17.5px)/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-  body::before{content:"";position:fixed;inset:-6%;z-index:-1;pointer-events:none;
-    background:var(--bg-img) center/cover no-repeat;
+  body::before{content:"";position:fixed;inset:-6%;z-index:-2;pointer-events:none;
+    background-image:var(--veil),var(--bg-img);
+    background-position:center,center;
+    background-size:cover,cover;
+    background-repeat:no-repeat,no-repeat;
     filter:var(--bg-blur);
     transform:translateZ(0);
     will-change:transform}
-  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--veil)}
+  /* 星座粒子网络底纹（仿 xcnahida.cn Floating Particles / network）
+     位于背景图与蒙版之上、所有内容之下 */
+  #netCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
   .wrap{width:100%;max-width:1840px;margin:0 auto;
     padding:clamp(26px,3.4vw,56px) clamp(16px,3vw,56px) clamp(40px,5vw,80px)}
   .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1vw,12px);margin:0 0 clamp(26px,3vw,40px);padding-bottom:clamp(20px,2.4vw,32px);border-bottom:1px solid var(--line)}
