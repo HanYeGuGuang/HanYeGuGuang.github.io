@@ -27,7 +27,7 @@
 <body>
 <canvas id="netCanvas" aria-hidden="true"></canvas>
 <canvas id="sparkCanvas" aria-hidden="true"></canvas>
-<nav class="topbar" id="top">
+<nav class="topbar" id="top" aria-label="主导航">
   <div class="topbar-inner">
     <button class="tb-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.6h18v2.2H3zM3 10.9h18v2.2H3zM3 16.2h18v2.2H3z"/></svg></button>
     <a class="brand" href="#top" aria-label="寒夜孤光的个人博客"><img src="avatar.webp" alt="头像" width="26" height="26"><span>寒夜孤光</span></a>
@@ -36,14 +36,14 @@
 </nav>
 
 <div class="menu-mask" id="menuMask"></div>
-<aside class="menu-panel" id="siteMenu" aria-hidden="true" aria-label="站点导航">
+<aside class="menu-panel" id="siteMenu" aria-label="站点导航">
   <div class="menu-top">
     <span class="menu-title">导航</span>
     <button class="menu-x" id="menuClose" type="button" aria-label="关闭菜单">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 4.8 12 10.6l5.8-5.8 1.4 1.4L13.4 12l5.8 5.8-1.4 1.4L12 13.4l-5.8 5.8-1.4-1.4L10.6 12 4.8 6.2z"/></svg>
     </button>
   </div>
-  <nav class="navlinks">
+  <nav class="navlinks" aria-label="页面目录">
       <a href="#worldclock" data-spy="worldclock">世界时钟</a>
       <a href="#vpn" data-spy="vpn">VPN 检测</a>
       <a href="#ip" data-spy="ip">IP 查询</a>
@@ -61,7 +61,7 @@
   </div>
 </aside>
 
-<div class="search-layer" id="searchLayer" aria-hidden="true">
+<div class="search-layer" id="searchLayer">
   <div class="search-card" role="dialog" aria-modal="true" aria-label="站内搜索">
     <div class="search-row">
       <span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 3a7.6 7.6 0 0 1 5.94 12.34l4.36 4.36-1.56 1.56-4.36-4.36A7.6 7.6 0 1 1 10.6 3Zm0 2.3a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6Z"/></svg></span>
