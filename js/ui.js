@@ -1,0 +1,87 @@
+/* 公共工具 + 二维码弹窗 + 点击复制 */
+(function () {
+  var HG = window.HG = window.HG || {};
+
+  /* 轻提示 */
+  var toastEl = null, toastTimer = 0;
+  HG.toast = function (msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+  };
+
+  /* 复制到剪贴板（返回 Promise，失败也 resolve(false)） */
+  HG.copy = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
+    var t = document.createElement('textarea'), ok = false;
+    t.value = text; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    return Promise.resolve(ok);
+  };
+
+  /* 弹窗焦点管理：打开时聚焦、Tab 循环、关闭后还原焦点 */
+  HG.trapFocus = function (box, e) {
+    if (e.key !== 'Tab') return;
+    var f = [].slice.call(box.querySelectorAll('a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])'))
+      .filter(function (n) { return n.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
+  /* 二维码弹窗 */
+  var modal = document.getElementById('wxModal');
+  if (modal) {
+    var img = document.getElementById('qrImg'), title = document.getElementById('qrTitle'),
+        note = document.getElementById('qrNote'), box = modal.querySelector('.modal-box'),
+        closeBtn = modal.querySelector('.modal-x'), lastFocus = null;
+    var hide = function () {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    [].forEach.call(document.querySelectorAll('[data-qr]'), function (el) {
+      el.addEventListener('click', function () {
+        lastFocus = el;
+        img.src = el.dataset.qr;
+        title.textContent = el.dataset.title || '扫码添加';
+        note.textContent = el.dataset.note || '';
+        modal.hidden = false;
+        closeBtn.focus();
+      });
+    });
+    modal.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) hide(); });
+    document.addEventListener('keydown', function (e) {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') hide(); else HG.trapFocus(box, e);
+    });
+  }
+
+  /* 点击复制 */
+  [].forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      HG.copy(btn.dataset.copy).then(function (ok) {
+        var span = btn.querySelector('span');
+        if (!span) return;
+        var old = span.dataset.old || span.textContent;
+        span.dataset.old = old;
+        span.textContent = ok ? btn.dataset.label + ' 已复制，去 App 里粘贴添加' : '复制失败，请手动选择：' + btn.dataset.copy;
+        btn.classList.toggle('copied', ok);
+        setTimeout(function () { span.textContent = old; btn.classList.remove('copied'); }, 1800);
+      });
+    });
+  });
+})();
