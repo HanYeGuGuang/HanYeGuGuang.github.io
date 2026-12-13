@@ -1,0 +1,19 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: JS 语法检查
+        run: |
+          for f in js/*.js ip-please/*.js; do node --check "$f"; done
+          cp worker/worker.js /tmp/worker.mjs && node --check /tmp/worker.mjs
+      - name: HTML 标签配对 / 重复 id / 本地资源（含 / 开头的绝对路径）检查
+        run: python3 scripts/check_html.py index.html 404.html ip-please/index.html
+      - name: 严格 CSP 防回流（脚本白名单 + 无内联事件）
+        run: scripts/check_csp.sh index.html 404.html
+      - name: html-validate
+        run: npx --yes html-validate@8 index.html 404.html
