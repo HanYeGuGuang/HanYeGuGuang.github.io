@@ -62,3 +62,9 @@ MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材
 若这一步报 403/404，按顺序检查：仓库 Settings → Pages 是否已经启用并在用分支发布；workflow 顶部 `permissions` 是否包含 `pages: write`；组织策略是否禁止该权限。实在不行可以退到两个替代方案：把推送改用个人访问令牌（fine-grained token，Contents: Read/Write），或干脆删掉 `stars` workflow、让页面只走 API + 缓存 + 失败提示。
 
 验证方法：跑完 workflow 后打开 `https://hanyeguguang.github.io/stars.json`，看 `updated` 字段是否变成刚才的时间（Pages 有 `cache-control: max-age=600`，必要时加随机 query）。
+
+## 点击特效
+
+首页的点击爆发 / 鼠标拖尾效果来自 [VanillaNahida/BA-Spark-Cursor](https://github.com/VanillaNahida/BA-Spark-Cursor)（GPL-3.0），粒子逻辑源自 [DoomVoss/BASpark](https://github.com/DoomVoss/BASpark)。代码以 `js/spark.js` 自托管（不走 CDN，符合页面 `script-src 'self'` 的 CSP），`#sparkCanvas` 的定位样式写在 `style.css` 末尾。
+
+与上游的唯一差异：系统开启「减弱动态效果」（`prefers-reduced-motion: reduce`）时不初始化特效；同时 CSS 里直接隐藏了画布。想调颜色可以在 `js/spark.js` 末尾调用 `window.updateColor('45,175,255')`，可调缩放/速度的接口是 `window.updateEffectSettings(scale, opacity, trailSpeed, clickSpeed)`。
