@@ -2,29 +2,25 @@
     --bg:#0f1115; --card:#171a21; --line:#252a34; --fg:#e6e9ef; --dim:#9aa3b2;
     --accent:#5b8def; --ok:#3ecf8e;
     /* 液态玻璃（iOS 26 风格）*/
-    --glass-fill:linear-gradient(158deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07));
+    --glass-fill:linear-gradient(158deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 38%,rgba(255,255,255,.012) 62%,rgba(255,255,255,.06));
     --glass-edge:rgba(255,255,255,.16);
     --glass-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),
       inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(255,255,255,.06),
       0 20px 44px -20px rgba(0,0,0,.62),0 3px 10px -4px rgba(0,0,0,.35);
     --bg-img:url("bg-wide.jpg");
     --bg-blur:none;
-    --veil:none;
-    --veil-blur:blur(16px) saturate(112%);
-    --veil-tint:rgba(10,12,17,.58);
+    --veil:linear-gradient(180deg,rgba(12,14,19,.50),rgba(12,14,19,.64));
   }
   @media (prefers-color-scheme: light){
     :root{ --bg:#eef1f6; --card:#fff; --line:#e5e7eb; --fg:#16181d; --dim:#6b7280; --accent:#2f6fe4;
-      --glass-fill:linear-gradient(158deg,rgba(255,255,255,.20),rgba(255,255,255,.09) 40%,rgba(255,255,255,.06) 64%,rgba(255,255,255,.15));
-      --glass-edge:rgba(255,255,255,.95);
+      --glass-fill:linear-gradient(158deg,rgba(255,255,255,.14),rgba(255,255,255,.06) 40%,rgba(255,255,255,.03) 64%,rgba(255,255,255,.10));
+      --glass-edge:rgba(255,255,255,.85);
       --glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.55),
         inset 1px 0 0 rgba(255,255,255,.7),inset -1px 0 0 rgba(255,255,255,.7),
         0 18px 40px -22px rgba(23,32,54,.28),0 2px 8px -3px rgba(23,32,54,.14);
       --bg-img:url("bg-wide.jpg");
       --bg-blur:none;
-      --veil:none;
-      --veil-blur:blur(18px) saturate(112%);
-      --veil-tint:rgba(255,255,255,.02); }
+      --veil:linear-gradient(180deg,rgba(250,251,253,.26),rgba(250,251,253,.40)); }
   }
   *{box-sizing:border-box}
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:72px; }
@@ -35,9 +31,7 @@
     filter:var(--bg-blur);
     transform:translateZ(0);
     will-change:transform}
-  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:var(--veil-tint);
-    -webkit-backdrop-filter:var(--veil-blur);backdrop-filter:var(--veil-blur)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--veil)}
   .wrap{width:100%;max-width:1840px;margin:0 auto;
     padding:clamp(26px,3.4vw,56px) clamp(16px,3vw,56px) clamp(40px,5vw,80px)}
   .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1vw,12px);margin:0 0 clamp(26px,3vw,40px);padding-bottom:clamp(20px,2.4vw,32px);border-bottom:1px solid var(--line)}
@@ -69,10 +63,10 @@
   .grid{display:grid;gap:clamp(14px,1.4vw,24px);margin-top:clamp(22px,2.4vw,36px);
     grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
   .wide{grid-column:1/-1}
-  .card{position:relative;background:var(--glass-fill),var(--card);border:1px solid var(--glass-edge);
+  .card{position:relative;background:var(--glass-fill);border:1px solid var(--glass-edge);
     border-radius:22px;padding:clamp(18px,1.3vw,26px);display:flex;flex-direction:column;align-self:start;
     box-shadow:var(--glass-shadow);
-    -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.04);backdrop-filter:blur(24px) saturate(180%) brightness(1.04);
+    -webkit-backdrop-filter:blur(30px) saturate(165%) brightness(1.06);backdrop-filter:blur(30px) saturate(165%) brightness(1.06);
     transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
   .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 28%,transparent 72%,rgba(255,255,255,.05));
