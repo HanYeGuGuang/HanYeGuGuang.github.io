@@ -16,8 +16,8 @@
 | `worker/` | Cloudflare Worker：设备码登录代理，独立部署，见 `worker/worker.js` 顶部说明 |
 | `ip-please/` | IP, PLEASE 小游戏镜像（原作者 ctnyanya，MIT），独立的 LICENSE |
 | `scripts/check_html.py` | HTML 标签配对、重复 id、本地资源引用检查（`/` 开头的绝对路径按仓库根解析） |
-| `scripts/check_csp.sh` | 严格 CSP 防回流：只允许 `<script src="…" defer></script>`，禁止内联事件 |
-| `stars.json` | 由 `.github/workflows/stars.yml` 每 6 小时生成的 Star 数；页面优先读它，缺失或失败时才直连 GitHub API |
+|  `scripts/check_csp.sh` | 严格 CSP 防回流：只允许 `<script src="…" defer></script>`，禁止内联事件 |
+| `stars.json` | 由 `.github/workflows/stars.yml` 每天检查并按需更新的 Star 数；页面优先读它，缺失或失败时才直连 GitHub API |
 
 ## 本地预览
 
@@ -54,6 +54,8 @@ MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材
 1. 先读本地缓存（1 小时）→ 2. 读站内 `stars.json` → 3. 直连 GitHub API。
 全部失败时显示 “–”，按钮会带 `data-state="error"`（虚线边框）和悬停提示，写明原因（如限流恢复时间）；显示的是缓存旧值时为 `data-state="stale"`。
 首次启用：到 GitHub → Actions → `stars` → Run workflow 手动跑一次，生成第一份 `stars.json`。
+
+`stars.json` 的更新策略：`stars` 工作流每天检查一次，**只有数字变了、或 `updated` 已超过 6 天（心跳）才提交**，所以平时没有无意义提交，数字变化最迟次日落盘。页面把 `updated` 超过 8 天（或缺失）视为陈旧——这意味着工作流已经停了——此时改为优先走 API；API 也失败时仍显示静态值，但标为 `data-state="stale"` 并在提示里写明更新时间。心跳提交同时让仓库保持活跃，避免 60 天无活动被 GitHub 停用定时任务。`stars` 任务带 `repository_owner` 守卫，fork 后不会运行。
 
 关于发布：**用内置 `GITHUB_TOKEN` 推送的提交不会触发 Pages 构建**（GitHub 为防止递归，规定 `GITHUB_TOKEN` 产生的事件不新建 workflow 运行；而 Pages 的构建自 2021 年起本身就是 `pages build and deployment` 这个 workflow）。所以 `stars.yml` 在提交之后会显式调用 `POST /repos/{owner}/{repo}/pages/builds` 触发一次重建，为此申请了 `pages: write` 权限。
 
