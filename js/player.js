@@ -13,6 +13,14 @@
     { file: 'music/pingfan-zhilu.ogg', name: '平凡之路', artist: '朴树' }
   ];
 
+  /* 歌单来源：MetingJS 兼容接口（custom-meting-api 的 /api/playlist 就是这种格式，
+     返回 { success, period, data:[{ name, artist, url, pic, lrc }] }）。
+     默认读同站的 playlist.json，想接自己的服务就改成 https://<域名>/api/playlist，
+     同时在 index.html 的 CSP connect-src 里加上这个域名，否则会被拦。
+     接口不可用时自动退回上面这份本地歌单。 */
+  var PLAYLIST_API = 'playlist.json';
+  var DEFAULT_COVER = 'music/pingfan-zhilu.jpg';
+
   function norm(o) {
     if (!o || !o.file) return o;
     var base = String(o.file).replace(/\.[a-z0-9]+(\?.*)?$/i, '');
@@ -39,9 +47,13 @@
   function srcOf(o) {
     if (canPlayUrl(o.url)) return o.url;
     if (o.urlAlt && canPlayUrl(o.urlAlt)) return o.urlAlt;
+    if (o.trusted && o.url) return o.url;
     return o.url || o.urlAlt || '';
   }
-  function playable(o) { return canPlayUrl(o.url) || (o.urlAlt && canPlayUrl(o.urlAlt)); }
+  function playable(o) {
+    if (o.trusted && o.url) return true;
+    return canPlayUrl(o.url) || (o.urlAlt && canPlayUrl(o.urlAlt));
+  }
 
   /* ---------- 歌词 ---------- */
   var elLyr = $('mpLyric');
@@ -99,6 +111,12 @@
     lyrFor = i; lyr = []; lyrAt = -1;
     elLyr.innerHTML = '<div class="none">歌词加载中…</div>';
     var my = ++lyrSeq, url = lrcUrlOf(LIST[i]);
+    /* 接口把歌词正文直接塞进 lrc 字段时，不用再发一次请求 */
+    if (LIST[i].lrcText) {
+      lyr = parseLRC(LIST[i].lrcText);
+      paintLyric(); lyrAt = -1; syncLyric(true);
+      return;
+    }
     var done = function (txt) {
       if (my !== lyrSeq) return;
       lyr = parseLRC(txt);
@@ -144,6 +162,7 @@
   audio.volume = 0.7;
 
   var idx = 0, mode = 0; // 0 顺序播放 1 单曲循环
+  var started = false;   // 用户是否已经主动播放过（决定接口歌单要不要覆盖当前队列）
   var elCover = $('mpCover'), elName = $('mpName'), elArtist = $('mpArtist');
   var elPlay = $('mpPlay'), elPlayIco = $('mpPlayIco');
   var elCur = $('mpCur'), elDur = $('mpDur'), elSeek = $('mpSeek'), elVol = $('mpVol');
@@ -201,6 +220,7 @@
   }
 
   function play() {
+    started = true;
     var p = audio.play();
     if (p && p.catch) p.catch(function () { paint(); });
   }
@@ -316,6 +336,46 @@
 
   renderList();
   load(restore.i, false);
+
+  /* ---------- 拉取 Meting 兼容歌单（custom-meting-api 格式） ---------- */
+  function mapApiItem(o) {
+    var lrc = String(o.lrc == null ? '' : o.lrc).trim();
+    var lrcIsUrl = /^(https?:)?\/\//i.test(lrc) || /^[^\s\[\]]+\.lrc(\?.*)?$/i.test(lrc);
+    return {
+      name: o.name || '未知曲目',
+      artist: o.artist || '',
+      url: o.url || '',
+      urlAlt: '',
+      cover: o.pic || DEFAULT_COVER,
+      lrc: lrcIsUrl ? lrc : '',
+      lrcText: lrcIsUrl ? '' : lrc,
+      trusted: true
+    };
+  }
+
+  function boot() {
+    if (!window.fetch || !PLAYLIST_API) return;
+    fetch(PLAYLIST_API, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        var rows = (d && (d.data || d.songs || d.list)) || (Array.isArray(d) ? d : []);
+        var items = [], i, it;
+        for (i = 0; i < rows.length; i++) {
+          if (!rows[i]) continue;
+          it = mapApiItem(rows[i]);
+          if (it.url) items.push(it);
+        }
+        if (!items.length) return;
+        if (started) return;            // 已经在放本地曲目，就不中途换队列
+        LIST.length = 0;
+        Array.prototype.push.apply(LIST, items);
+        idx = 0;
+        renderList();
+        load(idx, false);
+      })
+      .catch(function () { /* 接口不可用：继续用本地歌单 */ });
+  }
+  boot();
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', play);
