@@ -54,6 +54,10 @@
     });
   }
 
+  /* 初始把抽屉与搜索层对辅助技术隐藏（样式上已 visibility:hidden） */
+  if (menuPanel) menuPanel.setAttribute('aria-hidden', 'true');
+  if (searchLayer) searchLayer.setAttribute('aria-hidden', 'true');
+
   /* ---------- 搜索索引 ---------- */
   function textOf(el) {
     var c = el.cloneNode(true);
