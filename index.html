@@ -200,6 +200,17 @@
   @media(max-width:520px){ .wrap{padding:22px 14px 48px} .card{border-radius:14px} }
 
   /* ---------- 音乐播放器 ---------- */
+  /* IP 查询 */
+  .ip-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+  .ip-addr{font-size:clamp(21px,2.4vw,30px);font-weight:700;letter-spacing:.01em;
+    font-variant-numeric:tabular-nums;word-break:break-all}
+  .ip-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .ip-btns .btn{padding:7px 15px;font-size:12.5px;cursor:pointer;border-radius:9px;line-height:1.4}
+  .ip-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px 12px;margin:14px 0 0;padding:0}
+  .ip-meta div{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  .ip-meta dt{font-size:11px;color:var(--dim);margin:0 0 3px}
+  .ip-meta dd{margin:0;font-size:13px;color:var(--fg);word-break:break-all;font-variant-numeric:tabular-nums}
+  .ip-note{margin:12px 0 0;font-size:11.5px;color:var(--dim)}
   /* 小游戏 */
   .snake-card{display:flex;flex-direction:row;gap:30px;align-items:center}
   .snake-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
@@ -326,6 +337,7 @@
     <div class="navlinks">
       <a href="#worldclock" data-spy="worldclock">世界时钟</a>
       <a href="#vpn" data-spy="vpn">VPN 检测</a>
+      <a href="#ip" data-spy="ip">IP 查询</a>
       <a href="#archive" data-spy="archive">归档</a>
       <a href="#game" data-spy="game">游戏</a>
       <a href="#contact" data-spy="contact">联系作者</a>
@@ -456,6 +468,25 @@
         <a class="btn" href="https://github.com/HanYeGuGuang/VpnLeakCheck/releases/latest">下载 APK</a>
         <a class="btn ghost" href="https://github.com/HanYeGuGuang/VpnLeakCheck">源码</a>
       </div>
+    </div>
+  </div>
+
+  <h2 class="section" id="ip">IP 查询</h2>
+  <div class="grid">
+    <div class="card wide">
+      <div>
+        <h2>我的 IP <span class="tag">实时</span></h2>
+        <p class="sub">打开页面自动查询当前出口 IP 与归属地，切换 VPN 后点「刷新」即可对比 · 思路参考 GitHub 上的 <a href="https://github.com/byjake/theIPplease" target="_blank" rel="noopener">theIPplease</a></p>
+      </div>
+      <div class="ip-line">
+        <span class="ip-addr" id="ipAddr">查询中…</span>
+        <span class="ip-btns">
+          <button class="btn ghost" type="button" id="ipCopy">复制 IP</button>
+          <button class="btn ghost" type="button" id="ipRefresh">刷新</button>
+        </span>
+      </div>
+      <dl class="ip-meta" id="ipMeta"></dl>
+      <p class="ip-note" id="ipNote">数据来自 ipwho.is（免费接口，仅供参考）；仅显示浏览器直连的出口，经过代理时看到的是代理 IP。</p>
     </div>
   </div>
 
@@ -1259,6 +1290,132 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
     navigator.mediaSession.setActionHandler('previoustrack', function () { load(idx - 1, true); });
     navigator.mediaSession.setActionHandler('nexttrack', function () { load(idx + 1, true); });
   }
+})();
+</script>
+
+<script>
+/* IP 查询 */
+(function () {
+  var elAddr = document.getElementById('ipAddr');
+  if (!elAddr) return;
+  var elMeta = document.getElementById('ipMeta'), elNote = document.getElementById('ipNote');
+  var btnCopy = document.getElementById('ipCopy'), btnRefresh = document.getElementById('ipRefresh');
+  var lastIP = '';
+
+  function cname(code) {
+    if (!code) return '';
+    try {
+      if (window.Intl && Intl.DisplayNames) {
+        var n = new Intl.DisplayNames(['zh-CN'], { type: 'region' }).of(code);
+        if (n) return n;
+      }
+    } catch (e) {}
+    return code;
+  }
+
+  function setMeta(pairs) {
+    var html = '';
+    for (var i = 0; i < pairs.length; i++) {
+      if (!pairs[i][1]) continue;
+      html += '<div><dt>' + pairs[i][0] + '</dt><dd>' + pairs[i][1] + '</dd></div>';
+    }
+    elMeta.innerHTML = html;
+  }
+
+  function render(o) {
+    lastIP = o.ip || '';
+    elAddr.textContent = lastIP || '未知';
+    setMeta([
+      ['类型', o.ip && o.ip.indexOf(':') >= 0 ? 'IPv6' : 'IPv4'],
+      ['归属地', o.geo],
+      ['运营商 / ASN', o.isp],
+      ['时区', o.tz],
+      ['经纬度', o.loc],
+      ['国别', o.country]
+    ]);
+    elNote.textContent = '查询于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) +
+      ' · 数据来自公开 IP 接口（免费额度，仅供参考）；连 VPN / 代理时这里显示的是出口 IP。';
+  }
+
+  /* 多接口依次尝试：ipwho.is -> ipinfo.io -> 仅取 IP */
+  function getJSON(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 6000) : null;
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+
+  function viaIpwho() {
+    return getJSON('https://ipwho.is/', 6000).then(function (d) {
+      if (!d || d.success === false || !d.ip) throw new Error('bad');
+      var c = d.connection || {}, tz = d.timezone || {};
+      return {
+        ip: d.ip,
+        geo: [cname(d.country_code) || d.country, d.region, d.city].filter(Boolean).join(' · '),
+        isp: [c.isp || c.org, c.asn ? 'AS' + c.asn : ''].filter(Boolean).join(' · '),
+        tz: tz.id ? tz.id + (tz.utc ? '（' + tz.utc + '）' : '') : '',
+        loc: d.latitude && d.longitude ? (+d.latitude).toFixed(3) + ', ' + (+d.longitude).toFixed(3) : '',
+        country: d.country_code ? (d.flag && d.flag.emoji ? d.flag.emoji + ' ' : '') + cname(d.country_code) : ''
+      };
+    });
+  }
+
+  function viaIpinfo() {
+    return getJSON('https://ipinfo.io/json', 6000).then(function (d) {
+      if (!d || !d.ip) throw new Error('bad');
+      var loc = (d.loc || '').replace(',', ', ');
+      return {
+        ip: d.ip,
+        geo: [cname(d.country) || d.country, d.region, d.city].filter(Boolean).join(' · '),
+        isp: d.org || '',
+        tz: d.timezone || '',
+        loc: loc,
+        country: d.country ? cname(d.country) : ''
+      };
+    });
+  }
+
+  function viaIpify() {
+    return getJSON('https://api.ipify.org?format=json', 6000).then(function (d) {
+      if (!d || !d.ip) throw new Error('bad');
+      return { ip: d.ip, geo: '', isp: '', tz: '', loc: '', country: '' };
+    });
+  }
+
+  function load() {
+    elAddr.textContent = '查询中…';
+    elNote.textContent = '正在向接口查询…';
+    var chain = [viaIpwho, viaIpinfo, viaIpify], i = 0;
+    function next() {
+      if (i >= chain.length) {
+        elAddr.textContent = '查询失败';
+        elNote.textContent = '接口暂时不可用（可能被网络或浏览器拦截），点「刷新」重试。';
+        return;
+      }
+      chain[i++]().then(render).catch(function () { next(); });
+    }
+    next();
+  }
+
+  btnRefresh.addEventListener('click', load);
+  btnCopy.addEventListener('click', function () {
+    if (!lastIP) return;
+    var done = function () {
+      var old = btnCopy.textContent;
+      btnCopy.textContent = '已复制';
+      setTimeout(function () { btnCopy.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastIP).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = lastIP; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+  });
+
+  load();
 })();
 </script>
 
