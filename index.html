@@ -49,6 +49,7 @@
   a{color:inherit}
   .contact{grid-column:1/-1;margin-top:clamp(12px,1.4vw,20px)}
   .contact h2{font-size:clamp(19px,1.3vw + 8px,25px);letter-spacing:-.01em;margin:0 0 clamp(14px,1.6vw,20px)}
+  .links>*{align-self:start}
   .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(10px,1vw,14px)}
   .links a{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);text-decoration:none;transition:border-color .15s,transform .15s}
   .links a:hover{border-color:var(--accent);transform:translateY(-2px)}
@@ -59,6 +60,11 @@
   .links button b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--text);font-weight:600}
   .links button span{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim);word-break:break-all}
   .links button.copied{border-color:#22c55e}
+  .qr-card{display:flex;flex-direction:column;gap:9px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);text-decoration:none;transition:border-color .15s,transform .15s}
+  .qr-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .qr-card b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--text)}
+  .qr-card img{width:clamp(118px,9.5vw,150px);height:auto;border-radius:8px;display:block;background:#fff}
+  .qr-card span{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim)}
   @media(max-width:520px){ .wrap{padding:22px 14px 48px} .card{border-radius:14px} }
 </style>
 </head>
@@ -222,6 +228,11 @@
         <b>微信</b>
         <span>HanYeGuGuang · 点击复制</span>
       </button>
+      <a class="qr-card" href="https://u.wechat.com/EJQReTBd7r8lHRiTvTWa-0s?s=3" target="_blank" rel="noopener">
+        <b>微信扫码</b>
+        <img src="wechat-qr.png" alt="微信二维码">
+        <span>扫码添加好友</span>
+      </a>
     </div>
   </section>
 
