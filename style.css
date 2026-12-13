@@ -206,6 +206,12 @@
   .links button b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--fg);font-weight:600}
   .links button span{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim);word-break:break-all}
   .links button.copied{border-color:#22c55e}
+  .links>a,.links>button{background:var(--glass-fill);border:1px solid var(--glass-edge);border-radius:16px;
+    box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .links>a,.links>button{background:var(--card);border-color:var(--line)}
+  }
   .modal{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
   .modal[hidden]{display:none}
   .modal-mask{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
@@ -215,7 +221,14 @@
   .modal-box p{margin:0;font-size:13px;color:var(--dim)}
   .modal-x{position:absolute;top:10px;right:12px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
   .modal-x:hover{background:rgba(127,127,127,.14);color:var(--fg)}
-  .idcard{display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);transition:border-color .15s,transform .15s}
+  .idcard{display:flex;flex-direction:column;gap:7px;background:var(--glass-fill);border:1px solid var(--glass-edge);
+    border-radius:16px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);
+    box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+    transition:border-color .15s,transform .15s,box-shadow .15s}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .idcard{background:var(--card);border-color:var(--line)}
+  }
   .idcard:hover{border-color:var(--accent);transform:translateY(-2px)}
   .idcard b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--fg)}
   .idcard .copy{display:block;text-align:left;font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--dim);font-size:clamp(12.5px,.2vw + 11.8px,13.5px);word-break:break-all}
@@ -239,16 +252,17 @@
   .ip-note{margin:12px 0 0;font-size:11.5px;color:var(--dim)}
   /* ---------- 音乐播放器 ---------- */
   .mp{position:fixed;left:16px;bottom:16px;z-index:70;width:min(340px,calc(100vw - 24px));
-    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 44px rgba(0,0,0,.28);font-size:13px;line-height:1.4;
+    background:var(--glass-fill);border:1px solid var(--glass-edge);border-radius:20px;overflow:hidden;
+    -webkit-backdrop-filter:blur(30px) saturate(175%);backdrop-filter:blur(30px) saturate(175%);
+    box-shadow:var(--glass-shadow),0 18px 44px -18px rgba(0,0,0,.45);font-size:13px;line-height:1.4;
     -webkit-tap-highlight-color:transparent;transition:width .22s ease,box-shadow .22s ease}
-  .mp.playing{box-shadow:0 18px 44px rgba(0,0,0,.34)}
+  .mp.playing{box-shadow:var(--glass-shadow),0 22px 52px -18px rgba(0,0,0,.5)}
   .mp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
   .mp-disc{position:relative;width:46px;height:46px;flex:0 0 auto;border-radius:50%;overflow:hidden;
     border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
   .mp-disc img{width:100%;height:100%;object-fit:cover;display:block}
   .mp-disc::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
-    border-radius:50%;background:var(--card);border:1px solid var(--line)}
+    border-radius:50%;background:rgba(127,127,127,.35);border:1px solid rgba(255,255,255,.35)}
   .mp.playing .mp-disc img{animation:mp-spin 20s linear infinite}
   @keyframes mp-spin{to{transform:rotate(360deg)}}
   .mp-meta{min-width:0;flex:1;cursor:default}
