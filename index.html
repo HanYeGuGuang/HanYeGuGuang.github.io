@@ -265,6 +265,20 @@
   .mp-item .eq s:nth-child(3){animation-delay:.6s}
   .mp-item.on .eq{display:flex}
   @keyframes mp-eq{0%,100%{height:3px}50%{height:11px}}
+  /* 歌词 */
+  .mp-tabs{display:flex;gap:2px;padding:7px 10px 0;border-bottom:1px solid var(--line)}
+  .mp-tabs button{flex:0 0 auto;border:0;background:none;cursor:pointer;color:var(--dim);
+    font-size:11.5px;padding:4px 9px 6px;border-bottom:2px solid transparent}
+  .mp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .mp-lyr{display:none;max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-behavior:smooth;padding:6px 0 8px}
+  .mp.tab-lyr .mp-lyr{display:block}
+  .mp.tab-lyr #mpItems{display:none}
+  .mp-lyr p{margin:0;padding:5px 14px;font-size:12px;line-height:1.55;color:var(--dim);
+    cursor:pointer;transition:color .18s,transform .18s;transform-origin:left center}
+  .mp-lyr p:hover{color:var(--fg)}
+  .mp-lyr p.on{color:var(--accent);font-weight:600;transform:scale(1.03)}
+  .mp-lyr .none{padding:30px 18px;text-align:center;font-size:11.5px;line-height:1.7;color:var(--dim)}
+  .mp-ctrl button.lyr span{font-size:11px;font-weight:600;line-height:1}
   .mp.min{width:58px}
   .mp.min .mp-meta,.mp.min .mp-ctrl,.mp.min .mp-progwrap,.mp.min .mp-panel{display:none}
   .mp.min .mp-bar{padding:6px}
@@ -833,6 +847,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
       <button id="mpPlay" class="pri" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" id="mpPlayIco"/></svg></button>
       <button id="mpNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
       <button id="mpListBtn" class="list" aria-label="播放列表"><svg viewBox="0 0 24 24"><path d="M4 6h12v2H4zm0 5h12v2H4zm0 5h8v2H4zm12-1.5l4 2.5-4 2.5z"/></svg></button>
+      <button id="mpLyrBtn" class="lyr" aria-label="歌词"><span>词</span></button>
     </div>
   </div>
   <div class="mp-progwrap">
@@ -841,6 +856,10 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
     <span class="mp-time r" id="mpDur">0:00</span>
   </div>
   <div class="mp-panel" id="mpPanel">
+    <div class="mp-tabs" id="mpTabs">
+      <button class="on" data-tab="list">歌单</button>
+      <button data-tab="lyr">歌词</button>
+    </div>
     <div class="mp-tools">
       <button id="mpMode" aria-label="循环模式"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
       <button id="mpVolIco" aria-label="音量"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm11.5-1.4a5 5 0 010 8.8v-2.1a3 3 0 000-4.6z"/></svg></button>
@@ -848,12 +867,15 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
       <button id="mpMin" aria-label="收起播放器"><svg viewBox="0 0 24 24"><path d="M5 13h14v-2H5z"/></svg></button>
     </div>
     <div id="mpItems"></div>
+    <div class="mp-lyr" id="mpLyric"></div>
   </div>
 </div>
 <script>
 (function () {
   var mp = document.getElementById('mp');
   if (!mp) return;
+
+  var $ = function (id) { return document.getElementById(id); };
 
   /* 换歌就在这里改：name 歌名 / artist 歌手 / cover 封面图 / url 音频直链 */
   var LIST = [
@@ -880,13 +902,107 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   }
   function playable(o) { return canPlayUrl(o.url) || (o.urlAlt && canPlayUrl(o.urlAlt)); }
 
+  /* ---------- 歌词 ---------- */
+  var elLyr = $('mpLyric');
+  var lyr = [], lyrAt = -1, lyrFor = -1, lyrSeq = 0;
+  var LYR_TIP = '暂无歌词<br><span style="opacity:.75">把同名 .lrc 放进 music 文件夹即可自动加载（如 music/pingfan-zhilu.lrc）</span>';
+
+  function lrcUrlOf(s) {
+    if (s.lrc) return s.lrc;
+    var u = s.url || s.urlAlt || '';
+    return u.replace(/\.[a-z0-9]+(\?.*)?$/i, '') + '.lrc';
+  }
+
+  /* 解析 LRC：[mm:ss.xx]文本，一行可带多个时间标签 */
+  function parseLRC(text) {
+    var out = [], rows = String(text || '').split(/\r?\n/), re = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+    for (var r = 0; r < rows.length; r++) {
+      var line = rows[r], m, times = [], last = re.lastIndex = 0;
+      while ((m = re.exec(line))) {
+        times.push(+m[1] * 60 + +m[2] + (m[3] ? +('0.' + m[3]) : 0));
+        last = re.lastIndex;
+      }
+      if (!times.length) continue;
+      var txt = line.slice(last).replace(/\s+/g, ' ').trim();
+      if (!txt) continue;
+      for (var k = 0; k < times.length; k++) out.push({ t: times[k], s: txt });
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  function paintLyric() {
+    if (!lyr.length) { elLyr.innerHTML = '<div class="none">' + LYR_TIP + '</div>'; return; }
+    var html = '';
+    for (var i = 0; i < lyr.length; i++) html += '<p data-t="' + lyr[i].t + '">' + lyr[i].s + '</p>';
+    elLyr.innerHTML = html;
+  }
+
+  function syncLyric(toEnd) {
+    if (!lyr.length) return;
+    var t = audio.currentTime + 0.25, cur = -1;
+    for (var i = 0; i < lyr.length; i++) { if (lyr[i].t <= t) cur = i; else break; }
+    if (cur === lyrAt) return;
+    lyrAt = cur;
+    var ps = elLyr.querySelectorAll('p');
+    for (var j = 0; j < ps.length; j++) ps[j].classList.toggle('on', j === cur);
+    if (cur >= 0 && (mp.classList.contains('open') || toEnd)) {
+      var node = ps[cur], box = elLyr;
+      if (node && box.clientHeight) {
+        box.scrollTop = node.offsetTop - box.clientHeight / 2 + node.offsetHeight / 2;
+      }
+    }
+  }
+
+  function loadLyric(i) {
+    lyrFor = i; lyr = []; lyrAt = -1;
+    elLyr.innerHTML = '<div class="none">歌词加载中…</div>';
+    var my = ++lyrSeq, url = lrcUrlOf(LIST[i]);
+    var done = function (txt) {
+      if (my !== lyrSeq) return;
+      lyr = parseLRC(txt);
+      paintLyric(); lyrAt = -1; syncLyric(true);
+    };
+    if (!window.fetch) { paintLyric(); return; }
+    fetch(url, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(done)
+      .catch(function () { if (my === lyrSeq) paintLyric(); });
+  }
+
+  /* 歌词 / 歌单 切换 */
+  function setTab(name) {
+    mp.classList.toggle('tab-lyr', name === 'lyr');
+    var bs = $('mpTabs').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.tab === name);
+    if (name === 'lyr') { lyrAt = -1; syncLyric(true); }
+  }
+  $('mpTabs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && b.dataset.tab) setTab(b.dataset.tab);
+  });
+  $('mpLyrBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var wantLyr = !(mp.classList.contains('open') && mp.classList.contains('tab-lyr'));
+    mp.classList.toggle('open', wantLyr);
+    elListBtn.classList.toggle('on', wantLyr);
+    $('mpLyrBtn').classList.toggle('on', wantLyr);
+    setTab(wantLyr ? 'lyr' : 'list');
+  });
+  elLyr.addEventListener('click', function (e) {
+    var p = e.target.closest ? e.target.closest('p[data-t]') : null;
+    if (!p) return;
+    audio.currentTime = +p.dataset.t;
+    lyrAt = -1; syncLyric(true);
+    if (audio.paused) play();
+  });
+
   var KEY = 'hg_music_1';
   var audio = new Audio();
   audio.preload = 'metadata';
   audio.volume = 0.7;
 
   var idx = 0, mode = 0; // 0 顺序播放 1 单曲循环
-  var $ = function (id) { return document.getElementById(id); };
   var elCover = $('mpCover'), elName = $('mpName'), elArtist = $('mpArtist');
   var elPlay = $('mpPlay'), elPlayIco = $('mpPlayIco');
   var elCur = $('mpCur'), elDur = $('mpDur'), elSeek = $('mpSeek'), elVol = $('mpVol');
@@ -935,6 +1051,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   function load(i, autoplay) {
     idx = (i + LIST.length) % LIST.length;
     audio.src = srcOf(LIST[idx]);
+    loadLyric(idx);
     elCur.textContent = '0:00'; elDur.textContent = '0:00';
     elSeek.value = 0; fill(elSeek, 0);
     paint();
@@ -971,6 +1088,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
     fill(elSeek, pct);
     elSeek.value = Math.round(pct * 10);
     elCur.textContent = fmt(audio.currentTime);
+    syncLyric(false);
   });
   audio.addEventListener('ended', function () {
     if (mode === 1) { audio.currentTime = 0; play(); }
@@ -994,8 +1112,11 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
 
   /* 播放列表 */
   elListBtn.addEventListener('click', function () {
-    var open = mp.classList.toggle('open');
+    var open = !(mp.classList.contains('open') && !mp.classList.contains('tab-lyr'));
+    mp.classList.toggle('open', open);
     elListBtn.classList.toggle('on', open);
+    $('mpLyrBtn').classList.toggle('on', false);
+    setTab('list');
   });
   elListBox.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.mp-item') : null;
