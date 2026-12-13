@@ -2,31 +2,40 @@
     --bg:#0f1115; --card:#171a21; --line:#252a34; --fg:#e6e9ef; --dim:#9aa3b2;
     --accent:#5b8def; --ok:#3ecf8e;
     /* 液态玻璃（iOS 26 风格）*/
-    --glass-fill:linear-gradient(158deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09));
+    --glass-fill:linear-gradient(158deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07));
     --glass-edge:rgba(255,255,255,.16);
     --glass-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),
       inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(255,255,255,.06),
       0 20px 44px -20px rgba(0,0,0,.62),0 3px 10px -4px rgba(0,0,0,.35);
-    --ambient:radial-gradient(46vw 40vw at 10% 4%,rgba(91,141,239,.24),transparent 70%),
-      radial-gradient(42vw 38vw at 92% 18%,rgba(150,110,255,.17),transparent 72%),
-      radial-gradient(52vw 42vw at 55% 96%,rgba(62,207,142,.10),transparent 74%);
+    --ambient:radial-gradient(38vw 34vw at 8% 6%,rgba(72,126,255,.55),transparent 68%),
+      radial-gradient(34vw 30vw at 88% 12%,rgba(146,92,255,.45),transparent 70%),
+      radial-gradient(40vw 34vw at 96% 62%,rgba(46,196,255,.32),transparent 72%),
+      radial-gradient(44vw 36vw at 18% 88%,rgba(46,214,166,.26),transparent 74%);
+    --veil:linear-gradient(180deg,rgba(15,17,21,.34),rgba(15,17,21,.52));
   }
   @media (prefers-color-scheme: light){
     :root{ --bg:#eef1f6; --card:#fff; --line:#e5e7eb; --fg:#16181d; --dim:#6b7280; --accent:#2f6fe4;
-      --glass-fill:linear-gradient(158deg,rgba(255,255,255,.72),rgba(255,255,255,.44) 40%,rgba(255,255,255,.33) 64%,rgba(255,255,255,.58));
+      --glass-fill:linear-gradient(158deg,rgba(255,255,255,.46),rgba(255,255,255,.26) 40%,rgba(255,255,255,.18) 64%,rgba(255,255,255,.36));
       --glass-edge:rgba(255,255,255,.95);
       --glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.55),
         inset 1px 0 0 rgba(255,255,255,.7),inset -1px 0 0 rgba(255,255,255,.7),
         0 18px 40px -22px rgba(23,32,54,.28),0 2px 8px -3px rgba(23,32,54,.14);
-      --ambient:radial-gradient(46vw 40vw at 8% 2%,rgba(120,168,255,.32),transparent 72%),
-        radial-gradient(42vw 38vw at 94% 16%,rgba(186,160,255,.26),transparent 74%),
-        radial-gradient(52vw 42vw at 52% 98%,rgba(120,220,190,.20),transparent 76%); }
+      --ambient:radial-gradient(40vw 36vw at 4% 2%,rgba(96,150,255,.95),transparent 66%),
+        radial-gradient(36vw 32vw at 92% 8%,rgba(186,132,255,.85),transparent 68%),
+        radial-gradient(42vw 36vw at 100% 56%,rgba(88,204,255,.7),transparent 70%),
+        radial-gradient(46vw 38vw at 10% 92%,rgba(90,226,186,.65),transparent 72%);
+      --veil:linear-gradient(180deg,rgba(247,249,252,.30),rgba(247,249,252,.44)); }
   }
   *{box-sizing:border-box}
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:72px; }
   body{margin:0;padding-top:56px;background:var(--bg);color:var(--fg);
     font:500 clamp(15px,.35vw + 13.6px,17.5px)/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ambient)}
+  body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+    background:var(--ambient);
+    filter:blur(70px) saturate(135%);
+    transform:translateZ(0)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:var(--veil)}
   .wrap{width:100%;max-width:1840px;margin:0 auto;
     padding:clamp(26px,3.4vw,56px) clamp(16px,3vw,56px) clamp(40px,5vw,80px)}
   .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1vw,12px);margin:0 0 clamp(26px,3vw,40px);padding-bottom:clamp(20px,2.4vw,32px);border-bottom:1px solid var(--line)}
@@ -61,7 +70,7 @@
   .card{position:relative;background:var(--glass-fill),var(--card);border:1px solid var(--glass-edge);
     border-radius:22px;padding:clamp(18px,1.3vw,26px);display:flex;flex-direction:column;align-self:start;
     box-shadow:var(--glass-shadow);
-    -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+    -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.06);backdrop-filter:blur(18px) saturate(190%) brightness(1.06);
     transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
   .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 28%,transparent 72%,rgba(255,255,255,.05));
