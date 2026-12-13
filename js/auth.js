@@ -1,7 +1,7 @@
 /* GitHub 登录（设备码 / 令牌）+ 仓库 Star 数与加星 */
 (function () {
   var HG = window.HG || {};
-  var KEY = 'hg_token', CACHE_KEY = 'hg_stars_v1', CACHE_TTL = 60 * 60 * 1000, USER = null;
+  var KEY = 'hg_token', CACHE_KEY = 'hg_stars_v1', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
   var API = 'https://api.github.com';
   // Cloudflare Worker 代理地址（结尾不要斜杠）。留空则只用令牌登录。
   var CFG = { proxy: 'https://gh-login.hanyeguguang.workers.dev' };
@@ -30,7 +30,9 @@
   }
   function setCount(repo, n) { var c = readCache(); c[repo] = { n: n, t: Date.now() }; writeCache(c); }
 
-  function note(el, extra) { el.title = 'GitHub Star 数' + (extra ? '（' + extra + '）' : ''); }
+  function baseTitle() { return 'GitHub Star 数 · ' + (tok() ? '点击加星 / 取消加星' : '登录后可直接加星'); }
+  function note(el, extra) { el._x = extra || ''; el.title = baseTitle() + (extra ? '（' + extra + '）' : ''); }
+  function fmtDate(ts) { if (isNaN(ts)) return '未知时间'; var d = new Date(ts); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm(ts); }
   function hhmm(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
   function loadOne(el, pop) {
@@ -43,10 +45,13 @@
       }).catch(function () {});
   }
   /* 失败态：把 “–” 与真实 0 星区分开，并说明原因 */
-  function markFail(els, why) {
+  function markFail(els, why, fb, upd) {
     els.forEach(function (el) {
-      var c = readCache()[el.dataset.repo];
-      if (c && typeof c.n === 'number') { el.dataset.state = 'stale'; note(el, '显示的是缓存值（' + hhmm(c.t) + '），' + why); }
+      var c = readCache()[el.dataset.repo], n = fb && fb[el.dataset.repo.toLowerCase()];
+      if (typeof n === 'number') {                       // stars.json 过期，但 API 也不可用：仍用它，并标成陈旧
+        paint(el, n, false); el.dataset.state = 'stale';
+        note(el, '静态数据更新于 ' + fmtDate(upd) + '，已超过 8 天；' + why);
+      } else if (c && typeof c.n === 'number') { el.dataset.state = 'stale'; note(el, '显示的是缓存值（' + hhmm(c.t) + '），' + why); }
       else { el.dataset.state = 'error'; note(el, '获取失败，' + why); }
     });
   }
@@ -76,6 +81,11 @@
       var rest = stale;
       if (st && !force) {
         var map = {}; Object.keys(st.repos).forEach(function (k) { map[k.toLowerCase()] = st.repos[k]; });
+        var upd = Date.parse(st.updated);
+        if (!(Date.now() - upd < STATIC_MAX)) {          // 过期（> 8 天，说明工作流已停；或 updated 缺失/无法解析）：优先 API，静态值只作兜底
+          fromApi(stale, force, map, upd);
+          return;
+        }
         rest = stale.filter(function (el) {
           var n = map[el.dataset.repo.toLowerCase()];
           if (typeof n !== 'number') return true;
@@ -86,7 +96,7 @@
       if (rest.length) fromApi(rest, force);
     });
   }
-  function fromApi(stale, force) {
+  function fromApi(stale, force, fb, upd) {
     var owner = stale[0].dataset.repo.split('/')[0], resp = null;
     fetch(API + '/users/' + owner + '/repos?per_page=100', { headers: hdr() })
       .then(function (r) { resp = r; if (!r.ok) throw 0; return r.json(); })
@@ -99,7 +109,7 @@
           else loadOne(el, false);
         });
       })
-      .catch(function () { markFail(stale, limitText(resp)); });
+      .catch(function () { markFail(stale, limitText(resp), fb, upd); });
   }
   function markStarred() {
     if (!tok()) { chips.forEach(function (c) { c.classList.remove('done'); }); return; }
@@ -120,6 +130,7 @@
       ava.src = AVA_PH; txt.textContent = '登录';
       btn.classList.remove('on'); btn.title = '用 GitHub 账号登录';
     }
+    chips.forEach(function (el) { note(el, el._x || ''); });
     markStarred();
   }
   function setTokenBlock(show) {
@@ -296,6 +307,7 @@
   });
 
   /* ---------- 初始化 ---------- */
+  chips.forEach(function (el) { note(el, ''); });
   loadAll(false);
   if (tok()) verify(tok()).then(setUser).catch(function (e) {
     // 仅在令牌确实无效时清除；网络错误则保留
