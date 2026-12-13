@@ -70,3 +70,23 @@ MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材
 鼠标指针同样来自该仓库的 `BlueArchiveCursor`（`makipom/BlueArchive-Cursors`）：4 个素材放在 `assets/cursor/`，规则追加在 `style.css` 末尾——全站铺 `millennium_base`，链接/按钮/播放器/星标切 `millennium_link`，输入框保留原生文本光标。优先用 `.cur`（含 32/48/64 三种尺寸，高分屏清晰、热点内置），后面串了同名 `.png` 作兜底：Firefox 在非 Windows 上不认 `.cur`，会落到 PNG。
 
 与上游的唯一差异：系统开启「减弱动态效果」（`prefers-reduced-motion: reduce`）时不初始化特效；同时 CSS 里直接隐藏了画布。想调颜色可以在 `js/spark.js` 末尾调用 `window.updateColor('45,175,255')`，可调缩放/速度的接口是 `window.updateEffectSettings(scale, opacity, trailSpeed, clickSpeed)`。
+
+## 播放器与歌单接口
+
+播放器的歌单不再是写死在 `js/player.js` 里的数组，而是启动时向 `PLAYLIST_API` 拉一份 **MetingJS 兼容**的歌单 JSON。默认值是同站的 `playlist.json`（结构参照 [custom-meting-api](https://github.com/VanillaNahida/custom-meting-api) 的 `/api/playlist`）：
+
+```json
+{ "success": true, "period": "daytime", "folder": "daytime",
+  "data": [ { "name": "曲名", "artist": "歌手", "url": "音乐直链", "pic": "封面", "lrc": "歌词" } ] }
+```
+
+播放器对这三个字段都比较宽容：`url` 没有扩展名也按可播处理（接口常见 `/api/song?id=1` 这种直链）；`lrc` 既可以是 `.lrc` 地址，也可以是歌词正文，正文会直接解析不再多发请求；`pic` 为空时退回默认封面。拉取失败就静默退回 `js/player.js` 里那份本地歌单，用户无感。
+
+想换成自己跑的 custom-meting-api：
+
+1. 把仓库丢到一台能常驻 Node 的机器（VPS / 家宽 NAS），`npm install` → 复制 `.env` → 改 `EXTERNAL_URL` 和端口 → `./cma.sh start`；歌丢进 `playlist/daytime` 和 `playlist/night`，它会按服务器时间自动切换日夜歌单。
+2. 把 `js/player.js` 顶部的 `PLAYLIST_API` 改成 `https://<你的域名>/api/playlist`。
+3. 同时在 `index.html` 的 CSP `connect-src` 里加上这个域名，否则请求会被浏览器的 CSP 直接拦掉。
+4. 若接口域和站点不同源，`pic` 是外链封面时还要把域名加进 `img-src`。
+
+GitHub Pages 只能托管静态文件，跑不了这个 Node 服务（它要读本地文件系统扫歌、提取内嵌封面），所以接口要么自己部署，要么继续用仓库里的静态 `playlist.json`。
