@@ -67,4 +67,6 @@ MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材
 
 首页的点击爆发 / 鼠标拖尾效果来自 [VanillaNahida/BA-Spark-Cursor](https://github.com/VanillaNahida/BA-Spark-Cursor)（GPL-3.0），粒子逻辑源自 [DoomVoss/BASpark](https://github.com/DoomVoss/BASpark)。代码以 `js/spark.js` 自托管（不走 CDN，符合页面 `script-src 'self'` 的 CSP），`#sparkCanvas` 的定位样式写在 `style.css` 末尾。
 
+鼠标指针同样来自该仓库的 `BlueArchiveCursor`（`makipom/BlueArchive-Cursors`）：4 个素材放在 `assets/cursor/`，规则追加在 `style.css` 末尾——全站铺 `millennium_base`，链接/按钮/播放器/星标切 `millennium_link`，输入框保留原生文本光标。优先用 `.cur`（含 32/48/64 三种尺寸，高分屏清晰、热点内置），后面串了同名 `.png` 作兜底：Firefox 在非 Windows 上不认 `.cur`，会落到 PNG。
+
 与上游的唯一差异：系统开启「减弱动态效果」（`prefers-reduced-motion: reduce`）时不初始化特效；同时 CSS 里直接隐藏了画布。想调颜色可以在 `js/spark.js` 末尾调用 `window.updateColor('45,175,255')`，可调缩放/速度的接口是 `window.updateEffectSettings(scale, opacity, trailSpeed, clickSpeed)`。
