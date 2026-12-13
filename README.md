@@ -1,0 +1,62 @@
+# 寒夜孤光的个人博客
+
+<https://hanyeguguang.github.io/> —— 纯静态站点，部署在 GitHub Pages，无构建步骤。
+
+## 目录
+
+| 路径 | 说明 |
+| --- | --- |
+| `index.html` | 主页（结构与文案） |
+| `style.css` | 全站样式 |
+| `js/ui.js` | 公共工具（轻提示、复制、焦点管理）、二维码弹窗、点击复制 |
+| `js/auth.js` | GitHub 登录（设备码 / 令牌）、Star 数缓存与加星 |
+| `js/player.js` | 音乐播放器与歌词（歌曲列表在文件顶部 `LIST`） |
+| `js/ip.js` | IP 查询（点击后才请求第三方接口） |
+| `js/spy.js` | 顶栏滚动高亮 |
+| `worker/` | Cloudflare Worker：设备码登录代理，独立部署，见 `worker/worker.js` 顶部说明 |
+| `ip-please/` | IP, PLEASE 小游戏镜像（原作者 ctnyanya，MIT），独立的 LICENSE |
+| `scripts/check_html.py` | HTML 标签配对、重复 id、本地资源引用检查（`/` 开头的绝对路径按仓库根解析） |
+| `scripts/check_csp.sh` | 严格 CSP 防回流：只允许 `<script src="…" defer></script>`，禁止内联事件 |
+| `stars.json` | 由 `.github/workflows/stars.yml` 每 6 小时生成的 Star 数；页面优先读它，缺失或失败时才直连 GitHub API |
+
+## 本地预览
+
+```bash
+python3 -m http.server 8000   # 然后打开 http://localhost:8000
+```
+
+`localhost:8000` 已在 Worker 的来源白名单里，可直接测试 GitHub 登录。
+
+## 修改提示
+
+- **加歌**：把音频放进 `music/`，在 `js/player.js` 的 `LIST` 里加一行；同名 `.m4a/.jpg/.lrc` 自动关联。
+- **更换 Worker 地址**：改 `js/auth.js` 顶部 `CFG.proxy`，同时在 `index.html` 的 CSP（`connect-src`）里替换对应域名。
+- **新增第三方接口**：站点启用了严格 CSP（`<meta http-equiv="Content-Security-Policy">`），新域名必须加进 `connect-src` / `img-src`。
+- **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html ip-please/index.html && scripts/check_csp.sh index.html 404.html && npx html-validate@8 index.html 404.html`
+
+## 许可
+
+MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
+
+## 部署顺序（改动登录相关代码时）
+
+1. 先部署 Worker：`cd worker && npx wrangler deploy`（改仓库文件**不会**更新 Cloudflare 上已部署的 `gh-login`）。
+2. 再推送前端。新前端配旧 Worker 时，Worker 不会补 `scope`，OAuth 令牌加星仍会失败。
+3. Worker 的来源白名单只含 `https://hanyeguguang.github.io` 与本地 `localhost:8000`；用其他域名（如 `*.pages.dev` 预览）测试会得到 403，需先加进 `ALLOW_ORIGINS`。
+4. 部署后手动走一遍：登录 → 给任意仓库加星 → 取消 → 退出。
+
+## 关于 404.html
+
+`404.html` 使用 `/style.css`、`/favicon.png` 这类**绝对路径**，这是有意的：GitHub Pages 会在任意缺失路径（如 `/a/b/c`）下返回它，相对路径会解析错。前提是站点部署在域名根（本仓库即 `hanyeguguang.github.io`）。若改成项目站（`user.github.io/repo/`），需把前缀改为 `/repo/`。
+
+## Star 数的显示逻辑
+
+1. 先读本地缓存（1 小时）→ 2. 读站内 `stars.json` → 3. 直连 GitHub API。
+全部失败时显示 “–”，按钮会带 `data-state="error"`（虚线边框）和悬停提示，写明原因（如限流恢复时间）；显示的是缓存旧值时为 `data-state="stale"`。
+首次启用：到 GitHub → Actions → `stars` → Run workflow 手动跑一次，生成第一份 `stars.json`。
+
+关于发布：**用内置 `GITHUB_TOKEN` 推送的提交不会触发 Pages 构建**（GitHub 为防止递归，规定 `GITHUB_TOKEN` 产生的事件不新建 workflow 运行；而 Pages 的构建自 2021 年起本身就是 `pages build and deployment` 这个 workflow）。所以 `stars.yml` 在提交之后会显式调用 `POST /repos/{owner}/{repo}/pages/builds` 触发一次重建，为此申请了 `pages: write` 权限。
+
+若这一步报 403/404，按顺序检查：仓库 Settings → Pages 是否已经启用并在用分支发布；workflow 顶部 `permissions` 是否包含 `pages: write`；组织策略是否禁止该权限。实在不行可以退到两个替代方案：把推送改用个人访问令牌（fine-grained token，Contents: Read/Write），或干脆删掉 `stars` workflow、让页面只走 API + 缓存 + 失败提示。
+
+验证方法：跑完 workflow 后打开 `https://hanyeguguang.github.io/stars.json`，看 `updated` 字段是否变成刚才的时间（Pages 有 `cache-control: max-age=600`，必要时加随机 query）。

@@ -3,327 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>寒夜孤光的个人博客 · HanYeGuGuang's Personal Blog · 寒夜孤光の個人ブログ</title>
+<title>寒夜孤光的个人博客 · HanYeGuGuang's Blog</title>
 <meta name="description" content="寒夜孤光（HanYeGuGuang / カンヤココウ）的个人博客：世界时钟 WorldClock 多平台客户端、VpnLeakCheck 等开源小工具。Personal blog of HanYeGuGuang. 寒夜孤光の個人ブログ。">
-<meta property="og:title" content="寒夜孤光的个人博客 · HanYeGuGuang's Personal Blog · 寒夜孤光の個人ブログ">
+<meta property="og:title" content="寒夜孤光的个人博客 · HanYeGuGuang's Personal Blog">
 <meta property="og:description" content="世界时钟 WorldClock 多平台客户端、VpnLeakCheck 等开源小工具，以及作者联系方式。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="寒夜孤光的个人博客">
+<meta property="og:url" content="https://hanyeguguang.github.io/">
+<meta property="og:image" content="https://hanyeguguang.github.io/avatar.png">
+<meta property="og:image:width" content="180">
+<meta property="og:image:height" content="180">
+<meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="dark light">
-<style>
-  :root{color-scheme:dark light;
-    --bg:#0f1115; --card:#171a21; --line:#252a34; --fg:#e6e9ef; --dim:#9aa3b2;
-    --accent:#5b8def; --ok:#3ecf8e;
-  }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f5f6f8; --card:#fff; --line:#e5e7eb; --fg:#16181d; --dim:#6b7280; --accent:#2f6fe4; }
-  }
-  *{box-sizing:border-box}
-  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  body{margin:0;background:var(--bg);color:var(--fg);
-    font:500 clamp(15px,.35vw + 13.6px,17.5px)/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-  .wrap{width:100%;max-width:1840px;margin:0 auto;
-    padding:clamp(26px,3.4vw,56px) clamp(16px,3vw,56px) clamp(40px,5vw,80px)}
-  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1vw,12px);margin:0 0 clamp(26px,3vw,40px);padding-bottom:clamp(20px,2.4vw,32px);border-bottom:1px solid var(--line)}
-  .hero img{width:clamp(76px,7.4vw,104px);height:clamp(76px,7.4vw,104px);border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);background:var(--card)}
-  .hero .name{font-size:clamp(22px,1.4vw + 15px,28px);font-weight:700;letter-spacing:-.01em;line-height:1.25}
-  .hero .sitename{color:var(--dim);font-size:clamp(12px,.18vw + 11.2px,13.5px);letter-spacing:.02em}
-  .hero .alt{color:var(--dim);font-size:clamp(12.5px,.2vw + 11.8px,14px)}
-  .hero .bio{color:var(--fg);font-size:clamp(14px,.32vw + 12.8px,16px);margin:2px 0 0;max-width:60ch}
-  .hero .facts{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;color:var(--dim);
-    font-size:clamp(12.5px,.2vw + 11.8px,13.5px);margin-top:2px}
-  .hero .facts a{color:var(--accent);text-decoration:none}
-  .hero .facts a:hover{color:var(--fg)}
-  .hero .facts .ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
-    color:var(--dim);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;transition:color .15s,transform .15s}
-  .hero .facts .ico:hover{color:var(--fg);transform:translateY(-1px);text-decoration:none}
-  .hero .facts .ico svg{width:100%;height:100%;fill:currentColor}
-  .hero .facts button.ico{color:var(--dim)}
-  .hero .facts .ico-group{position:relative;display:inline-flex;align-items:center;margin-right:4px}
-  .hero .facts .ico-badge{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;padding:2px;
-    border-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--accent);
-    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,border-color .15s}
-  .hero .facts .ico-badge:hover{transform:scale(1.15);border-color:var(--accent)}
-  .hero .facts .ico-badge svg{width:100%;height:100%;fill:currentColor}
-
-  header h1{margin-top:clamp(2px,0.6vw,6px)}
-  header h1{font-size:clamp(32px,3vw,52px);margin:0 0 10px;letter-spacing:-.5px;line-height:1.15}
-  header p{color:var(--dim);margin:0;font-size:clamp(15px,.5vw + 13px,19px);max-width:62ch}
-  .meta{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
-  .tag{font-size:clamp(12px,.2vw + 11px,13.5px);padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
-  .grid{display:grid;gap:clamp(14px,1.4vw,24px);margin-top:clamp(22px,2.4vw,36px);
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
-  .wide{grid-column:1/-1}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:clamp(18px,1.3vw,26px);display:flex;flex-direction:column;align-self:start}
-  .stars{display:inline-flex;align-items:center;gap:4px;font-size:clamp(11.5px,.18vw + 11px,13px);font-weight:600;
-    color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 9px 1px 8px;line-height:1.7;white-space:nowrap}
-  .stars i{font-style:normal;color:#e3b341;font-size:1.05em;line-height:1;transition:transform .18s}
-  .stars{background:none;font-family:inherit;font-weight:600;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-  .stars:hover{border-color:var(--accent);color:var(--fg)}
-  .stars:hover i{transform:scale(1.18)}
-  .stars:active{transform:scale(.96)}
-  .stars.pop i{animation:starpop .45s ease}
-  .stars.done{border-color:#e3b341}
-  @keyframes starpop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(-12deg)}100%{transform:scale(1)}}
-  .stars b{font-weight:700;color:var(--fg)}
-  .card h2{margin:0 0 4px;font-size:clamp(18px,.55vw + 16px,23px);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .card .sub{color:var(--dim);font-size:clamp(13px,.25vw + 12.4px,15px);margin:0 0 14px}
-  .card ul{margin:0 0 16px;padding-left:18px;font-size:clamp(13.5px,.28vw + 12.6px,15.5px);color:var(--dim)}
-  .card li{margin:4px 0}
-  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
-  .btn{display:inline-block;padding:10px 18px;border-radius:10px;background:var(--accent);color:#fff;
-    text-decoration:none;font-size:clamp(14px,.25vw + 13px,15.5px);font-weight:600}
-  .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
-  img.shot{width:100%;max-height:min(34vh,320px);object-fit:cover;object-position:top;
-    border-radius:10px;border:1px solid var(--line);margin-bottom:14px;display:block}
-  pre{background:#0b0d11;color:#c8d3e5;border:1px solid var(--line);border-radius:10px;
-    padding:14px;overflow:auto;font-size:clamp(12px,.2vw + 11.4px,13.5px);line-height:1.55;margin:0 0 16px}
-  .note{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim);margin:12px 0 0}
-  .section{font-size:clamp(20px,.7vw + 17px,28px);margin:clamp(38px,4vw,60px) 0 0;letter-spacing:-.3px;grid-column:1/-1}
-  .grid>.grid{grid-column:1/-1;margin-top:0}
-  .card h2 .tag{font-size:clamp(11.5px,.15vw + 10.8px,12.5px);font-weight:400}
-  body{padding-top:56px}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:60;height:56px;border-bottom:1px solid var(--line);
-    background:rgba(15,17,21,.86)}
-  @media (prefers-color-scheme: light){ .topbar{background:rgba(245,246,248,.92)} }
-  .topbar-inner{max-width:1840px;margin:0 auto;height:100%;display:flex;align-items:center;gap:12px;
-    padding:0 clamp(16px,3vw,56px)}
-  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg);font-weight:700;
-    font-size:14.5px;letter-spacing:.01em;flex:0 0 auto}
-  .brand img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
-  .navlinks{display:flex;align-items:center;gap:2px;margin-left:10px;flex:1;min-width:0;overflow:auto;scrollbar-width:none}
-  .navlinks::-webkit-scrollbar{display:none}
-  .navlinks a{position:relative;padding:6px 10px;border-radius:8px;color:var(--dim);text-decoration:none;
-    font-size:13.5px;font-weight:600;white-space:nowrap;transition:color .15s,background .15s}
-  .navlinks a:hover{color:var(--fg);background:rgba(127,127,127,.12)}
-  .navlinks a.on{color:var(--fg)}
-  .navlinks a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
-  .nav-icon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
-    border-radius:50%;border:1px solid var(--line);color:var(--dim);text-decoration:none;transition:color .15s,border-color .15s}
-  .nav-icon:hover{color:var(--fg);border-color:var(--accent)}
-  .nav-icon svg{width:17px;height:17px;fill:currentColor}
-  .login{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
-    border:1px solid var(--line);border-radius:999px;background:none;color:var(--dim);
-    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .15s,border-color .15s}
-  .login:hover{color:var(--fg);border-color:var(--accent)}
-  .login .lg-ico{width:15px;height:15px;fill:currentColor}
-  .login .lg-ava{display:none;width:22px;height:22px;border-radius:50%;object-fit:cover}
-  .login.on{color:var(--fg);border-color:var(--accent);padding-left:6px}
-  .login.on .lg-ico{display:none}
-  .login.on .lg-ava{display:block}
-  .login.on .lg-txt{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #loginModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
-    padding:20px;background:rgba(8,10,14,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  #loginModal.show{display:flex}
-  #loginModal .sheet{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.38)}
-  #loginModal .sheet h3{margin:0 0 6px;font-size:16.5px}
-  #loginModal .sheet p{margin:0 0 12px;color:var(--dim);font-size:13px;line-height:1.7}
-  #loginModal .sheet input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    background:var(--bg);color:var(--fg);font-family:inherit;font-size:13.5px;outline:none}
-  #loginModal .sheet input:focus{border-color:var(--accent)}
-  #loginModal .sheet .row{display:flex;gap:8px;margin-top:14px}
-  #loginModal .sheet button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);
-    font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
-  #loginModal .sheet button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-  #loginModal .sheet button:hover{opacity:.88}
-  #loginModal .sheet .tip{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.65}
-  #loginModal .sheet .tip a{color:var(--accent);text-decoration:none}
-  #loginModal .sheet .tip a:hover{text-decoration:underline}
-  #loginModal .sheet .err{margin-top:8px;font-size:12.5px;color:#e5534b;min-height:16px}
-  #loginModal a.wide{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
-    height:40px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;
-    font-size:13.5px;font-weight:600;font-family:inherit}
-  #loginModal a.wide:hover{opacity:.88}
-  #loginModal button.wide{width:100%;flex:none;height:40px;background:var(--accent);border-color:var(--accent);color:#fff}
-  #loginModal .or{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--dim);font-size:12px}
-  #loginModal .or::before,#loginModal .or::after{content:"";flex:1;height:1px;background:var(--line)}
-  #loginModal .ucode{margin:2px 0 12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;text-align:center;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:700;
-    letter-spacing:.16em;color:var(--fg);cursor:pointer}
-  #loginModal .hint{margin:10px 0 0;font-size:12.5px;color:var(--dim)}
-  #loginModal .signup{margin:10px 0 0 !important;font-size:12.5px !important;color:var(--dim) !important;line-height:1.6}
-  #loginModal .signup a{color:var(--accent);text-decoration:none;font-weight:600}
-  #loginModal .signup a:hover{text-decoration:underline}
-  @media (max-width:640px){ .brand span{display:none} .navlinks a{padding:6px 7px;font-size:12.5px} }
-  footer{margin-top:clamp(34px,3.6vw,52px);padding:clamp(20px,2vw,28px) 0 0;border-top:1px solid var(--line);
-    display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,3vw,40px);align-items:center;
-    color:var(--dim);font-size:clamp(12px,.18vw + 11.4px,13px);line-height:1.95;text-align:left}
-  footer .fbrand{display:flex;align-items:center;gap:10px}
-  footer .fbrand img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
-  footer .fbrand b{display:block;color:var(--fg);font-size:13.5px;font-weight:700;line-height:1.4}
-  footer .fbrand span{font-size:11.5px;color:var(--dim)}
-  footer .fmeta p{margin:0}
-  footer .flinks{display:flex;flex-wrap:wrap;gap:14px}
-  footer a{color:var(--dim);text-decoration:none}
-  footer a:hover{color:var(--accent)}
-  @media (max-width:760px){ footer{grid-template-columns:1fr;gap:14px;text-align:left} }
-  code{background:rgba(127,127,127,.15);padding:1px 5px;border-radius:4px;font-size:.92em}
-  a{color:inherit}
-  .contact{grid-column:1/-1;margin-top:clamp(12px,1.4vw,20px)}
-  .contact h2{font-size:clamp(19px,1.3vw + 8px,25px);letter-spacing:-.01em;margin:0 0 clamp(14px,1.6vw,20px)}
-  .links>*{align-self:start}
-  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(10px,1vw,14px)}
-  .links a{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);text-decoration:none;transition:border-color .15s,transform .15s}
-  .links a:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .links b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--text)}
-  .links span{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim);word-break:break-all}
-  .links b{display:flex;align-items:center;gap:7px}
-  .links b .cico{width:16px;height:16px;flex:0 0 auto;fill:currentColor;opacity:.95}
-  .idcard b{display:flex;align-items:center;gap:7px}
-  .links a[role=button]{cursor:pointer}
-  .links button{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:left}
-  .links button{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);cursor:pointer;transition:border-color .15s,transform .15s}
-  .links button:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .links button b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--text);font-weight:600}
-  .links button span{font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--dim);word-break:break-all}
-  .links button.copied{border-color:#22c55e}
-  .modal{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
-  .modal[hidden]{display:none}
-  .modal-mask{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
-  .modal-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px clamp(22px,2.6vw,38px) 26px;box-shadow:0 24px 60px rgba(2,8,23,.28);max-width:min(92vw,420px);text-align:center}
-  .modal-box h3{margin:0;font-size:17px;letter-spacing:-.01em}
-  .modal-box img{width:min(62vw,240px);height:auto;border-radius:10px;background:#fff;display:block}
-  .modal-box p{margin:0;font-size:13px;color:var(--dim)}
-  .modal-x{position:absolute;top:10px;right:12px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
-  .modal-x:hover{background:rgba(127,127,127,.14);color:var(--text)}
-  .idcard{display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);transition:border-color .15s,transform .15s}
-  .idcard:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .idcard b{font-size:clamp(14px,.3vw + 12.6px,15.5px);color:var(--text)}
-  .idcard .copy{display:block;text-align:left;font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--dim);font-size:clamp(12.5px,.2vw + 11.8px,13.5px);word-break:break-all}
-  .idcard .copy:hover{color:var(--text)}
-  .idcard .link{display:block;background:none;border:0;padding:0;border-radius:0;transform:none;color:var(--dim);text-decoration:none;font-size:clamp(12.5px,.2vw + 11.8px,13.5px);word-break:break-all}
-  .idcard .link:hover{color:var(--accent)}
-  .idcard .qrlink{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:1px;font:inherit;font-size:clamp(12.5px,.2vw + 11.8px,13.5px);color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
-  .idcard .qrlink:hover{text-decoration:underline}
-  @media(max-width:520px){ .wrap{padding:22px 14px 48px} .card{border-radius:14px} }
-
-  /* ---------- 音乐播放器 ---------- */
-  /* IP 查询 */
-  .ip-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
-  .ip-addr{font-size:clamp(21px,2.4vw,30px);font-weight:700;letter-spacing:.01em;
-    font-variant-numeric:tabular-nums;word-break:break-all}
-  .ip-btns{display:flex;gap:8px;flex-wrap:wrap}
-  .ip-btns .btn{padding:7px 15px;font-size:12.5px;cursor:pointer;border-radius:9px;line-height:1.4}
-  .ip-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px 12px;margin:14px 0 0;padding:0}
-  .ip-meta div{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-  .ip-meta dt{font-size:11px;color:var(--dim);margin:0 0 3px}
-  .ip-meta dd{margin:0;font-size:13px;color:var(--fg);word-break:break-all;font-variant-numeric:tabular-nums}
-  .ip-note{margin:12px 0 0;font-size:11.5px;color:var(--dim)}
-  .mp{position:fixed;left:16px;bottom:16px;z-index:70;width:min(340px,calc(100vw - 24px));
-    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-    box-shadow:0 18px 44px rgba(0,0,0,.28);font-size:13px;line-height:1.4;
-    -webkit-tap-highlight-color:transparent;transition:width .22s ease,box-shadow .22s ease}
-  .mp.playing{box-shadow:0 18px 44px rgba(0,0,0,.34)}
-  .mp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
-  .mp-disc{position:relative;width:46px;height:46px;flex:0 0 auto;border-radius:50%;overflow:hidden;
-    border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
-  .mp-disc img{width:100%;height:100%;object-fit:cover;display:block}
-  .mp-disc::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
-    border-radius:50%;background:var(--card);border:1px solid var(--line)}
-  .mp.playing .mp-disc img{animation:mp-spin 20s linear infinite}
-  @keyframes mp-spin{to{transform:rotate(360deg)}}
-  .mp-meta{min-width:0;flex:1;cursor:default}
-  .mp-meta b{display:block;font-size:13px;font-weight:650;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mp-meta span{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mp-ctrl{display:flex;align-items:center;gap:1px;flex:0 0 auto}
-  .mp-ctrl button{border:0;background:none;color:var(--dim);padding:0;cursor:pointer;
-    width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
-    transition:color .15s,background .15s,transform .12s}
-  .mp-ctrl button:hover{color:var(--fg);background:rgba(127,127,127,.14)}
-  .mp-ctrl button:active{transform:scale(.94)}
-  .mp-ctrl svg{width:15px;height:15px;fill:currentColor;display:block}
-  .mp-ctrl button.pri{width:32px;height:32px;background:var(--accent);color:#fff;margin:0 1px}
-  .mp-ctrl button.pri:hover{color:#fff;background:var(--accent);opacity:.9}
-  .mp-ctrl button.pri svg{width:17px;height:17px}
-  .mp-ctrl button.list{color:var(--dim)}
-  .mp-ctrl button.list.on{color:var(--accent)}
-  .mp-progwrap{display:flex;align-items:center;gap:8px;padding:0 12px 9px}
-  .mp-time{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:30px}
-  .mp-time.r{text-align:right}
-  input.mp-range{-webkit-appearance:none;appearance:none;flex:1;height:12px;background:none;margin:0;cursor:pointer;outline:none}
-  input.mp-range::-webkit-slider-runnable-track{height:3px;border-radius:99px;
-    background:linear-gradient(to right,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
-  input.mp-range::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
-    background:var(--accent);margin-top:-4px;border:0;box-shadow:0 0 0 1px var(--card)}
-  input.mp-range::-moz-range-track{height:3px;border-radius:99px;background:var(--line)}
-  input.mp-range::-moz-range-progress{height:3px;border-radius:99px;background:var(--accent)}
-  input.mp-range::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--accent)}
-  .mp{display:flex;flex-direction:column}
-  .mp-panel{order:-1;max-height:0;overflow:hidden auto;border-bottom:1px solid transparent;transition:max-height .26s ease}
-  .mp.open .mp-panel{max-height:min(322px,calc(100vh - 190px));border-bottom-color:var(--line)}
-  .mp-tools{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);
-    position:sticky;top:0;background:var(--card);z-index:1}
-  .mp-tools button{border:0;background:none;color:var(--dim);cursor:pointer;padding:2px;display:grid;place-items:center;border-radius:6px}
-  .mp-tools button:hover{color:var(--fg)}
-  .mp-tools button.on{color:var(--accent)}
-  .mp-tools svg{width:14px;height:14px;fill:currentColor}
-  .mp-tools input.mp-range{--p:70%}
-  .mp-item{display:flex;align-items:center;gap:9px;padding:7px 12px;cursor:pointer;color:var(--fg);
-    border:0;background:none;width:100%;text-align:left;font:inherit}
-  .mp-item:hover{background:rgba(127,127,127,.1)}
-  .mp-item i{font-style:normal;font-size:10.5px;color:var(--dim);width:16px;flex:0 0 auto;font-variant-numeric:tabular-nums}
-  .mp-item .t{min-width:0;flex:1}
-  .mp-item .t b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mp-item .t span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mp-item.on .t b,.mp-item.on i{color:var(--accent)}
-  .mp-item.bad{opacity:.55;cursor:not-allowed}
-  .mp-item.bad:hover{background:none}
-  .mp-item .eq{display:none;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto}
-  .mp-item .eq s{display:block;width:2px;background:var(--accent);border-radius:2px;animation:mp-eq .9s ease-in-out infinite}
-  .mp-item .eq s:nth-child(2){animation-delay:.3s}
-  .mp-item .eq s:nth-child(3){animation-delay:.6s}
-  .mp-item.on .eq{display:flex}
-  @keyframes mp-eq{0%,100%{height:3px}50%{height:11px}}
-  /* 歌词 */
-  .mp-tabs{display:flex;gap:2px;padding:7px 10px 0;border-bottom:1px solid var(--line)}
-  .mp-tabs button{flex:0 0 auto;border:0;background:none;cursor:pointer;color:var(--dim);
-    font-size:11.5px;padding:4px 9px 6px;border-bottom:2px solid transparent}
-  .mp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
-  .mp-lyr{display:none;max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-behavior:smooth;padding:6px 0 8px}
-  .mp.tab-lyr .mp-lyr{display:block}
-  .mp.tab-lyr #mpItems{display:none}
-  .mp-lyr p{margin:0;padding:5px 14px;font-size:12px;line-height:1.55;color:var(--dim);
-    cursor:pointer;transition:color .18s,transform .18s;transform-origin:left center}
-  .mp-lyr p:hover{color:var(--fg)}
-  .mp-lyr p.on{color:var(--accent);font-weight:600;transform:scale(1.03)}
-  .mp-lyr .none{padding:30px 18px;text-align:center;font-size:11.5px;line-height:1.7;color:var(--dim)}
-  .mp-ctrl button.lyr span{font-size:11px;font-weight:600;line-height:1}
-  .mp.min{width:58px}
-  .mp.min .mp-meta,.mp.min .mp-ctrl,.mp.min .mp-progwrap,.mp.min .mp-panel{display:none}
-  .mp.min .mp-bar{padding:6px}
-  @media (max-width:620px){
-    .mp{left:10px;right:10px;bottom:10px;width:auto}
-    .mp.open .mp-panel{max-height:44vh}
-    .wrap{padding-bottom:120px}
-  }
-  @media (min-width:621px){ .wrap{padding-bottom:clamp(120px,7vw,150px)} }
-</style>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<link rel="canonical" href="https://hanyeguguang.github.io/">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="avatar.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; media-src 'self'; connect-src 'self' https://api.github.com https://gh-login.hanyeguguang.workers.dev https://ipwho.is https://ipinfo.io https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="style.css">
 </head>
+<body>
 <nav class="topbar" id="top">
   <div class="topbar-inner">
-    <a class="brand" href="#top" aria-label="寒夜孤光的个人博客"><img src="avatar.png" alt="头像"><span>寒夜孤光</span></a>
+    <a class="brand" href="#top" aria-label="寒夜孤光的个人博客"><img src="avatar.webp" alt="头像" width="26" height="26"><span>寒夜孤光</span></a>
     <div class="navlinks">
       <a href="#worldclock" data-spy="worldclock">世界时钟</a>
       <a href="#vpn" data-spy="vpn">VPN 检测</a>
       <a href="#ip" data-spy="ip">IP 查询</a>
-      <a href="#archive" data-spy="archive">归档</a>
+      <a href="#archive" data-spy="archive">旧项目</a>
       <a href="#game" data-spy="game">游戏</a>
       <a href="#contact" data-spy="contact">联系作者</a>
     </div>
     <button class="login" id="loginBtn" type="button" title="用 GitHub 账号登录">
       <svg class="lg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5Z"/></svg>
-      <img class="lg-ava" id="lgAva" alt="">
+      <img class="lg-ava" id="lgAva" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="22" height="22">
       <span class="lg-txt" id="lgTxt">登录</span>
     </button>
     <a class="nav-icon" href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
   </div>
 </nav>
-<body>
 <div class="wrap">
   <div class="hero">
-    <img src="avatar.png" alt="寒夜孤光头像" width="104" height="104">
+    <img src="avatar.webp" alt="寒夜孤光头像" width="104" height="104" fetchpriority="high">
     <div class="name">寒夜孤光</div>
       <div class="sitename">个人博客 · Personal Blog · 個人ブログ</div>
     <div class="alt">HanYeGuGuang · カンヤココウ · Kanyacocou</div>
@@ -340,6 +63,7 @@
     </div>
   </div>
 
+  <section>
   <header id="worldclock">
     <h1>世界时钟</h1>
     <p>通过 NTP 授时服务器校准时间，同时显示各地当前时间与日期。一套核心逻辑，四个平台。</p>
@@ -353,7 +77,7 @@
 
   <div class="grid">
     <div class="card">
-      <h2>Android 版 <button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Android" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>Android 版</h2><button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Android" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">纯 Java · Android 5.0+ · 13 个城市 · 141 KB</p>
       <ul>
         <li>NTP 校时：23 个授时服务器，可手动切换，每 10 分钟自动重校</li>
@@ -368,9 +92,9 @@
     </div>
 
     <div class="card">
-      <h2>Windows 桌面版 <button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Windows" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>Windows 桌面版</h2><button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Windows" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">Win32 API · 单文件约 137 KB · x86 / x64</p>
-      <img class="shot" src="shot-windows.png" alt="Windows 版界面">
+      <img class="shot" src="shot-windows.png" alt="Windows 版界面" width="540" height="790" loading="lazy" decoding="async">
       <ul>
         <li>NTP 校时，自动/手动切换服务器，显示偏差与延迟</li>
         <li>多城市时间与日期，支持 +5:30 等非整小时时区</li>
@@ -383,7 +107,7 @@
     </div>
 
     <div class="card">
-      <h2>Linux 终端版 <button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Linux" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>Linux 终端版</h2><button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Linux" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">静态编译 · 零依赖 · 1.1 MB</p>
       <pre>本机时间  04:58:10  2026年12月12日 星期六  +08
 已同步:中国 · 阿里云 · 偏差 +3 ms · 延迟 20 ms
@@ -403,7 +127,7 @@
     </div>
 
     <div class="card">
-      <h2>iOS 版 <button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-iOS" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>iOS 版</h2><button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-iOS" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">SwiftUI · iOS 15+ · iPhone / iPad · arm64</p>
       <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
         <div style="flex:1 1 300px">
@@ -423,10 +147,14 @@
       </div>
     </div>
 
+  </div>
+  </section>
+
+  <section>
   <h2 class="section" id="vpn">VPN 泄露检测工具</h2>
   <div class="grid">
     <div class="card wide">
-      <h2>VpnLeakCheck <span class="tag">Android</span> <button class="stars" type="button" data-repo="HanYeGuGuang/VpnLeakCheck" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>VpnLeakCheck <span class="tag">Android</span></h2><button class="stars" type="button" data-repo="HanYeGuGuang/VpnLeakCheck" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">VPN 泄露检测工具 · Kotlin · minSdk 24 · versionName 1.3 · APK 813 KB</p>
       <ul>
         <li>8 项检测：VPN 状态、IPv4 / IPv6 出口、DNS 配置与实测递归出口、UDP/STUN、时区一致性、本机接口</li>
@@ -441,29 +169,35 @@
     </div>
   </div>
 
+  </section>
+
+  <section>
   <h2 class="section" id="ip">IP 查询</h2>
   <div class="grid">
     <div class="card wide">
       <div>
         <h2>我的 IP <span class="tag">实时</span></h2>
-        <p class="sub">打开页面自动查询当前出口 IP 与归属地，切换 VPN 后点「刷新」即可对比 · 思路参考 GitHub 上的 <a href="https://github.com/byjake/theIPplease" target="_blank" rel="noopener">theIPplease</a></p>
+        <p class="sub">点击按钮查询当前出口 IP 与归属地，切换 VPN 后再点一次即可对比 · 思路参考 GitHub 上的 <a href="https://github.com/byjake/theIPplease" target="_blank" rel="noopener">theIPplease</a></p>
       </div>
       <div class="ip-line">
-        <span class="ip-addr" id="ipAddr">查询中…</span>
+        <span class="ip-addr" id="ipAddr">未查询</span>
         <span class="ip-btns">
           <button class="btn ghost" type="button" id="ipCopy">复制 IP</button>
-          <button class="btn ghost" type="button" id="ipRefresh">刷新</button>
+          <button class="btn" type="button" id="ipRefresh">查询我的 IP</button>
         </span>
       </div>
       <dl class="ip-meta" id="ipMeta"></dl>
-      <p class="ip-note" id="ipNote">数据来自 ipwho.is（免费接口，仅供参考）；仅显示浏览器直连的出口，经过代理时看到的是代理 IP。</p>
+      <p class="ip-note" id="ipNote">出于隐私，不会自动查询；点击「查询我的 IP」后，浏览器才会向 ipwho.is（失败时依次尝试 ipinfo.io、api.ipify.org）发起请求，数据仅供参考。</p>
     </div>
   </div>
 
+  </section>
+
+  <section>
   <h2 class="section" id="archive">已归档项目</h2>
   <div class="grid">
     <div class="card wide">
-      <h2>WorldClock-Win32 <span class="tag">已归档</span> <button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Win32" title="GitHub Star 数"><i>★</i><b>0</b></button></h2>
+      <div class="card-head"><h2>WorldClock-Win32 <span class="tag">已归档</span></h2><button class="stars" type="button" data-repo="HanYeGuGuang/WorldClock-Win32" title="GitHub Star 数"><i>★</i><b>–</b></button></div>
       <p class="sub">旧版 Windows 版 · 纯 Win32 · 32 位单文件 exe · 136 KB · v2026.12.12-4</p>
       <ul>
         <li>Windows 版的上一代实现，只出过 32 位单文件 exe</li>
@@ -476,8 +210,10 @@
       </div>
     </div>
   </div>
-  </div>
 
+  </section>
+
+  <section>
   <h2 class="section" id="game">小游戏</h2>
   <div class="grid">
     <div class="card wide">
@@ -494,6 +230,8 @@
       </div>
     </div>
   </div>
+  </section>
+
   <section class="contact" id="contact">
     <h2>联系作者</h2>
     <div class="links">
@@ -532,10 +270,10 @@
         <a class="link" href="https://t.me/HanYeGuGuang" target="_blank" rel="noopener">@HanYeGuGuang</a>
         <button class="qrlink" type="button" data-qr="tg-qr.png" data-title="Telegram 扫码" data-note="扫码添加好友 · @HanYeGuGuang">扫码添加 →</button>
       </div>
-      <a class="copy" role="button" tabindex="0" data-copy="hanyeguguang" data-label="Discord">
+      <button class="copy" type="button" data-copy="hanyeguguang" data-label="Discord">
         <b><svg class="cico" viewBox="0 0 24 24" aria-hidden="true" style="color:#5865F2"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>Discord</span></b>
         <span>hanyeguguang · 点击复制</span>
-      </a>
+      </button>
       <a href="https://x.com/GuGuangHanYe" target="_blank" rel="noopener">
         <b><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg><span>X</span></b>
         <span>@GuGuangHanYe</span>
@@ -553,11 +291,11 @@
 
   <footer>
     <div class="fbrand">
-      <img src="avatar.png" alt="寒夜孤光">
+      <img src="avatar.webp" alt="寒夜孤光" width="30" height="30" loading="lazy">
       <div><b>寒夜孤光</b><span>Personal Blog · 個人ブログ</span></div>
     </div>
     <div class="fmeta">
-      <p>© 2026 寒夜孤光 · 本站由 GitHub Pages 托管 · 源码以 <a href="https://github.com/HanYeGuGuang/WorldClock-Linux/blob/main/LICENSE">MIT</a> 协议开源</p>
+      <p>© 2026 寒夜孤光 · 本站由 GitHub Pages 托管 · 源码以 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/blob/main/LICENSE">MIT</a> 协议开源</p>
       <p>世界时钟四端共用同一套 NTP 校时与城市/时区逻辑 · 其余工具各自独立</p>
     </div>
     <div class="flinks">
@@ -571,16 +309,16 @@
 <div class="modal" id="wxModal" hidden>
   <div class="modal-mask" data-close></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="扫码添加">
-    <button class="modal-x" data-close aria-label="关闭">×</button>
+    <button type="button" class="modal-x" data-close aria-label="关闭">×</button>
     <h3 id="qrTitle">微信扫码</h3>
-    <img id="qrImg" src="wechat-qr.png" alt="二维码">
+    <img id="qrImg" src="wechat-qr.png" alt="二维码" width="240" height="240">
     <p id="qrNote">扫码添加好友 · 微信号 HanYeGuGuang</p>
   </div>
 </div>
 
 <div class="modal" id="loginModal">
-  <div class="sheet">
-  <h3>用 GitHub 账号登录</h3>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+  <h3 id="lgTitle">用 GitHub 账号登录</h3>
   <p id="lgDesc">登录后，页面上每个项目旁的 ★ 都能直接给对应仓库加星；再点一次即取消。</p>
 
   <div id="lgOauth" hidden>
@@ -604,298 +342,24 @@
   </div>
   <div class="tip" id="tkTip">令牌只保存在你这台设备的浏览器里，不会发给本站。还没有令牌？<a href="https://github.com/settings/tokens/new?scopes=public_repo&description=%E5%AF%92%E5%A4%9C%E5%AD%A4%E5%85%89%E5%8D%9A%E5%AE%A2" target="_blank" rel="noopener">去 GitHub 生成一个</a>（勾选 <b>public_repo</b> 即可）。</div>
 </div></div>
-<script>
-(function () {
-  var modal = document.getElementById('wxModal');
-  if (!modal) return;
-  var img = document.getElementById('qrImg');
-  var title = document.getElementById('qrTitle');
-  var note = document.getElementById('qrNote');
-  var openers = document.querySelectorAll('[data-qr]');
-  if (openers.length) {
-    var show = function () { modal.hidden = false; };
-    var hide = function () { modal.hidden = true; };
-    openers.forEach(function (el) {
-      el.addEventListener('click', function () {
-        img.src = el.dataset.qr;
-        title.textContent = el.dataset.title || '扫码添加';
-        note.textContent = el.dataset.note || '';
-        show();
-      });
-    });
-    modal.addEventListener('click', function (e) {
-      if (e.target.hasAttribute('data-close')) hide();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') hide();
-    });
-  }
-})();
-
-document.querySelectorAll('[data-copy]').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var text = btn.dataset.copy;
-    var done = function () {
-      var span = btn.querySelector('span');
-      var old = span.textContent;
-      span.textContent = btn.dataset.label + ' 已复制，去 App 里粘贴添加';
-      btn.classList.add('copied');
-      setTimeout(function () {
-        span.textContent = old;
-        btn.classList.remove('copied');
-      }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, done);
-    } else {
-      var t = document.createElement('textarea');
-      t.value = text;
-      document.body.appendChild(t);
-      t.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(t);
-      done();
-    }
-  });
-});
-</script>
-<script>
-(function () {
-  var KEY = 'hg_token', USER = null;
-  var chips = [].slice.call(document.querySelectorAll('.stars[data-repo]'));
-  var btn = document.getElementById('loginBtn'), ava = document.getElementById('lgAva'),
-      txt = document.getElementById('lgTxt'), modal = document.getElementById('loginModal'),
-      inp = document.getElementById('tkInput'), err = document.getElementById('tkErr');
-
-  var API = 'https://api.github.com';
-  // Cloudflare Worker 代理地址（结尾不要斜杠）。填了就启用「GitHub 一键授权登录」；留空则只用令牌登录。
-  var CFG = { proxy: 'https://gh-login.hanyeguguang.workers.dev' };
-  function tok() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
-  function hdr(extra) {
-    var h = { Accept: 'application/vnd.github+json' };
-    if (tok()) h.Authorization = 'Bearer ' + tok();
-    if (extra) for (var k in extra) h[k] = extra[k];
-    return h;
-  }
-  function paint(el, n, pop) {
-    el.querySelector('b').textContent = n;
-    if (pop) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-  }
-  function load(el, pop) {
-    fetch(API + '/repos/' + el.dataset.repo, { headers: hdr() })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d || typeof d.stargazers_count !== 'number') return;
-        paint(el, d.stargazers_count, pop);
-      }).catch(function () {});
-  }
-  function markStarred() {
-    if (!tok()) { chips.forEach(function (c) { c.classList.remove('done'); }); return; }
-    chips.forEach(function (el) {
-      fetch(API + '/user/starred/' + el.dataset.repo, { headers: hdr() })
-        .then(function (r) { el.classList.toggle('done', r.status === 204); })
-        .catch(function () {});
-    });
-  }
-
-  /* ---------- 登录态 UI ---------- */
-  function setUser(u) {
-    USER = u;
-    if (u) {
-      ava.src = u.avatar_url;
-      txt.textContent = u.login;
-      btn.classList.add('on');
-      btn.title = '已登录 ' + u.login + '（点击退出）';
-    } else {
-      ava.removeAttribute('src');
-      txt.textContent = '登录';
-      btn.classList.remove('on');
-      btn.title = '用 GitHub 账号登录';
-    }
-    markStarred();
-  }
-  function openModal() {
-    modal.classList.add('show');
-    err.textContent = ''; inp.value = '';
-    document.getElementById('lgWait').hidden = true;
-    setTokenBlock(true);
-    var oa = !!CFG.proxy;
-    document.getElementById('lgOauth').hidden = !oa;
-    document.getElementById('lgDesc').textContent = oa
-      ? '登录后，页面上每个项目旁的 ★ 都能直接给对应仓库加星；再点一次即取消。'
-      : '登录后，页面上每个项目旁的 ★ 都能直接给对应仓库加星；再点一次即取消。令牌只保存在你这台设备的浏览器里，不会发给本站。';
-    if (!oa) setTimeout(function () { inp.focus(); }, 60);
-  }
-  function setTokenBlock(show) {
-    document.getElementById('tkInput').style.display = show ? '' : 'none';
-    document.getElementById('tkOk').style.display = show ? '' : 'none';
-    document.getElementById('tkTip').style.display = show ? '' : 'none';
-  }
-  function finishLogin(t) {
-    verify(t).then(function (u) {
-      try { localStorage.setItem(KEY, t); } catch (e) {}
-      setUser(u); closeModal();
-      chips.forEach(function (c) { load(c, true); });
-    }).catch(function (e2) { err.textContent = e2.message || '登录失败'; });
-  }
-  function postJSON(url, body, ms) {
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 10000);
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, signal: ctl.signal })
-      .then(function (r) { clearTimeout(timer); return r.json(); },
-            function (e) { clearTimeout(timer); throw e; });
-  }
-  function startDevice() {
-    var px = CFG.proxy.replace(/\/$/, '');
-    err.textContent = '';
-    document.getElementById('lgGh').disabled = true;
-    postJSON(px + '/device/code', '{}', 10000)
-      .then(function (d) {
-        document.getElementById('lgGh').disabled = false;
-        if (!d || !d.device_code) throw new Error((d && (d.error_description || d.error)) || '拿不到设备码');
-        document.getElementById('lgCode').textContent = d.user_code;
-        setTokenBlock(false);
-        document.getElementById('lgOauth').hidden = true;
-        document.getElementById('lgWait').hidden = false;
-        pollDevice(d.device_code, (d.interval || 5) * 1000, Date.now() + (d.expires_in || 900) * 1000);
-      })
-      .catch(function (e) {
-        document.getElementById('lgGh').disabled = false;
-        err.textContent = (e && e.name === 'AbortError')
-          ? '连不上授权服务（可能是网络拦截 workers.dev），请改用下方令牌登录。'
-          : '授权服务暂时不可用，请改用下方令牌登录。';
-      });
-  }
-  function pollDevice(code, wait, deadline) {
-    var px = CFG.proxy.replace(/\/$/, ''), tip = document.getElementById('lgPoll');
-    if (Date.now() > deadline) { tip.textContent = '代码已过期，请重新点击授权。'; setTokenBlock(true); document.getElementById('lgOauth').hidden = false; return; }
-    setTimeout(function () {
-      postJSON(px + '/device/token', JSON.stringify({ device_code: code }), 12000)
-        .then(function (d) {
-          if (d && d.access_token) { finishLogin(d.access_token); return; }
-          var e2 = (d && d.error) || '';
-          if (e2 === 'authorization_pending') return pollDevice(code, wait, deadline);
-          if (e2 === 'slow_down') return pollDevice(code, wait + 5000, deadline);
-          setTokenBlock(true);
-          document.getElementById('lgWait').hidden = true;
-          document.getElementById('lgOauth').hidden = false;
-          err.textContent = e2 === 'expired_token' ? '代码已过期，请重试。'
-            : e2 === 'access_denied' ? '你取消了授权。'
-            : '授权失败：' + (e2 || '未知错误');
-        })
-        .catch(function () { pollDevice(code, wait + 3000, deadline); });
-    }, wait);
-  }
-  document.getElementById('lgGh').addEventListener('click', startDevice);
-  document.getElementById('lgCode').addEventListener('click', function () {
-    var t = this.textContent.trim();
-    try { navigator.clipboard.writeText(t); this.textContent = '已复制 ' + t; var el = this; setTimeout(function () { el.textContent = t; }, 1200); } catch (e) {}
-  });
-  function closeModal() { modal.classList.remove('show'); }
-
-  function verify(t) {
-    return fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + t } })
-      .then(function (r) {
-        if (r.status === 401) throw new Error('令牌无效或已过期，请重新生成。');
-        if (!r.ok) throw new Error('GitHub 返回 ' + r.status + '，请稍后再试。');
-        return r.json();
-      });
-  }
-
-  btn.addEventListener('click', function () {
-    if (USER) {
-      if (!confirm('退出 GitHub 登录？') ) return;
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      setUser(null);
-      chips.forEach(function (c) { load(c, false); });
-    } else openModal();
-  });
-  document.getElementById('tkCancel').addEventListener('click', closeModal);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-  document.getElementById('tkOk').addEventListener('click', function () {
-    var t = inp.value.trim();
-    if (!t) { err.textContent = '请先粘贴令牌。'; return; }
-    err.textContent = '验证中…';
-    verify(t).then(function (u) {
-      try { localStorage.setItem(KEY, t); } catch (e) {}
-      setUser(u); closeModal();
-      chips.forEach(function (c) { load(c, true); });
-    }).catch(function (e2) { err.textContent = e2.message || '登录失败'; });
-  });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('tkOk').click(); });
-
-  /* ---------- 星级：登录后真实加星 ---------- */
-  function star(el) {
-    var repo = el.dataset.repo, on = !el.classList.contains('done');
-    el.style.opacity = .6;
-    var req = fetch(API + '/user/starred/' + repo, {
-      method: on ? 'PUT' : 'DELETE',
-      headers: hdr({ 'Content-Length': '0' })
-    }).then(function (r) {
-      if (r.status === 401) { try { localStorage.removeItem(KEY); } catch (e) {} setUser(null); openModal(); throw new Error('登录已失效'); }
-      if (!r.ok && r.status !== 204) throw new Error('GitHub 返回 ' + r.status);
-      el.classList.toggle('done', on);
-      setTimeout(function () { load(el, true); }, 700);
-    }).catch(function () {});
-    req.then(function () { el.style.opacity = ''; }, function () { el.style.opacity = ''; });
-  }
-
-  chips.forEach(function (el) {
-    el.setAttribute('aria-label', '给 ' + el.dataset.repo.split('/')[1] + ' 点 Star');
-    load(el, false);
-    el.addEventListener('click', function () {
-      if (!tok()) {
-        el.setAttribute('title', '登录后可直接加星');
-        openModal();
-        return;
-      }
-      el.setAttribute('title', '再点一次可取消 Star');
-      star(el);
-    });
-  });
-
-  /* ---------- 恢复登录 ---------- */
-  if (tok()) verify(tok()).then(setUser).catch(function () {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    setUser(null);
-  });
-})();
-</script>
-<script>
-(function () {
-  var links = [].slice.call(document.querySelectorAll('.navlinks a[data-spy]'));
-  var secs = links.map(function (a) { return document.getElementById(a.dataset.spy); }).filter(Boolean);
-  if (!secs.length) return;
-  function set(id) {
-    links.forEach(function (a) { a.classList.toggle('on', a.dataset.spy === id); });
-  }
-  var io = new IntersectionObserver(function (es) {
-    var vis = es.filter(function (e) { return e.isIntersecting; })
-                .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
-    if (vis[0]) set(vis[0].target.id);
-  }, { rootMargin: '-60px 0px -55% 0px', threshold: [0.05, 0.25, 0.5] });
-  secs.forEach(function (s) { io.observe(s); });
-  links.forEach(function (a) {
-    a.addEventListener('click', function () { set(a.dataset.spy); });
-  });
-})();
-</script>
+<script src="js/ui.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/spy.js" defer></script>
 
 <!-- 音乐播放器 -->
-<div class="mp" id="mp" aria-label="音乐播放器">
+<div class="mp" id="mp" role="region" aria-label="音乐播放器">
   <div class="mp-bar">
-    <button class="mp-disc" id="mpDisc" aria-label="展开播放器"><img id="mpCover" src="music/pingfan-zhilu.jpg" alt=""></button>
+    <button type="button" class="mp-disc" id="mpDisc" aria-label="展开播放器"><img id="mpCover" src="music/pingfan-zhilu.jpg" alt=""></button>
     <div class="mp-meta" id="mpMeta">
-      <b id="mpName">所念皆星河</b>
-      <span id="mpArtist">CMJ</span>
+      <b id="mpName">平凡之路</b>
+      <span id="mpArtist">朴树</span>
     </div>
     <div class="mp-ctrl">
-      <button id="mpPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
-      <button id="mpPlay" class="pri" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" id="mpPlayIco"/></svg></button>
-      <button id="mpNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
-      <button id="mpListBtn" class="list" aria-label="播放列表"><svg viewBox="0 0 24 24"><path d="M4 6h12v2H4zm0 5h12v2H4zm0 5h8v2H4zm12-1.5l4 2.5-4 2.5z"/></svg></button>
-      <button id="mpLyrBtn" class="lyr" aria-label="歌词"><span>词</span></button>
+      <button type="button" id="mpPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg></button>
+      <button type="button" id="mpPlay" class="pri" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" id="mpPlayIco"/></svg></button>
+      <button type="button" id="mpNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+      <button type="button" id="mpListBtn" class="list" aria-label="播放列表"><svg viewBox="0 0 24 24"><path d="M4 6h12v2H4zm0 5h12v2H4zm0 5h8v2H4zm12-1.5l4 2.5-4 2.5z"/></svg></button>
+      <button type="button" id="mpLyrBtn" class="lyr" aria-label="歌词"><span>词</span></button>
     </div>
   </div>
   <div class="mp-progwrap">
@@ -905,469 +369,22 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   </div>
   <div class="mp-panel" id="mpPanel">
     <div class="mp-tabs" id="mpTabs">
-      <button class="on" data-tab="list">歌单</button>
-      <button data-tab="lyr">歌词</button>
+      <button type="button" class="on" data-tab="list">歌单</button>
+      <button type="button" data-tab="lyr">歌词</button>
     </div>
     <div class="mp-tools">
-      <button id="mpMode" aria-label="循环模式"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
-      <button id="mpVolIco" aria-label="音量"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm11.5-1.4a5 5 0 010 8.8v-2.1a3 3 0 000-4.6z"/></svg></button>
+      <button type="button" id="mpMode" aria-label="循环模式"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      <button type="button" id="mpVolIco" aria-label="音量"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm11.5-1.4a5 5 0 010 8.8v-2.1a3 3 0 000-4.6z"/></svg></button>
       <input class="mp-range" id="mpVol" type="range" min="0" max="100" value="70" aria-label="音量">
-      <button id="mpMin" aria-label="收起播放器"><svg viewBox="0 0 24 24"><path d="M5 13h14v-2H5z"/></svg></button>
+      <button type="button" id="mpMin" aria-label="收起播放器"><svg viewBox="0 0 24 24"><path d="M5 13h14v-2H5z"/></svg></button>
     </div>
     <div id="mpItems"></div>
     <div class="mp-lyr" id="mpLyric"></div>
   </div>
 </div>
-<script>
-(function () {
-  var mp = document.getElementById('mp');
-  if (!mp) return;
+<script src="js/player.js" defer></script>
 
-  var $ = function (id) { return document.getElementById(id); };
-
-  /* 加歌只用写一行：file 音频路径 + name 歌名 + artist 歌手
-     url / urlAlt / cover / lrc 全部按同名自动推导：
-       music/abc.ogg  ->  music/abc.m4a  music/abc.jpg  music/abc.lrc
-     想手动指定就额外写 url / urlAlt / cover / lrc 任一字段覆盖 */
-  var LIST = [
-    { file: 'music/pingfan-zhilu.ogg', name: '平凡之路', artist: '朴树' }
-  ];
-
-  function norm(o) {
-    if (!o || !o.file) return o;
-    var base = String(o.file).replace(/\.[a-z0-9]+(\?.*)?$/i, '');
-    o.url = o.url || o.file;
-    o.urlAlt = o.urlAlt || (/m4a$/i.test(o.url) ? '' : base + '.m4a');
-    o.cover = o.cover || base + '.jpg';
-    o.lrc = o.lrc || base + '.lrc';
-    return o;
-  }
-  LIST = LIST.map(norm);
-
-  /* 多格式兜底：Safari/iOS 不支持 Ogg，自动换 m4a；都不支持时标灰不可点 */
-  var MIME = {
-    ogg: 'audio/ogg; codecs="vorbis"', oga: 'audio/ogg; codecs="vorbis"',
-    m4a: 'audio/mp4; codecs="mp4a.40.2"', mp4: 'audio/mp4; codecs="mp4a.40.2"',
-    mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', webm: 'audio/webm'
-  };
-  var probe = document.createElement('audio');
-  function canPlayUrl(u) {
-    if (!u) return false;
-    var e = (u.split('?')[0].split('.').pop() || '').toLowerCase();
-    return !!probe.canPlayType(MIME[e] || ('audio/' + e));
-  }
-  function srcOf(o) {
-    if (canPlayUrl(o.url)) return o.url;
-    if (o.urlAlt && canPlayUrl(o.urlAlt)) return o.urlAlt;
-    return o.url || o.urlAlt || '';
-  }
-  function playable(o) { return canPlayUrl(o.url) || (o.urlAlt && canPlayUrl(o.urlAlt)); }
-
-  /* ---------- 歌词 ---------- */
-  var elLyr = $('mpLyric');
-  var lyr = [], lyrAt = -1, lyrFor = -1, lyrSeq = 0;
-  var LYR_TIP = '暂无歌词<br><span style="opacity:.75">把同名 .lrc 放进 music 文件夹即可自动加载（如 music/pingfan-zhilu.lrc）</span>';
-
-  function lrcUrlOf(s) {
-    if (s.lrc) return s.lrc;
-    var u = s.url || s.urlAlt || '';
-    return u.replace(/\.[a-z0-9]+(\?.*)?$/i, '') + '.lrc';
-  }
-
-  /* 解析 LRC：[mm:ss.xx]文本，一行可带多个时间标签 */
-  function parseLRC(text) {
-    var out = [], rows = String(text || '').split(/\r?\n/), re = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
-    for (var r = 0; r < rows.length; r++) {
-      var line = rows[r], m, times = [], last = re.lastIndex = 0;
-      while ((m = re.exec(line))) {
-        times.push(+m[1] * 60 + +m[2] + (m[3] ? +('0.' + m[3]) : 0));
-        last = re.lastIndex;
-      }
-      if (!times.length) continue;
-      var txt = line.slice(last).replace(/\s+/g, ' ').trim();
-      if (!txt) continue;
-      for (var k = 0; k < times.length; k++) out.push({ t: times[k], s: txt });
-    }
-    out.sort(function (a, b) { return a.t - b.t; });
-    return out;
-  }
-
-  function paintLyric() {
-    if (!lyr.length) { elLyr.innerHTML = '<div class="none">' + LYR_TIP + '</div>'; return; }
-    var html = '';
-    for (var i = 0; i < lyr.length; i++) html += '<p data-t="' + lyr[i].t + '">' + lyr[i].s + '</p>';
-    elLyr.innerHTML = html;
-  }
-
-  function syncLyric(toEnd) {
-    if (!lyr.length) return;
-    var t = audio.currentTime + 0.25, cur = -1;
-    for (var i = 0; i < lyr.length; i++) { if (lyr[i].t <= t) cur = i; else break; }
-    if (cur === lyrAt) return;
-    lyrAt = cur;
-    var ps = elLyr.querySelectorAll('p');
-    for (var j = 0; j < ps.length; j++) ps[j].classList.toggle('on', j === cur);
-    if (cur >= 0 && (mp.classList.contains('open') || toEnd)) {
-      var node = ps[cur], box = elLyr;
-      if (node && box.clientHeight) {
-        box.scrollTop = node.offsetTop - box.clientHeight / 2 + node.offsetHeight / 2;
-      }
-    }
-  }
-
-  function loadLyric(i) {
-    lyrFor = i; lyr = []; lyrAt = -1;
-    elLyr.innerHTML = '<div class="none">歌词加载中…</div>';
-    var my = ++lyrSeq, url = lrcUrlOf(LIST[i]);
-    var done = function (txt) {
-      if (my !== lyrSeq) return;
-      lyr = parseLRC(txt);
-      paintLyric(); lyrAt = -1; syncLyric(true);
-    };
-    if (!window.fetch) { paintLyric(); return; }
-    fetch(url, { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-      .then(done)
-      .catch(function () { if (my === lyrSeq) paintLyric(); });
-  }
-
-  /* 歌词 / 歌单 切换 */
-  function setTab(name) {
-    mp.classList.toggle('tab-lyr', name === 'lyr');
-    var bs = $('mpTabs').querySelectorAll('button');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.tab === name);
-    if (name === 'lyr') { lyrAt = -1; syncLyric(true); }
-  }
-  $('mpTabs').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button') : null;
-    if (b && b.dataset.tab) setTab(b.dataset.tab);
-  });
-  $('mpLyrBtn').addEventListener('click', function (e) {
-    e.stopPropagation();
-    var wantLyr = !(mp.classList.contains('open') && mp.classList.contains('tab-lyr'));
-    mp.classList.toggle('open', wantLyr);
-    elListBtn.classList.toggle('on', wantLyr);
-    $('mpLyrBtn').classList.toggle('on', wantLyr);
-    setTab(wantLyr ? 'lyr' : 'list');
-  });
-  elLyr.addEventListener('click', function (e) {
-    var p = e.target.closest ? e.target.closest('p[data-t]') : null;
-    if (!p) return;
-    audio.currentTime = +p.dataset.t;
-    lyrAt = -1; syncLyric(true);
-    if (audio.paused) play();
-  });
-
-  var KEY = 'hg_music_1';
-  var audio = new Audio();
-  audio.preload = 'metadata';
-  audio.volume = 0.7;
-
-  var idx = 0, mode = 0; // 0 顺序播放 1 单曲循环
-  var elCover = $('mpCover'), elName = $('mpName'), elArtist = $('mpArtist');
-  var elPlay = $('mpPlay'), elPlayIco = $('mpPlayIco');
-  var elCur = $('mpCur'), elDur = $('mpDur'), elSeek = $('mpSeek'), elVol = $('mpVol');
-  var elListBox = $('mpItems'), elPanel = $('mpPanel'), elListBtn = $('mpListBtn'), elMode = $('mpMode');
-  var ICON_PLAY = 'M7 4l14 8-14 8z', ICON_PAUSE = 'M6 4h4v16H6zm8 0h4v16h-4z';
-
-  function fmt(s) {
-    if (!isFinite(s) || s < 0) s = 0;
-    var m = Math.floor(s / 60), r = Math.floor(s % 60);
-    return m + ':' + (r < 10 ? '0' : '') + r;
-  }
-  function fill(el, pct) { el.style.setProperty('--p', pct + '%'); }
-
-  function renderList() {
-    var html = '';
-    for (var i = 0; i < LIST.length; i++) {
-      var s = LIST[i];
-      var ok = playable(s);
-      html += '<button class="mp-item' + (i === idx ? ' on' : '') + (ok ? '' : ' bad') + '" data-i="' + i + '">' +
-        '<i>' + (i + 1) + '</i>' +
-        '<span class="t"><b>' + s.name + '</b><span>' + (ok ? s.artist : '当前浏览器不支持该格式') + '</span></span>' +
-        '<span class="eq"><s></s><s></s><s></s></span></button>';
-    }
-    elListBox.innerHTML = html;
-  }
-
-  function paint() {
-    var s = LIST[idx];
-    elCover.src = s.cover; elCover.alt = s.name;
-    elName.textContent = s.name; elArtist.textContent = s.artist;
-    elPlayIco.setAttribute('d', audio.paused ? ICON_PLAY : ICON_PAUSE);
-    elPlay.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
-    mp.classList.toggle('playing', !audio.paused);
-    var items = elListBox.querySelectorAll('.mp-item');
-    for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', +items[i].dataset.i === idx);
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: s.name, artist: s.artist, album: '寒夜孤光的歌单',
-          artwork: [{ src: new URL(s.cover, location.href).href, sizes: '200x200', type: 'image/jpeg' }]
-        });
-      } catch (e) {}
-    }
-  }
-
-  function load(i, autoplay) {
-    idx = (i + LIST.length) % LIST.length;
-    audio.src = srcOf(LIST[idx]);
-    loadLyric(idx);
-    elCur.textContent = '0:00'; elDur.textContent = '0:00';
-    elSeek.value = 0; fill(elSeek, 0);
-    paint();
-    save();
-    if (autoplay) play();
-  }
-
-  function play() {
-    var p = audio.play();
-    if (p && p.catch) p.catch(function () { paint(); });
-  }
-  function toggle() { if (audio.paused) play(); else audio.pause(); }
-
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ i: idx, t: audio.currentTime || 0, v: audio.volume, m: mode }));
-    } catch (e) {}
-  }
-
-  /* 事件 */
-  elPlay.addEventListener('click', toggle);
-  $('mpPrev').addEventListener('click', function () { load(idx - 1, true); });
-  $('mpNext').addEventListener('click', function () { load(idx + 1, true); });
-
-  audio.addEventListener('play', paint);
-  audio.addEventListener('pause', function () { paint(); save(); });
-  audio.addEventListener('loadedmetadata', function () {
-    elDur.textContent = fmt(audio.duration);
-    try { if (restore.t > 1) { audio.currentTime = restore.t; restore.t = 0; } } catch (e) {}
-  });
-  audio.addEventListener('timeupdate', function () {
-    if (!audio.duration) return;
-    var pct = audio.currentTime / audio.duration * 100;
-    fill(elSeek, pct);
-    elSeek.value = Math.round(pct * 10);
-    elCur.textContent = fmt(audio.currentTime);
-    syncLyric(false);
-  });
-  audio.addEventListener('ended', function () {
-    if (mode === 1) { audio.currentTime = 0; play(); }
-    else load(idx + 1, true);
-  });
-  audio.addEventListener('error', function () {
-    elArtist.textContent = '加载失败，点下一首试试';
-    paint2err();
-  });
-  function paint2err() { elPlayIco.setAttribute('d', ICON_PLAY); }
-
-  elSeek.addEventListener('input', function () {
-    if (!audio.duration) return;
-    var pct = elSeek.value / 10;
-    fill(elSeek, pct);
-    elCur.textContent = fmt(audio.duration * pct / 100);
-  });
-  elSeek.addEventListener('change', function () {
-    if (audio.duration) audio.currentTime = audio.duration * (elSeek.value / 1000);
-  });
-
-  /* 播放列表 */
-  elListBtn.addEventListener('click', function () {
-    var open = !(mp.classList.contains('open') && !mp.classList.contains('tab-lyr'));
-    mp.classList.toggle('open', open);
-    elListBtn.classList.toggle('on', open);
-    $('mpLyrBtn').classList.toggle('on', false);
-    setTab('list');
-  });
-  elListBox.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.mp-item') : null;
-    if (!b) return;
-    var i = +b.dataset.i;
-    if (i === idx) toggle(); else load(i, true);
-  });
-
-  /* 音量 */
-  elVol.addEventListener('input', function () {
-    audio.volume = elVol.value / 100;
-    fill(elVol, elVol.value);
-    save();
-  });
-
-  /* 循环模式 */
-  elMode.addEventListener('click', function () {
-    mode = mode ? 0 : 1;
-    elMode.classList.toggle('on', mode === 1);
-    elMode.setAttribute('aria-label', mode ? '单曲循环' : '顺序播放');
-    elMode.title = mode ? '单曲循环' : '顺序播放';
-    save();
-  });
-
-  /* 收起/展开 */
-  $('mpMin').addEventListener('click', function (e) { e.stopPropagation(); mp.classList.add('min'); });
-  $('mpDisc').addEventListener('click', function () {
-    if (mp.classList.contains('min')) { mp.classList.remove('min'); return; }
-    toggle();
-  });
-
-  /* 键盘 */
-  document.addEventListener('keydown', function (e) {
-    var t = e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'Space' && !mp.classList.contains('min')) { e.preventDefault(); toggle(); }
-  });
-
-  /* 恢复上次进度 */
-  var restore = { i: 0, t: 0, v: 0.7, m: 0 };
-  try {
-    var raw = localStorage.getItem(KEY);
-    if (raw) { var o = JSON.parse(raw); if (o && typeof o.i === 'number') restore = { i: o.i % LIST.length, t: o.t || 0, v: typeof o.v === 'number' ? o.v : 0.7, m: o.m ? 1 : 0 }; }
-  } catch (e) {}
-
-  audio.volume = restore.v; elVol.value = Math.round(restore.v * 100); fill(elVol, restore.v * 100);
-  mode = restore.m; elMode.classList.toggle('on', mode === 1);
-  elMode.title = mode ? '单曲循环' : '顺序播放';
-
-  renderList();
-  load(restore.i, false);
-  if (restore.t > 1) audio.addEventListener('canplay', function once() {
-    try { audio.currentTime = restore.t; } catch (e) {}
-    audio.removeEventListener('canplay', once);
-  });
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.setActionHandler('play', play);
-    navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
-    navigator.mediaSession.setActionHandler('previoustrack', function () { load(idx - 1, true); });
-    navigator.mediaSession.setActionHandler('nexttrack', function () { load(idx + 1, true); });
-  }
-})();
-</script>
-
-<script>
-/* IP 查询 */
-(function () {
-  var elAddr = document.getElementById('ipAddr');
-  if (!elAddr) return;
-  var elMeta = document.getElementById('ipMeta'), elNote = document.getElementById('ipNote');
-  var btnCopy = document.getElementById('ipCopy'), btnRefresh = document.getElementById('ipRefresh');
-  var lastIP = '';
-
-  function cname(code) {
-    if (!code) return '';
-    try {
-      if (window.Intl && Intl.DisplayNames) {
-        var n = new Intl.DisplayNames(['zh-CN'], { type: 'region' }).of(code);
-        if (n) return n;
-      }
-    } catch (e) {}
-    return code;
-  }
-
-  function setMeta(pairs) {
-    var html = '';
-    for (var i = 0; i < pairs.length; i++) {
-      if (!pairs[i][1]) continue;
-      html += '<div><dt>' + pairs[i][0] + '</dt><dd>' + pairs[i][1] + '</dd></div>';
-    }
-    elMeta.innerHTML = html;
-  }
-
-  function render(o) {
-    lastIP = o.ip || '';
-    elAddr.textContent = lastIP || '未知';
-    setMeta([
-      ['类型', o.ip && o.ip.indexOf(':') >= 0 ? 'IPv6' : 'IPv4'],
-      ['归属地', o.geo],
-      ['运营商 / ASN', o.isp],
-      ['时区', o.tz],
-      ['经纬度', o.loc],
-      ['国别', o.country]
-    ]);
-    elNote.textContent = '查询于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) +
-      ' · 数据来自公开 IP 接口（免费额度，仅供参考）；连 VPN / 代理时这里显示的是出口 IP。';
-  }
-
-  /* 多接口依次尝试：ipwho.is -> ipinfo.io -> 仅取 IP */
-  function getJSON(url, ms) {
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 6000) : null;
-    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
-  }
-
-  function viaIpwho() {
-    return getJSON('https://ipwho.is/', 6000).then(function (d) {
-      if (!d || d.success === false || !d.ip) throw new Error('bad');
-      var c = d.connection || {}, tz = d.timezone || {};
-      return {
-        ip: d.ip,
-        geo: [cname(d.country_code) || d.country, d.region, d.city].filter(Boolean).join(' · '),
-        isp: [c.isp || c.org, c.asn ? 'AS' + c.asn : ''].filter(Boolean).join(' · '),
-        tz: tz.id ? tz.id + (tz.utc ? '（' + tz.utc + '）' : '') : '',
-        loc: d.latitude && d.longitude ? (+d.latitude).toFixed(3) + ', ' + (+d.longitude).toFixed(3) : '',
-        country: d.country_code ? (d.flag && d.flag.emoji ? d.flag.emoji + ' ' : '') + cname(d.country_code) : ''
-      };
-    });
-  }
-
-  function viaIpinfo() {
-    return getJSON('https://ipinfo.io/json', 6000).then(function (d) {
-      if (!d || !d.ip) throw new Error('bad');
-      var loc = (d.loc || '').replace(',', ', ');
-      return {
-        ip: d.ip,
-        geo: [cname(d.country) || d.country, d.region, d.city].filter(Boolean).join(' · '),
-        isp: d.org || '',
-        tz: d.timezone || '',
-        loc: loc,
-        country: d.country ? cname(d.country) : ''
-      };
-    });
-  }
-
-  function viaIpify() {
-    return getJSON('https://api.ipify.org?format=json', 6000).then(function (d) {
-      if (!d || !d.ip) throw new Error('bad');
-      return { ip: d.ip, geo: '', isp: '', tz: '', loc: '', country: '' };
-    });
-  }
-
-  function load() {
-    elAddr.textContent = '查询中…';
-    elNote.textContent = '正在向接口查询…';
-    var chain = [viaIpwho, viaIpinfo, viaIpify], i = 0;
-    function next() {
-      if (i >= chain.length) {
-        elAddr.textContent = '查询失败';
-        elNote.textContent = '接口暂时不可用（可能被网络或浏览器拦截），点「刷新」重试。';
-        return;
-      }
-      chain[i++]().then(render).catch(function () { next(); });
-    }
-    next();
-  }
-
-  btnRefresh.addEventListener('click', load);
-  btnCopy.addEventListener('click', function () {
-    if (!lastIP) return;
-    var done = function () {
-      var old = btnCopy.textContent;
-      btnCopy.textContent = '已复制';
-      setTimeout(function () { btnCopy.textContent = old; }, 1400);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastIP).then(done, done);
-    } else {
-      var t = document.createElement('textarea');
-      t.value = lastIP; document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(t); done();
-    }
-  });
-
-  load();
-})();
-</script>
+<script src="js/ip.js" defer></script>
 
 
 
