@@ -237,8 +237,8 @@
   input.mp-range::-moz-range-progress{height:3px;border-radius:99px;background:var(--accent)}
   input.mp-range::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--accent)}
   .mp{display:flex;flex-direction:column}
-  .mp-panel{order:-1;max-height:0;overflow:hidden auto;border-bottom:1px solid transparent;transition:max-height .26s ease}
-  .mp.open .mp-panel{max-height:min(322px,calc(100vh - 190px));border-bottom-color:var(--line)}
+  .mp-panel{order:-1;display:flex;flex-direction:column;max-height:0;overflow:hidden;border-bottom:1px solid transparent;transition:max-height .26s ease}
+  .mp.open .mp-panel{max-height:min(400px,calc(100vh - 160px));border-bottom-color:var(--line)}
   .mp-tools{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);
     position:sticky;top:0;background:var(--card);z-index:1}
   .mp-tools button{border:0;background:none;color:var(--dim);cursor:pointer;padding:2px;display:grid;place-items:center;border-radius:6px}
@@ -267,10 +267,11 @@
   .mp-tabs button{flex:0 0 auto;border:0;background:none;cursor:pointer;color:var(--dim);
     font-size:11.5px;padding:4px 9px 6px;border-bottom:2px solid transparent}
   .mp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
-  .mp-lyr{display:none;max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-behavior:smooth;padding:6px 0 8px}
+  .mp-lyr{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-behavior:smooth;padding:6px 0 10px;overscroll-behavior:contain}
   .mp.tab-lyr .mp-lyr{display:block}
   .mp.tab-lyr #mpItems{display:none}
-  .mp-lyr p{margin:0;padding:5px 14px;font-size:12px;line-height:1.55;color:var(--dim);
+  #mpItems{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .mp-lyr p{margin:0;padding:4px 14px;font-size:12px;line-height:1.55;color:var(--dim);
     cursor:pointer;transition:color .18s,transform .18s;transform-origin:left center}
   .mp-lyr p:hover{color:var(--fg)}
   .mp-lyr p.on{color:var(--accent);font-weight:600;transform:scale(1.03)}
@@ -281,7 +282,7 @@
   .mp.min .mp-bar{padding:6px}
   @media (max-width:620px){
     .mp{left:10px;right:10px;bottom:10px;width:auto}
-    .mp.open .mp-panel{max-height:44vh}
+    .mp.open .mp-panel{max-height:min(54vh,400px)}
     .wrap{padding-bottom:120px}
   }
   @media (min-width:621px){ .wrap{padding-bottom:clamp(120px,7vw,150px)} }
