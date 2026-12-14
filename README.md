@@ -54,9 +54,17 @@ Worker 通过 `smtp.gmail.com:465`（TLS）直接发信，不依赖第三方邮�
 
 1. Google 账号需先开启「两步验证」，然后到 <https://myaccount.google.com/apppasswords> 创建一个**应用专用密码**（16 位，不是 Gmail 登录密码）。
 2. 应用专用密码只放在 Cloudflare 密钥里，**不要写进代码或仓库**：`cd worker && npx wrangler secret put SMTP_PASS`（粘贴那 16 位，空格可去掉）。发件地址 `SMTP_USER` 与服务器 `SMTP_HOST` 已写在 `wrangler.toml` 的 `[vars]`。
-3. `npx wrangler deploy`。没设置 `SMTP_PASS` 时视为未启用验证，注册不要求验证码（页面也不显示验证码框）。
-4. 防滥用：同一邮箱 60 秒内只能发一次；同一 IP 每小时最多发 10 封；验证码 10 分钟有效，输错 5 次作废。Gmail 个人账号每天发信上限约 500 封，博客量级足够。
-5. 想换回 126 邮箱：把 `SMTP_USER` / `SMTP_HOST` 改成 `xcnahida@126.com` / `smtp.126.com`，`SMTP_PASS` 换成 126 的客户端授权码。
+3. `npx wrangler deploy`。**没设置 `SMTP_PASS` 时注册会被直接拒绝**（接口返回 503 `mail_disabled`，页面上「发送验证码」和「注册」置灰并提示原因），这是刻意的：注册必须经过邮箱验证码。
+4. 自检：浏览器打开 `https://gh-login.hanyeguguang.workers.dev/account/mail-check`，只做 SMTP 登录不发信。`{"smtp":"ok"}` 表示发件配置可用；`{"smtp":"off"}` 是缺 `SMTP_USER`/`SMTP_PASS`；`{"smtp":"fail","reason":"smtp_535"}` 是应用专用密码不对（`smtp_timeout` 则是 465 端口不通）。
+
+### 不开命令行也能配（Cloudflare 控制台）
+
+1. Cloudflare → Workers & Pages → `gh-login` → **Settings → Variables and Secrets**：确认有明文变量 `SMTP_USER`、`SMTP_HOST`；再加一条 **Secret**，名字 `SMTP_PASS`，值是邮箱应用专用密码。
+2. 同一页面 → **Edit code / Quick edit**：把仓库里的 `worker/worker.js` 整个粘进去 → Deploy。控制台只改了变量不会自动带上新代码。
+3. 刷新 `https://gh-login.hanyeguguang.workers.dev/account/mail-check` 看是否 `smtp: ok`。
+4. 若换邮箱：`SMTP_USER` / `SMTP_HOST` 一起改（126 用 `smtp.126.com`，授权码在 126 邮箱「设置 → POP3/SMTP/IMAP」里生成）。
+5. 防滥用：同一邮箱 60 秒内只能发一次；同一 IP 每小时最多发 10 封；验证码 10 分钟有效，输错 5 次作废。Gmail 个人账号每天发信上限约 500 封，博客量级足够。
+6. 想换回 126 邮箱：把 `SMTP_USER` / `SMTP_HOST` 改成 `xcnahida@126.com` / `smtp.126.com`，`SMTP_PASS` 换成 126 的客户端授权码。
 
 ## 部署顺序（改动登录相关代码时）
 
