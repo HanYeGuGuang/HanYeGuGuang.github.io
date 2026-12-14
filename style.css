@@ -206,35 +206,65 @@
   .login.on .lg-ava{display:block}
   .login.on .lg-txt{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #loginModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
-    padding:20px;background:rgba(8,10,14,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+    padding:20px;background:rgba(8,10,14,.56);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   #loginModal.show{display:flex}
-  #loginModal .sheet{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.38)}
-  #loginModal .sheet h3{margin:0 0 6px;font-size:16.5px}
-  #loginModal .sheet p{margin:0 0 12px;color:var(--dim);font-size:13px;line-height:1.7}
-  #loginModal .sheet input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    background:var(--bg);color:var(--fg);font-family:inherit;font-size:13.5px;outline:none}
-  #loginModal .sheet input:focus{border-color:var(--accent)}
-  #loginModal .sheet .row{display:flex;gap:8px;margin-top:14px}
-  #loginModal .sheet button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);
-    font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
+  #loginModal [hidden]{display:none !important}
+  #loginModal .sheet{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 40px);overflow:auto;background:var(--card);
+    border:1px solid var(--line);border-radius:18px;padding:28px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.38)}
+  #loginModal .sheet h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+  #loginModal .sheet p{margin:0 0 16px;color:var(--dim);font-size:13px;line-height:1.7}
+  #loginModal .sheet .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:8px;background:none;
+    color:var(--dim);font-size:22px;line-height:1;cursor:pointer}
+  #loginModal .sheet .x:hover{background:rgba(127,127,127,.14);color:var(--fg)}
+  #loginModal .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+  #loginModal .tabs button{height:34px;border:0;border-radius:9px;background:none;color:var(--dim);font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  #loginModal .tabs button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  #loginModal .fld{display:block;margin:0 0 12px}
+  #loginModal .fld .inl{display:flex;gap:8px;margin:0}
+  #loginModal .sheet button.sm{flex:none;width:auto;padding:0 14px;height:auto;white-space:nowrap;font-size:13px}
+  #loginModal .fld span{display:block;margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--dim)}
+  #loginModal .sheet input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--fg);font-family:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+  #loginModal .sheet input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+  #loginModal .sheet .row{display:flex;gap:8px;margin-top:12px}
+  #loginModal .sheet button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);
+    font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:opacity .15s}
   #loginModal .sheet button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
   #loginModal .sheet button:hover{opacity:.88}
+  #loginModal .sheet button:disabled{opacity:.55;cursor:default}
   #loginModal .sheet .tip{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.65}
   #loginModal .sheet .tip a{color:var(--accent);text-decoration:none}
   #loginModal .sheet .tip a:hover{text-decoration:underline}
-  #loginModal .sheet .err{margin-top:8px;font-size:12.5px;color:#e5534b;min-height:16px}
+  #loginModal .sheet .err{margin:0 0 8px;font-size:12.5px;color:#e5534b;min-height:16px;line-height:1.5}
   #loginModal a.wide{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
-    height:40px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;
+    height:42px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;
     font-size:13.5px;font-weight:600;font-family:inherit}
   #loginModal a.wide:hover{opacity:.88}
-  #loginModal button.wide{width:100%;flex:none;height:40px;background:var(--accent);border-color:var(--accent);color:#fff}
-  #loginModal .or{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--dim);font-size:12px}
+  #loginModal button.wide{width:100%;flex:none;height:42px;background:var(--accent);border-color:var(--accent);color:#fff}
+  #loginModal button.wide.ghost{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border-color:var(--line);color:var(--fg)}
+  #loginModal button.wide.ghost:hover{border-color:var(--accent);opacity:1}
+  #loginModal button.wide.ghost svg{width:17px;height:17px;fill:currentColor}
+  #loginModal .sheet button.linkbtn{display:block;width:auto;height:auto;flex:none;margin:10px auto 0;padding:4px 6px;border:0;
+    color:var(--dim);font-size:12.5px;font-weight:500}
+  #loginModal .sheet button.linkbtn:hover{color:var(--accent);opacity:1}
+  #loginModal .or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--dim);font-size:12px}
   #loginModal .or::before,#loginModal .or::after{content:"";flex:1;height:1px;background:var(--line)}
   #loginModal .ucode{margin:2px 0 12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;text-align:center;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:700;
     letter-spacing:.16em;color:var(--fg);cursor:pointer}
-  #loginModal .hint{margin:10px 0 0;font-size:12.5px;color:var(--dim)}
+  #loginModal .hint{margin:10px 0 0 !important;font-size:12.5px !important;color:var(--dim)}
+  #loginModal .ucode.small{font-size:14px;letter-spacing:.08em;padding:9px;margin:10px 0 4px;word-break:break-all}
+  #loginModal .qr{display:flex;justify-content:center;margin:4px 0}
+  #loginModal .qr img{border-radius:10px;border:1px solid var(--line);background:#fff;padding:6px;box-sizing:content-box}
+  #loginModal a.linkbtn{display:block;text-align:center;margin:2px 0 12px;font-size:12.5px;color:var(--dim);text-decoration:none}
+  #loginModal a.linkbtn:hover{color:var(--accent)}
+  #loginModal .info{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #loginModal .info div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:13px}
+  #loginModal .info div+div{border-top:1px solid var(--line)}
+  #loginModal .info dt{color:var(--dim)} #loginModal .info dd{margin:0;font-weight:600;text-align:right;word-break:break-all}
+  #loginModal .sheet button.wide+button.wide{margin-top:10px}
+  #loginModal .codes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px;padding:12px;border:1px dashed var(--accent);border-radius:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;text-align:center;user-select:all}
   #loginModal .signup{margin:10px 0 0 !important;font-size:12.5px !important;color:var(--dim) !important;line-height:1.6}
   #loginModal .signup a{color:var(--accent);text-decoration:none;font-weight:600}
   #loginModal .signup a:hover{text-decoration:underline}

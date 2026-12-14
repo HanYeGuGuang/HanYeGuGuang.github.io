@@ -52,7 +52,7 @@
       <a href="#contact" data-spy="contact">联系作者</a>
   </nav>
   <div class="menu-foot">
-    <button class="login" id="loginBtn" type="button" title="用 GitHub 账号登录">
+    <button class="login" id="loginBtn" type="button" title="登录 / 注册">
       <svg class="lg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5Z"/></svg>
       <img class="lg-ava" id="lgAva" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="22" height="22">
       <span class="lg-txt" id="lgTxt">登录</span>
@@ -348,13 +348,45 @@
 
 <div class="modal" id="loginModal">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
-  <h3 id="lgTitle">用 GitHub 账号登录</h3>
-  <p id="lgDesc">登录后，页面上每个项目旁的 ★ 都能直接给对应仓库加星；再点一次即取消。</p>
+  <button type="button" class="x" id="lgClose" aria-label="关闭">×</button>
+  <h3 id="lgTitle">欢迎回来</h3>
+  <p id="lgDesc">登录或注册本站账号；绑定 GitHub 后，页面上的 ★ 还能直接给仓库加星。</p>
 
-  <div id="lgOauth" hidden>
-    <button type="button" class="wide" id="lgGh">使用 GitHub 账号授权登录</button>
-    <p class="signup">还没有 GitHub 账号？<a href="https://github.com/signup" target="_blank" rel="noopener">注册一个</a>，注册完回到本页点同一个按钮登录。</p>
-    <div class="or"><span>或</span></div>
+  <div id="lgMain">
+    <div id="acBox">
+      <div class="tabs" role="tablist" aria-label="账号">
+        <button type="button" role="tab" id="tabIn" aria-selected="true">登录</button>
+        <button type="button" role="tab" id="tabUp" aria-selected="false">注册</button>
+      </div>
+      <label class="fld"><span id="acUserLb">邮箱或用户名</span><input id="acUser" type="text" maxlength="254" autocomplete="username" spellcheck="false" placeholder="you@example.com"></label>
+      <div class="fld" id="acMailBox" hidden><span>邮箱</span><span class="inl"><input id="acMail" aria-label="邮箱" type="email" maxlength="254" autocomplete="email" spellcheck="false" placeholder="you@example.com"><button type="button" class="sm" id="acSend">发送验证码</button></span></div>
+      <label class="fld" id="acCodeBox" hidden><span>邮箱验证码</span><input id="acCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字，邮件里查收"></label>
+      <label class="fld"><span>密码</span><input id="acPass" type="password" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
+      <label class="fld" id="acPass2Box" hidden><span>确认密码</span><input id="acPass2" type="password" maxlength="64" autocomplete="new-password" placeholder="再输入一次密码"></label>
+      <div class="err" id="acErr" role="alert"></div>
+      <button type="button" class="wide pri" id="acGo">登录</button>
+      <div class="or"><span>或使用其他方式</span></div>
+    </div>
+
+    <div id="lgOauth" hidden>
+      <button type="button" class="wide ghost" id="lgGh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span>使用 GitHub 账号授权</span>
+      </button>
+      <p class="signup">还没有 GitHub 账号？<a href="https://github.com/signup" target="_blank" rel="noopener">注册一个</a>，完成后回到本页再点上面的按钮。</p>
+    </div>
+
+    <button type="button" class="linkbtn" id="tkToggle" aria-expanded="false">改用 GitHub 令牌登录</button>
+    <div id="tkBox" hidden>
+      <input id="tkInput" type="password" placeholder="粘贴 GitHub 令牌（ghp_… 或 github_pat_…）" autocomplete="off" spellcheck="false">
+      <div class="err" id="tkErr" role="alert"></div>
+      <div class="row">
+        <button type="button" id="tkCancel">取消</button>
+        <button type="button" class="pri" id="tkOk">登录</button>
+      </div>
+      <div class="tip" id="tkTip">令牌只保存在你这台设备的浏览器里，不会发给本站。还没有令牌？<a href="https://github.com/settings/tokens/new?scopes=public_repo&description=%E5%AF%92%E5%A4%9C%E5%AD%A4%E5%85%89%E5%8D%9A%E5%AE%A2" target="_blank" rel="noopener">去 GitHub 生成一个</a>（勾选 <b>public_repo</b> 即可）。</div>
+    </div>
+    <div class="err" id="ghErr" role="alert"></div>
   </div>
 
   <div id="lgWait" hidden>
@@ -362,17 +394,56 @@
     <div class="ucode" id="lgCode">--------</div>
     <a class="wide" id="lgOpen" href="https://github.com/login/device" target="_blank" rel="noopener">打开 GitHub 输入代码</a>
     <p class="hint" id="lgPoll">等待你在 GitHub 完成授权…</p>
+    <button type="button" class="linkbtn" id="lgBack">返回</button>
   </div>
 
-  <input id="tkInput" type="password" placeholder="粘贴 GitHub 令牌（ghp_… 或 github_pat_…）" autocomplete="off" spellcheck="false">
-  <div class="err" id="tkErr"></div>
-  <div class="row">
-    <button type="button" id="tkCancel">取消</button>
-    <button type="button" class="pri" id="tkOk">登录</button>
+  <div id="lgMfa" hidden>
+    <label class="fld"><span>验证码</span><input id="mfaCode" type="text" inputmode="numeric" maxlength="9" autocomplete="one-time-code" spellcheck="false" placeholder="6 位动态码"></label>
+    <p class="hint">打开你的验证器 App（Google / Microsoft Authenticator、1Password 等），输入当前显示的 6 位数字。手机不在身边时，可以输入一次性恢复码（形如 abcd-2345）。</p>
+    <div class="err" id="mfaErr" role="alert"></div>
+    <button type="button" class="wide pri" id="mfaGo">验证并登录</button>
+    <button type="button" class="linkbtn" id="mfaBack">返回</button>
   </div>
-  <div class="tip" id="tkTip">令牌只保存在你这台设备的浏览器里，不会发给本站。还没有令牌？<a href="https://github.com/settings/tokens/new?scopes=public_repo&description=%E5%AF%92%E5%A4%9C%E5%AD%A4%E5%85%89%E5%8D%9A%E5%AE%A2" target="_blank" rel="noopener">去 GitHub 生成一个</a>（勾选 <b>public_repo</b> 即可）。</div>
+
+  <div id="lgAcct" hidden>
+    <dl class="info">
+      <div><dt>用户名</dt><dd id="acctName">–</dd></div>
+      <div><dt>邮箱</dt><dd id="acctMail">–</dd></div>
+      <div><dt>两步验证</dt><dd id="acctMfa">–</dd></div>
+      <div><dt>GitHub</dt><dd id="acctGh">未绑定</dd></div>
+    </dl>
+    <div class="err" id="acctErr" role="alert"></div>
+    <button type="button" class="wide pri" id="mfaToggle">启用两步验证</button>
+    <button type="button" class="wide ghost" id="acctBind">绑定 GitHub（用于加星）</button>
+    <button type="button" class="linkbtn" id="acctOut">退出登录</button>
+  </div>
+
+  <div id="lgSetup" hidden>
+    <p>1. 用验证器 App 扫描下面的二维码（或手动输入密钥）。<br>2. 输入 App 里显示的 6 位数字，完成绑定。</p>
+    <div class="qr"><img id="mfaQr" alt="两步验证二维码" width="176" height="176" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
+    <div class="ucode small" id="setSecret" title="点击复制">----</div>
+    <a class="linkbtn" id="setUri" href="#">在本机 App 中打开</a>
+    <label class="fld"><span>6 位动态码</span><input id="setCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>
+    <div class="err" id="setErr" role="alert"></div>
+    <div class="row"><button type="button" id="setCancel">取消</button><button type="button" class="pri" id="setOk">验证并启用</button></div>
+  </div>
+
+  <div id="lgCodes" hidden>
+    <p>两步验证已启用。下面是 <b>8 个一次性恢复码</b>，手机丢失时可代替动态码登录。请现在保存好——<b>关闭后不会再显示</b>。</p>
+    <div class="codes" id="rcList"></div>
+    <div class="row"><button type="button" id="rcCopy">复制</button><button type="button" class="pri" id="rcDone">我已保存</button></div>
+  </div>
+
+  <div id="lgOff" hidden>
+    <p>关闭两步验证需要确认身份：输入密码，以及当前的动态码（或一个恢复码）。</p>
+    <label class="fld"><span>密码</span><input id="offPass" type="password" maxlength="128" autocomplete="current-password"></label>
+    <label class="fld"><span>动态码或恢复码</span><input id="offCode" type="text" maxlength="9" autocomplete="one-time-code" spellcheck="false"></label>
+    <div class="err" id="offErr" role="alert"></div>
+    <div class="row"><button type="button" id="offCancel">取消</button><button type="button" class="pri" id="offOk">关闭两步验证</button></div>
+  </div>
 </div></div>
 <script src="js/ui.js" defer></script>
+<script src="js/qr.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/nav.js" defer></script>
 <script src="js/spy.js" defer></script>
