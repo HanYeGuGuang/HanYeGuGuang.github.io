@@ -129,10 +129,10 @@ function newRecoveryCode() {
 
 /* ---------- 邮件（SMTP over TLS，Worker TCP socket）：发送邮箱验证码 ----------
  * 需要：wrangler.toml [vars] 里的 SMTP_USER（发件邮箱），以及用 `wrangler secret put SMTP_PASS` 设置的邮箱「应用专用密码 / 授权码」。
- * 没设置 SMTP_PASS 时视为未启用邮箱验证，注册不要求验证码。 */
+ * 没设置 SMTP_PASS 时注册直接 503 mail_disabled（不会跳过验证码）。可用 GET /account/mail-check 自检发件配置。 */
 const mailOn = (env) => !!(env.SMTP_USER && env.SMTP_PASS);
 const b64 = (str) => btoa(String.fromCharCode.apply(null, Array.from(enc.encode(str))));
-async function sendMail(env, to, subject, text) {
+async function sendMail(env, to, subject, text, probe) {
   const connect = env.SMTP_CONNECT || (await import('cloudflare:sockets')).connect;   // SMTP_CONNECT 仅供测试注入
   const host = env.SMTP_HOST || 'smtp.gmail.com', user = env.SMTP_USER;
   const sock = connect({ hostname: host, port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
@@ -179,6 +179,7 @@ async function sendMail(env, to, subject, text) {
       await expect([334], 'AUTH LOGIN');
       await expect([334], b64(user));
       await expect([235], b64(env.SMTP_PASS));
+      if (probe) { try { await send('QUIT'); } catch (e) {} return; }
       await expect([250], 'MAIL FROM:<' + user + '>');
       await expect([250, 251], 'RCPT TO:<' + to + '>');
       await expect([354], 'DATA');
@@ -243,6 +244,17 @@ async function account(path, request, env, origin) {
 
   /* ---- 是否启用了邮箱验证码（前端据此显示验证码输入框） ---- */
   if (path === '/account/config') return json({ email_verify: mailOn(env) }, 200, origin);
+
+  /* ---- 发件配置自检：只登录 SMTP，不发信。正常返回 {"smtp":"ok"} ---- */
+  if (path === '/account/mail-check') {
+    if (!mailOn(env)) return json({ smtp: 'off', host: env.SMTP_HOST || 'smtp.gmail.com', user: env.SMTP_USER || '' }, 200, origin);
+    try {
+      await sendMail(env, '', '', '', true);
+      return json({ smtp: 'ok', host: env.SMTP_HOST || 'smtp.gmail.com', user: env.SMTP_USER }, 200, origin);
+    } catch (e) {
+      return json({ smtp: 'fail', host: env.SMTP_HOST || 'smtp.gmail.com', user: env.SMTP_USER, reason: String(e && e.message || e) }, 200, origin);
+    }
+  }
 
   /* ---- 发送注册验证码 ---- */
   if (path === '/account/register/code') {
