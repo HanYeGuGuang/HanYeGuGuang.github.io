@@ -182,8 +182,9 @@
     $('tabIn').setAttribute('aria-selected', up ? 'false' : 'true');
     $('tabUp').setAttribute('aria-selected', up ? 'true' : 'false');
     $('acMailBox').hidden = !up; $('acPass2Box').hidden = !up;
-    $('acCodeBox').hidden = !(up && emailVerify);
+    $('acCodeBox').hidden = !up;                 // 注册始终显示邮箱验证码一栏
     if (up && emailVerify === null && CFG.proxy) loadCfg();
+    applyMailState();
     $('acUserLb').textContent = up ? '用户名' : '邮箱或用户名';
     $('acUser').placeholder = up ? '2–16 位，中英文 / 数字 / 下划线' : 'you@example.com';
     $('acUser').setAttribute('autocomplete', 'username');
@@ -259,7 +260,7 @@
     bad_code: '验证码不对或已过期，请核对后重试。',
     too_fast: '发送太频繁，请 1 分钟后再试。',
     mail_failed: '邮件发送失败，请稍后重试或检查邮箱地址。',
-    mail_disabled: '邮箱验证暂未开启。',
+    mail_disabled: '注册需要邮箱验证码，但站点还没配置发件邮箱（Worker 缺 SMTP_PASS），暂不能注册。',
     ticket_expired: '验证已过期，请返回重新登录。',
     already_enabled: '两步验证已经开启了。',
     no_pending: '请重新开始启用流程。',
@@ -283,9 +284,25 @@
     emailVerify = false;                                    // 先按未启用处理，避免重复请求；成功后更新
     post('/account/config', {}).then(function (d) {
       emailVerify = !!(d && d.email_verify);
-      $('acSend').hidden = !emailVerify;
-      if (mode === 'up') $('acCodeBox').hidden = !emailVerify;
-    }).catch(function () { emailVerify = null; });
+      applyMailState();
+    }).catch(function () { emailVerify = null; applyMailState(); });
+  }
+  /* 注册必须经过邮箱验证码：未配置发件邮箱时禁掉「发送验证码」和「注册」，
+     并把原因写在表单里，避免出现“不填验证码也能注册”的漏洞 */
+  function applyMailState() {
+    var need = mode === 'up';
+    var ok = emailVerify === true;
+    var note = $('acNote');
+    if (note) {
+      note.hidden = !(need && !ok);
+      note.textContent = emailVerify === null
+        ? '连不上账号服务（可能是网络拦截 workers.dev），注册暂不可用。'
+        : '当前未配置发件邮箱，注册暂不可用：需要在 Worker 里设置 SMTP_PASS 后重试。';
+    }
+    var send = $('acSend');
+    if (send) send.disabled = !ok;
+    var go = $('acGo');
+    if (go) go.disabled = need && !ok;
   }
   function cooldown(sec) {
     var b = $('acSend'); clearInterval(cdTimer); b.disabled = true;
@@ -319,11 +336,10 @@
       if (p.length < 8 || p.length > 64) { aerr.textContent = ACC_ERR.bad_password; return; }
       if (p !== $('acPass2').value) { aerr.textContent = '两次输入的密码不一致。'; return; }
       body.email = em;
-      if (emailVerify) {
-        var cd = $('acCode').value.trim();
-        if (!/^\d{6}$/.test(cd)) { aerr.textContent = '请先点「发送验证码」，并填写邮件里的 6 位验证码。'; return; }
-        body.code = cd;
-      }
+      if (emailVerify !== true) { aerr.textContent = ACC_ERR.mail_disabled; return; }
+      var cd = $('acCode').value.trim();
+      if (!/^\d{6}$/.test(cd)) { aerr.textContent = '请先点「发送验证码」，并填写邮件里的 6 位验证码。'; return; }
+      body.code = cd;
     }
     aerr.textContent = ''; busy('acGo', true);
     post('/account/' + (mode === 'up' ? 'register' : 'login'), body)
