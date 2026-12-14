@@ -175,7 +175,7 @@
     $('lgDesc').textContent = DESCS[v]; $('lgDesc').hidden = !DESCS[v];
   }
   function showWait(on) { view(on ? 'wait' : 'main'); }
-  var mode = 'in', ticket = '', lastCodes = [], emailVerify = null, cdTimer = 0;
+  var mode = 'in', ticket = '', lastCodes = [], emailVerify = null, cfgState = 'idle', cdTimer = 0;
   function setMode(m) {
     mode = m;
     var up = m === 'up';
@@ -183,7 +183,7 @@
     $('tabUp').setAttribute('aria-selected', up ? 'true' : 'false');
     $('acMailBox').hidden = !up; $('acPass2Box').hidden = !up;
     $('acCodeBox').hidden = !up;                 // 注册始终显示邮箱验证码一栏
-    if (up && emailVerify === null && CFG.proxy) loadCfg();
+    if (up && cfgState === 'idle' && CFG.proxy) loadCfg();
     applyMailState();
     $('acUserLb').textContent = up ? '用户名' : '邮箱或用户名';
     $('acUser').placeholder = up ? '2–16 位，中英文 / 数字 / 下划线' : 'you@example.com';
@@ -281,23 +281,24 @@
   }
   /* 是否启用了邮箱验证码（Worker 配置了发件邮箱才会启用） */
   function loadCfg() {
-    emailVerify = false;                                    // 先按未启用处理，避免重复请求；成功后更新
+    emailVerify = false; cfgState = 'checking'; applyMailState();   // 先按检查中处理，避免误报“未配置”
     post('/account/config', {}).then(function (d) {
-      emailVerify = !!(d && d.email_verify);
-      applyMailState();
-    }).catch(function () { emailVerify = null; applyMailState(); });
+      emailVerify = !!(d && d.email_verify); cfgState = emailVerify ? 'ok' : 'off'; applyMailState();
+    }).catch(function () { emailVerify = null; cfgState = 'error'; applyMailState(); });
   }
   /* 注册必须经过邮箱验证码：未配置发件邮箱时禁掉「发送验证码」和「注册」，
      并把原因写在表单里，避免出现“不填验证码也能注册”的漏洞 */
   function applyMailState() {
     var need = mode === 'up';
-    var ok = emailVerify === true;
+    var ok = cfgState === 'ok';
     var note = $('acNote');
     if (note) {
       note.hidden = !(need && !ok);
-      note.textContent = emailVerify === null
-        ? '连不上账号服务（可能是网络拦截 workers.dev），注册暂不可用。'
-        : '当前未配置发件邮箱，注册暂不可用：需要在 Worker 里设置 SMTP_PASS 后重试。';
+      note.textContent = cfgState === 'checking'
+        ? '正在检查邮箱验证配置…'
+        : (cfgState === 'error'
+          ? '连不上账号服务（可能是网络拦截 workers.dev），注册暂不可用。'
+          : '当前未配置发件邮箱，注册暂不可用：需要在 Worker 里设置 SMTP_PASS 后重试。');
     }
     var send = $('acSend');
     if (send) send.disabled = !ok;
@@ -336,7 +337,7 @@
       if (p.length < 8 || p.length > 64) { aerr.textContent = ACC_ERR.bad_password; return; }
       if (p !== $('acPass2').value) { aerr.textContent = '两次输入的密码不一致。'; return; }
       body.email = em;
-      if (emailVerify !== true) { aerr.textContent = ACC_ERR.mail_disabled; return; }
+      if (cfgState !== 'ok') { aerr.textContent = cfgState === 'error' ? '连不上账号服务，请稍后重试。' : ACC_ERR.mail_disabled; return; }
       var cd = $('acCode').value.trim();
       if (!/^\d{6}$/.test(cd)) { aerr.textContent = '请先点「发送验证码」，并填写邮件里的 6 位验证码。'; return; }
       body.code = cd;
