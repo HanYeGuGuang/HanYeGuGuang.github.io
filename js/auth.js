@@ -1,7 +1,7 @@
-/* GitHub 登录（设备码 / 令牌）+ 仓库 Star 数与加星 */
+/* 登录：自建账号（注册/登录）+ GitHub（设备码 / 令牌）；仓库 Star 数与加星 */
 (function () {
   var HG = window.HG || {};
-  var KEY = 'hg_token', CACHE_KEY = 'hg_stars_v1', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
+  var KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
   var API = 'https://api.github.com';
   // Cloudflare Worker 代理地址（结尾不要斜杠）。留空则只用令牌登录。
   var CFG = { proxy: 'https://gh-login.hanyeguguang.workers.dev' };
@@ -121,41 +121,294 @@
   }
 
   /* ---------- 登录态 UI ---------- */
-  function setUser(u) {
-    USER = u;
-    if (u) {
-      ava.src = u.avatar_url; txt.textContent = u.login;
-      btn.classList.add('on'); btn.title = '已登录 ' + u.login + '（点击退出）';
+  function initialAva(n) {
+    var c = (n || '?').charAt(0).toUpperCase().replace(/[<>&"']/g, '?'), h = 0, i;
+    for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><rect width="44" height="44" fill="hsl(' + h + ',55%,48%)"/>' +
+      '<text x="22" y="30" font-size="22" text-anchor="middle" fill="#fff" font-family="sans-serif">' + c + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function paintBtn() {
+    if (USER) {
+      ava.src = USER.avatar_url; txt.textContent = USER.login;
+      btn.classList.add('on'); btn.title = '已登录 ' + USER.login + '（点击退出）';
+    } else if (ACC) {
+      ava.src = initialAva(ACC.name); txt.textContent = ACC.name;
+      btn.classList.add('on'); btn.title = '已登录 ' + ACC.name + '（点击退出）';
     } else {
       ava.src = AVA_PH; txt.textContent = '登录';
-      btn.classList.remove('on'); btn.title = '用 GitHub 账号登录';
+      btn.classList.remove('on'); btn.title = '登录 / 注册';
     }
+  }
+  function setUser(u) {
+    USER = u;
+    paintBtn();
     chips.forEach(function (el) { note(el, el._x || ''); });
     markStarred();
   }
-  function setTokenBlock(show) {
-    $('tkInput').style.display = show ? '' : 'none';
-    $('tkOk').style.display = show ? '' : 'none';
-    $('tkTip').style.display = show ? '' : 'none';
+  function setAcc(a) {
+    ACC = a;
+    try { if (a) localStorage.setItem(ACC_KEY, JSON.stringify(a)); else localStorage.removeItem(ACC_KEY); } catch (e) {}
+    paintBtn();
   }
-  function openModal() {
-    lastFocus = document.activeElement;
+  function readAcc() {
+    try { var a = JSON.parse(localStorage.getItem(ACC_KEY)); return a && a.token && a.name ? a : null; } catch (e) { return null; }
+  }
+  function showTokenBox(show) {
+    $('tkBox').hidden = !show;
+    $('tkToggle').setAttribute('aria-expanded', show ? 'true' : 'false');
+    $('tkToggle').textContent = show ? '收起令牌登录' : '改用 GitHub 令牌登录';
+  }
+  /* ---------- 弹窗视图切换 ---------- */
+  var VIEWS = { main: 'lgMain', wait: 'lgWait', mfa: 'lgMfa', acct: 'lgAcct', setup: 'lgSetup', codes: 'lgCodes', off: 'lgOff' };
+  var TITLES = {
+    main: '欢迎回来', wait: '在 GitHub 完成授权', mfa: '两步验证', acct: '我的账号',
+    setup: '启用两步验证', codes: '保存恢复码', off: '关闭两步验证'
+  };
+  var DESCS = {
+    main: '登录或注册本站账号；绑定 GitHub 后，页面上的 ★ 还能直接给仓库加星。',
+    wait: '', mfa: '为了账号安全，请再验证一次。', acct: '', setup: '', codes: '', off: ''
+  };
+  function view(v) {
+    Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== v; });
+    $('lgTitle').textContent = TITLES[v];
+    $('lgDesc').textContent = DESCS[v]; $('lgDesc').hidden = !DESCS[v];
+  }
+  function showWait(on) { view(on ? 'wait' : 'main'); }
+  var mode = 'in', ticket = '', lastCodes = [], emailVerify = null, cdTimer = 0;
+  function setMode(m) {
+    mode = m;
+    var up = m === 'up';
+    $('tabIn').setAttribute('aria-selected', up ? 'false' : 'true');
+    $('tabUp').setAttribute('aria-selected', up ? 'true' : 'false');
+    $('acMailBox').hidden = !up; $('acPass2Box').hidden = !up;
+    $('acCodeBox').hidden = !(up && emailVerify);
+    if (up && emailVerify === null && CFG.proxy) loadCfg();
+    $('acUserLb').textContent = up ? '用户名' : '邮箱或用户名';
+    $('acUser').placeholder = up ? '2–16 位，中英文 / 数字 / 下划线' : 'you@example.com';
+    $('acUser').setAttribute('autocomplete', 'username');
+    $('acGo').textContent = up ? '注册并登录' : '登录';
+    $('acPass').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+    $('acErr').textContent = '';
+  }
+  function resetModal() {
     pollId++;                                   // 重新打开时让旧轮询失效
-    modal.classList.add('show');
-    err.textContent = ''; inp.value = '';
-    $('lgWait').hidden = true;
-    $('lgGh').disabled = false;
-    setTokenBlock(true);
-    var oa = !!CFG.proxy;
+    ticket = '';
+    err.textContent = ''; inp.value = ''; $('ghErr').textContent = '';
+    ['acUser', 'acMail', 'acCode', 'acPass', 'acPass2', 'mfaCode', 'setCode', 'offPass', 'offCode'].forEach(function (id) { $(id).value = ''; });
+    ['acErr', 'mfaErr', 'acctErr', 'setErr', 'offErr'].forEach(function (id) { $(id).textContent = ''; });
+    ['lgGh', 'acGo', 'mfaGo', 'mfaToggle', 'setOk', 'offOk'].forEach(function (id) { $(id).disabled = false; });
+    showTokenBox(false);
+  }
+  function openMain(ghOnly) {
+    var oa = !!CFG.proxy, needAcc = !ghOnly && oa;
+    view('main');
+    $('acBox').hidden = !needAcc;
     $('lgOauth').hidden = !oa;
-    $('lgDesc').textContent = '登录后，页面上每个项目旁的 ★ 都能直接给对应仓库加星；再点一次即取消。' +
-      (oa ? '' : '令牌只保存在你这台设备的浏览器里，不会发给本站。');
-    setTimeout(function () { (oa ? $('lgGh') : inp).focus(); }, 60);
+    $('lgTitle').textContent = needAcc ? '欢迎回来' : '绑定 GitHub';
+    $('lgDesc').hidden = false;
+    $('lgDesc').textContent = needAcc ? DESCS.main
+      : (oa ? '绑定 GitHub 后，页面上每个项目旁的 ★ 都能直接给仓库加星；再点一次即取消。'
+            : '用 GitHub 令牌登录后，页面上的 ★ 能直接给仓库加星。令牌只保存在你这台设备的浏览器里。');
+    if (!oa) showTokenBox(true);
+    setMode('in');
+    setTimeout(function () { (needAcc ? $('acUser') : oa ? $('lgGh') : inp).focus(); }, 60);
+  }
+  function openAcct() {
+    view('acct');
+    renderAcct();
+    if (!CFG.proxy) return;
+    post('/account/me', {}, ACC.token).then(function (d) {
+      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa }); renderAcct(); }
+      else if (d && d.error === 'unauthorized') { setAcc(null); openMain(false); }
+    }).catch(function () {});
+    setTimeout(function () { $('mfaToggle').focus(); }, 60);
+  }
+  function renderAcct() {
+    if (!ACC) return;
+    $('acctName').textContent = ACC.name;
+    $('acctMail').textContent = ACC.email || '未填写';
+    $('acctMfa').textContent = ACC.mfa ? '已开启' : '未开启';
+    $('mfaToggle').textContent = ACC.mfa ? '关闭两步验证' : '启用两步验证';
+    $('acctGh').textContent = USER ? USER.login : '未绑定';
+    $('acctBind').hidden = !!USER;
+  }
+  function openModal(ghOnly) {
+    lastFocus = document.activeElement;
+    modal.classList.add('show');
+    resetModal();
+    if (ACC && !ghOnly) openAcct(); else openMain(!!ghOnly);
   }
   function closeModal() {
     pollId++;                                   // 取消 = 停止轮询，授权完成也不会再静默登录
     modal.classList.remove('show');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------- 自建账号 ---------- */
+  var ACC_ERR = {
+    bad_username: '用户名需 2–16 位，只能用中英文、数字、下划线。',
+    bad_email: '邮箱格式不正确。',
+    bad_password: '密码需 8–64 位。',
+    username_taken: '这个用户名已被占用，换一个试试。',
+    email_taken: '这个邮箱已经注册过了，请直接登录。',
+    invalid_credentials: '账号或密码错误。',
+    locked: '尝试次数过多，请 15 分钟后再试。',
+    rate_limited: '操作太频繁，请稍后再试。',
+    accounts_disabled: '账号服务暂未开启，请先用 GitHub 登录。',
+    bad_code: '验证码不对或已过期，请核对后重试。',
+    too_fast: '发送太频繁，请 1 分钟后再试。',
+    mail_failed: '邮件发送失败，请稍后重试或检查邮箱地址。',
+    mail_disabled: '邮箱验证暂未开启。',
+    ticket_expired: '验证已过期，请返回重新登录。',
+    already_enabled: '两步验证已经开启了。',
+    no_pending: '请重新开始启用流程。',
+    unauthorized: '登录已失效，请重新登录。'
+  };
+  function post(path, obj, token) {
+    return postJSON(CFG.proxy.replace(/\/$/, '') + path, JSON.stringify(obj), 15000, token);
+  }
+  function msg(d) { return ACC_ERR[d && d.error] || '服务暂时不可用，请稍后再试。'; }
+  function netErr() { return '连不上账号服务，请检查网络后重试。'; }
+  function expired(d) { if (d && d.error === 'unauthorized') { setAcc(null); openMain(false); return true; } return false; }
+  function busy(id, on) { $(id).disabled = !!on; }
+
+  function accDone(d, text) {
+    setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
+    closeModal();
+    toast(text + d.username);
+  }
+  /* 是否启用了邮箱验证码（Worker 配置了发件邮箱才会启用） */
+  function loadCfg() {
+    emailVerify = false;                                    // 先按未启用处理，避免重复请求；成功后更新
+    post('/account/config', {}).then(function (d) {
+      emailVerify = !!(d && d.email_verify);
+      $('acSend').hidden = !emailVerify;
+      if (mode === 'up') $('acCodeBox').hidden = !emailVerify;
+    }).catch(function () { emailVerify = null; });
+  }
+  function cooldown(sec) {
+    var b = $('acSend'); clearInterval(cdTimer); b.disabled = true;
+    cdTimer = setInterval(function () {
+      sec--;
+      if (sec <= 0) { clearInterval(cdTimer); b.disabled = false; b.textContent = '发送验证码'; }
+      else b.textContent = sec + ' 秒后重发';
+    }, 1000);
+    b.textContent = sec + ' 秒后重发';
+  }
+  function sendCode() {
+    var em = $('acMail').value.trim(), aerr = $('acErr');
+    if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(em)) { aerr.textContent = ACC_ERR.bad_email; return; }
+    aerr.textContent = ''; busy('acSend', true);
+    post('/account/register/code', { email: em })
+      .then(function (d) {
+        if (d && d.ok) { cooldown(d.cooldown || 60); toast('验证码已发送，请查收邮件（没收到请看垃圾箱）。'); $('acCode').focus(); return; }
+        busy('acSend', false); aerr.textContent = msg(d);
+      })
+      .catch(function () { busy('acSend', false); aerr.textContent = netErr(); });
+  }
+  function accSubmit() {
+    var u = $('acUser').value.trim(), p = $('acPass').value, aerr = $('acErr');
+    if (!CFG.proxy) { aerr.textContent = ACC_ERR.accounts_disabled; return; }
+    if (!u || !p) { aerr.textContent = '请输入' + (mode === 'up' ? '用户名、邮箱和密码。' : '账号和密码。'); return; }
+    var body = { username: u, password: p };
+    if (mode === 'up') {
+      var em = $('acMail').value.trim();
+      if (!/^[A-Za-z0-9_一-龥]{2,16}$/.test(u)) { aerr.textContent = ACC_ERR.bad_username; return; }
+      if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(em)) { aerr.textContent = ACC_ERR.bad_email; return; }
+      if (p.length < 8 || p.length > 64) { aerr.textContent = ACC_ERR.bad_password; return; }
+      if (p !== $('acPass2').value) { aerr.textContent = '两次输入的密码不一致。'; return; }
+      body.email = em;
+      if (emailVerify) {
+        var cd = $('acCode').value.trim();
+        if (!/^\d{6}$/.test(cd)) { aerr.textContent = '请先点「发送验证码」，并填写邮件里的 6 位验证码。'; return; }
+        body.code = cd;
+      }
+    }
+    aerr.textContent = ''; busy('acGo', true);
+    post('/account/' + (mode === 'up' ? 'register' : 'login'), body)
+      .then(function (d) {
+        if (d && d.token) { accDone(d, mode === 'up' ? '注册成功，欢迎 ' : '欢迎回来，'); return; }
+        if (d && d.mfa && d.ticket) {
+          ticket = d.ticket; $('mfaCode').value = ''; $('mfaErr').textContent = '';
+          view('mfa'); setTimeout(function () { $('mfaCode').focus(); }, 60);
+          return;
+        }
+        aerr.textContent = msg(d);
+      })
+      .catch(function () { aerr.textContent = netErr(); })
+      .then(function () { busy('acGo', false); });
+  }
+  function mfaSubmit() {
+    var c = $('mfaCode').value.trim();
+    if (!c) { $('mfaErr').textContent = '请输入验证码。'; return; }
+    $('mfaErr').textContent = ''; busy('mfaGo', true);
+    post('/account/login2fa', { ticket: ticket, code: c })
+      .then(function (d) {
+        if (d && d.token) { accDone(d, '欢迎回来，'); return; }
+        $('mfaErr').textContent = msg(d);
+        if (d && d.error === 'ticket_expired') setTimeout(function () { openMain(false); }, 1200);
+      })
+      .catch(function () { $('mfaErr').textContent = netErr(); })
+      .then(function () { busy('mfaGo', false); });
+  }
+  function startSetup() {
+    $('acctErr').textContent = ''; busy('mfaToggle', true);
+    post('/account/2fa/setup', {}, ACC.token)
+      .then(function (d) {
+        if (expired(d)) return;
+        if (!d || !d.secret) { $('acctErr').textContent = msg(d); return; }
+        $('mfaQr').src = window.HGQR ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(window.HGQR.svg(d.uri)) : $('mfaQr').src;
+        $('setSecret').textContent = d.secret.replace(/(.{4})/g, '$1 ').trim();
+        $('setSecret').dataset.raw = d.secret;
+        $('setUri').href = d.uri;
+        $('setCode').value = ''; $('setErr').textContent = '';
+        view('setup'); setTimeout(function () { $('setCode').focus(); }, 60);
+      })
+      .catch(function () { $('acctErr').textContent = netErr(); })
+      .then(function () { busy('mfaToggle', false); });
+  }
+  function enableSubmit() {
+    var c = $('setCode').value.trim();
+    if (!/^\d{6}$/.test(c)) { $('setErr').textContent = '请输入 App 里显示的 6 位数字。'; return; }
+    $('setErr').textContent = ''; busy('setOk', true);
+    post('/account/2fa/enable', { code: c }, ACC.token)
+      .then(function (d) {
+        if (expired(d)) return;
+        if (!d || !d.codes) { $('setErr').textContent = msg(d); return; }
+        lastCodes = d.codes;
+        $('rcList').innerHTML = '';
+        d.codes.forEach(function (x) { var s2 = document.createElement('span'); s2.textContent = x; $('rcList').appendChild(s2); });
+        setAcc({ name: ACC.name, token: ACC.token, email: ACC.email, mfa: true });
+        view('codes');
+      })
+      .catch(function () { $('setErr').textContent = netErr(); })
+      .then(function () { busy('setOk', false); });
+  }
+  function disableSubmit() {
+    var pw = $('offPass').value, c = $('offCode').value.trim();
+    if (!pw || !c) { $('offErr').textContent = '请填写密码和验证码。'; return; }
+    $('offErr').textContent = ''; busy('offOk', true);
+    post('/account/2fa/disable', { password: pw, code: c }, ACC.token)
+      .then(function (d) {
+        if (expired(d)) return;
+        if (d && d.ok) { setAcc({ name: ACC.name, token: ACC.token, email: ACC.email, mfa: false }); openAcct(); toast('两步验证已关闭。'); return; }
+        $('offErr').textContent = d && d.error === 'invalid_credentials' ? '密码或验证码不对。' : msg(d);
+      })
+      .catch(function () { $('offErr').textContent = netErr(); })
+      .then(function () { busy('offOk', false); });
+  }
+  function accCheck() {
+    if (!ACC || !CFG.proxy) return;
+    post('/account/me', {}, ACC.token).then(function (d) {
+      if (d && d.error === 'unauthorized') setAcc(null);              // 仅明确失效才清除；网络错误保留
+      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa });
+    }).catch(function () {});
+  }
+  function accLogout() {
+    var t = ACC && ACC.token;
+    setAcc(null);
+    if (t && CFG.proxy) post('/account/logout', {}, t).catch(function () {});
   }
 
   function verify(t) {
@@ -175,22 +428,24 @@
       loadAll(true);
       if (u._lowScope) toast('该令牌缺少 public_repo 权限，加星会失败，请重新生成。');
     }).catch(function (e2) {
-      setTokenBlock(true); $('lgWait').hidden = true; $('lgOauth').hidden = !CFG.proxy;
+      showWait(false); showTokenBox(true);
       err.textContent = e2.message || '登录失败';
     });
   }
 
   /* ---------- 设备码授权 ---------- */
-  function postJSON(url, body, ms) {
+  function postJSON(url, body, ms, token) {
     var ctl = new AbortController();
     var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 10000);
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, signal: ctl.signal })
+    var h = { 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    return fetch(url, { method: 'POST', headers: h, body: body, signal: ctl.signal })
       .then(function (r) { clearTimeout(timer); return r.json(); },
             function (e) { clearTimeout(timer); throw e; });
   }
   function startDevice() {
     var px = CFG.proxy.replace(/\/$/, ''), my = ++pollId;
-    err.textContent = '';
+    err.textContent = ''; $('ghErr').textContent = '';
     $('lgGh').disabled = true;
     postJSON(px + '/device/code', '{}', 10000)
       .then(function (d) {
@@ -198,25 +453,22 @@
         $('lgGh').disabled = false;
         if (!d || !d.device_code) throw new Error((d && (d.error_description || d.error)) || '拿不到设备码');
         $('lgCode').textContent = d.user_code;
-        setTokenBlock(false);
-        $('lgOauth').hidden = true;
-        $('lgWait').hidden = false;
+        showWait(true);
         pollDevice(my, d.device_code, (d.interval || 5) * 1000, Date.now() + (d.expires_in || 900) * 1000);
       })
       .catch(function (e) {
         if (my !== pollId) return;
         $('lgGh').disabled = false;
-        err.textContent = (e && e.name === 'AbortError')
+        $('ghErr').textContent = (e && e.name === 'AbortError')
           ? '连不上授权服务（可能是网络拦截 workers.dev），请改用下方令牌登录。'
           : '授权服务暂时不可用，请改用下方令牌登录。';
       });
   }
   function pollDevice(my, code, wait, deadline) {
-    var px = CFG.proxy.replace(/\/$/, ''), tip = $('lgPoll');
+    var px = CFG.proxy.replace(/\/$/, '');
     if (my !== pollId) return;
     if (Date.now() > deadline) {
-      tip.textContent = '代码已过期，请重新点击授权。';
-      setTokenBlock(true); $('lgOauth').hidden = false; $('lgWait').hidden = true;
+      showWait(false); $('ghErr').textContent = '代码已过期，请重新点击授权。';
       return;
     }
     setTimeout(function () {
@@ -228,9 +480,8 @@
           var e2 = (d && d.error) || '';
           if (e2 === 'authorization_pending') return pollDevice(my, code, wait, deadline);
           if (e2 === 'slow_down') return pollDevice(my, code, (d.interval ? d.interval * 1000 : wait + 5000), deadline);
-          setTokenBlock(true);
-          $('lgWait').hidden = true; $('lgOauth').hidden = false;
-          err.textContent = e2 === 'expired_token' ? '代码已过期，请重试。'
+          showWait(false);
+          $('ghErr').textContent = e2 === 'expired_token' ? '代码已过期，请重试。'
             : e2 === 'access_denied' ? '你取消了授权。'
             : '授权失败：' + (e2 || '未知错误');
         })
@@ -249,13 +500,49 @@
   });
 
   btn.addEventListener('click', function () {
-    if (USER) {
+    if (ACC) openModal();                       // 账号面板：两步验证 / 绑定 GitHub / 退出
+    else if (USER) {
       if (!confirm('退出 GitHub 登录？')) return;
       try { localStorage.removeItem(KEY); } catch (e) {}
       setUser(null);
     } else openModal();
   });
   $('tkCancel').addEventListener('click', closeModal);
+  $('lgClose').addEventListener('click', closeModal);
+  $('lgBack').addEventListener('click', function () { pollId++; showWait(false); });
+  $('mfaGo').addEventListener('click', mfaSubmit);
+  $('mfaBack').addEventListener('click', function () { ticket = ''; openMain(false); });
+  $('mfaToggle').addEventListener('click', function () {
+    if (ACC.mfa) { $('offPass').value = ''; $('offCode').value = ''; $('offErr').textContent = ''; view('off'); setTimeout(function () { $('offPass').focus(); }, 60); }
+    else startSetup();
+  });
+  $('acctBind').addEventListener('click', function () { openMain(true); });
+  $('acctOut').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    accLogout(); setUser(null); closeModal(); toast('已退出登录。');
+  });
+  $('setCancel').addEventListener('click', openAcct);
+  $('setOk').addEventListener('click', enableSubmit);
+  $('offCancel').addEventListener('click', openAcct);
+  $('offOk').addEventListener('click', disableSubmit);
+  $('rcDone').addEventListener('click', function () { lastCodes = []; $('rcList').innerHTML = ''; openAcct(); toast('两步验证已启用。'); });
+  $('rcCopy').addEventListener('click', function () {
+    HG.copy && HG.copy(lastCodes.join('\n')).then(function (ok) { if (ok) toast('恢复码已复制。'); });
+  });
+  $('setSecret').addEventListener('click', function () {
+    var raw = this.dataset.raw; if (raw && HG.copy) HG.copy(raw).then(function (ok) { if (ok) toast('密钥已复制。'); });
+  });
+  [['mfaCode', mfaSubmit], ['setCode', enableSubmit], ['offCode', disableSubmit], ['offPass', disableSubmit], ['acCode', accSubmit]].forEach(function (p2) {
+    $(p2[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') p2[1](); });
+  });
+  $('tkToggle').addEventListener('click', function () { showTokenBox($('tkBox').hidden); if (!$('tkBox').hidden) inp.focus(); });
+  $('tabIn').addEventListener('click', function () { setMode('in'); });
+  $('tabUp').addEventListener('click', function () { setMode('up'); });
+  $('acGo').addEventListener('click', accSubmit);
+  $('acSend').addEventListener('click', sendCode);
+  ['acUser', 'acPass', 'acPass2'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') accSubmit(); });
+  });
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) {
     if (!modal.classList.contains('show')) return;
@@ -301,7 +588,7 @@
   chips.forEach(function (el) {
     el.setAttribute('aria-label', '给 ' + el.dataset.repo.split('/')[1] + ' 点 Star');
     el.addEventListener('click', function () {
-      if (!tok()) { openModal(); return; }
+      if (!tok()) { openModal(!!ACC); if (ACC) toast('加星需要绑定 GitHub 账号。'); return; }
       star(el);
     });
   });
@@ -309,6 +596,7 @@
   /* ---------- 初始化 ---------- */
   chips.forEach(function (el) { note(el, ''); });
   loadAll(false);
+  ACC = readAcc(); paintBtn(); accCheck();
   if (tok()) verify(tok()).then(setUser).catch(function (e) {
     // 仅在令牌确实无效时清除；网络错误则保留
     if (e && /无效|过期/.test(e.message)) { try { localStorage.removeItem(KEY); } catch (x) {} setUser(null); }
