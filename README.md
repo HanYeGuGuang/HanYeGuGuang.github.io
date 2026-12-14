@@ -9,7 +9,8 @@
 | `index.html` | 主页（结构与文案） |
 | `style.css` | 全站样式 |
 | `js/ui.js` | 公共工具（轻提示、复制、焦点管理）、二维码弹窗、点击复制 |
-| `js/auth.js` | GitHub 登录（设备码 / 令牌）、Star 数缓存与加星 |
+| `js/qr.js` | 浏览器端二维码生成（两步验证绑定用，来源与许可见文件头和 `qr.LICENSE.txt`） |
+| `js/auth.js` | 自建账号（邮箱/用户名 + 密码 + 两步验证）、GitHub 登录（设备码 / 令牌）、Star 数缓存与加星 |
 | `js/player.js` | 音乐播放器与歌词（歌曲列表在文件顶部 `LIST`） |
 | `js/ip.js` | IP 查询（点击后才请求第三方接口） |
 | `js/spy.js` | 顶栏滚动高亮 |
@@ -37,6 +38,25 @@ python3 -m http.server 8000   # 然后打开 http://localhost:8000
 ## 许可
 
 MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
+
+## 自建账号（注册 / 登录）
+
+账号接口由 `worker/worker.js` 提供（`/account/register|login|login2fa|me|logout`、`/account/2fa/setup|enable|disable`），数据存在 Cloudflare KV。注册用「用户名 + 邮箱 + 密码」，登录可填邮箱或用户名。**注册必须先通过邮箱验证码**：没配发件邮箱（`SMTP_PASS` 缺失）时注册接口直接返回 503 `mail_disabled`，前端也会把「发送验证码」和「注册」置灰并提示原因（见下一节）。两步验证为标准 TOTP（Google/Microsoft Authenticator、1Password 等通用），启用时给 8 个一次性恢复码；验证码带防重放，单个登录票据最多试 5 次。
+
+1. `cd worker && npx wrangler kv namespace create ACCOUNTS`，把输出的 `id` 填进 `wrangler.toml` 里被注释的 `[[kv_namespaces]]` 并取消注释。
+2. `npx wrangler deploy`。未绑定 KV 时账号接口返回 503，页面会提示「账号服务暂未开启」，GitHub 登录不受影响。
+3. 密码用 PBKDF2-SHA256 + 随机盐存储；会话令牌 30 天过期；同一用户名连续输错 8 次锁定 15 分钟。建议同时启用 `wrangler.toml` 里的 IP 限流。
+4. 给仓库加星仍然需要 GitHub 令牌；仅用站内账号登录的用户点 ★ 时会被引导去绑定 GitHub。
+
+### 邮箱验证码（发件邮箱：leyitian3553956350@gmail.com）
+
+Worker 通过 `smtp.gmail.com:465`（TLS）直接发信，不依赖第三方邮件服务。
+
+1. Google 账号需先开启「两步验证」，然后到 <https://myaccount.google.com/apppasswords> 创建一个**应用专用密码**（16 位，不是 Gmail 登录密码）。
+2. 应用专用密码只放在 Cloudflare 密钥里，**不要写进代码或仓库**：`cd worker && npx wrangler secret put SMTP_PASS`（粘贴那 16 位，空格可去掉）。发件地址 `SMTP_USER` 与服务器 `SMTP_HOST` 已写在 `wrangler.toml` 的 `[vars]`。
+3. `npx wrangler deploy`。没设置 `SMTP_PASS` 时视为未启用验证，注册不要求验证码（页面也不显示验证码框）。
+4. 防滥用：同一邮箱 60 秒内只能发一次；同一 IP 每小时最多发 10 封；验证码 10 分钟有效，输错 5 次作废。Gmail 个人账号每天发信上限约 500 封，博客量级足够。
+5. 想换回 126 邮箱：把 `SMTP_USER` / `SMTP_HOST` 改成 `xcnahida@126.com` / `smtp.126.com`，`SMTP_PASS` 换成 126 的客户端授权码。
 
 ## 部署顺序（改动登录相关代码时）
 
