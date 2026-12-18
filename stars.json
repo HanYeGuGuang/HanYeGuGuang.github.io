@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-13T14:35:00Z",
+  "updated": "2026-12-18T09:50:36Z",
   "repos": {
-    "HanYeGuGuang/HanYeGuGuang.github.io": 0,
-    "HanYeGuGuang/VpnLeakCheck": 0,
-    "HanYeGuGuang/WorldClock-Android": 0,
-    "HanYeGuGuang/WorldClock-iOS": 0,
+    "HanYeGuGuang/HanYeGuGuang.github.io": 1,
+    "HanYeGuGuang/VpnLeakCheck": 1,
+    "HanYeGuGuang/WorldClock-Android": 1,
+    "HanYeGuGuang/WorldClock-iOS": 1,
     "HanYeGuGuang/WorldClock-Linux": 1,
-    "HanYeGuGuang/WorldClock-Win32": 0,
-    "HanYeGuGuang/WorldClock-Windows": 0
+    "HanYeGuGuang/WorldClock-Win32": 1,
+    "HanYeGuGuang/WorldClock-Windows": 1
   }
 }
