@@ -1,12 +1,12 @@
 /* Cookie 同意提示
-   只要一条 cookie：hg_consent（all / essential），记 180 天。
+   只要一条 cookie：hg_consent（all / essential），记 7 天。
    不做跟踪、不接第三方统计，所以「仅必要」和「全部接受」实际记录的能力一致，
    只是给访客一个明确的选择入口，后续若要加统计脚本，据此判断即可。 */
 (function () {
   'use strict';
 
   var NAME = 'hg_consent';
-  var MAX_AGE = 60 * 60 * 24 * 180;
+  var MAX_AGE = 60 * 60 * 24 * 7;
   var bar = document.getElementById('cookieBar');
 
   function read() {

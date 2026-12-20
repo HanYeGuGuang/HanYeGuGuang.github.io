@@ -20,7 +20,7 @@
   <p>这个站点是寒夜孤光（下称「本站」）的个人博客，没有商业化运营，也不靠广告或流量分成。下面说清本站会往你的浏览器里放什么、会向谁发请求，以及你可以怎么关掉。</p>
 
   <h2>一、什么是 Cookie</h2>
-  <p>Cookie 是网站存进浏览器的一小段文本，下次访问时浏览器会把它一并带上，用来记住「你上次的选择」这类状态。本站写入的 Cookie 都在本站域名（<code>hanyeguguang.github.io</code>）下，属于第一方 Cookie，不会被其他网站读取。</p>
+  <p>Cookie 是网站存进浏览器的一小段文本，下次访问时浏览器会把它一并带上，用来记住「你上次的选择」这类状态。本站有三个等价入口：<code>hanyeguguang.github.io</code>、<code>hanyeguguang.pages.dev</code>、<code>www.hanyeguguang.ccwu.cc</code>。Cookie 只能写在当前访问的那个域名下，三个域名各自独立记录，互不可见，也不会被其他网站读取。</p>
 
   <h2>二、本站实际使用的 Cookie</h2>
   <div class="doc-table">
@@ -29,7 +29,7 @@
         <tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">用途</th><th scope="col">有效期</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>hg_consent</code></td><td>必要 · 第一方</td><td>记住你在 Cookie 提示条上点的「全部接受」或「仅必要」，下次不再重复弹窗</td><td>180 天</td></tr>
+        <tr><td><code>hg_consent</code></td><td>必要 · 第一方</td><td>记住你在 Cookie 提示条上点的「全部接受」或「仅必要」，下次不再重复弹窗</td><td>7 天</td></tr>
       </tbody>
     </table>
   </div>
@@ -63,10 +63,10 @@
 
   <h2>五、会向哪些第三方发出请求</h2>
   <ul>
-    <li><b>GitHub Pages</b>：本站托管方，访问日志（含 IP、UA）由 GitHub 按其隐私政策处理，本站不接触原始日志</li>
+    <li><b>GitHub Pages</b>与<b>Cloudflare Pages</b>：本站的两个托管方，访问日志（含 IP、UA）分别由 GitHub 与 Cloudflare 按其隐私政策处理，本站不接触原始日志</li>
     <li><b>GitHub API（api.github.com）</b>：首页显示仓库 Star 数时请求，只读取公开数据</li>
     <li><b>ipwho.is / ipinfo.io / api.ipify.org</b>：只有你主动点「查询 IP」时才会请求，用于显示出口 IP 与归属地；本站不记录查询结果</li>
-    <li><b>Cloudflare Worker</b>：自建账号与 GitHub 设备码登录的中转，只在登录相关操作时请求</li>
+    <li><b>Cloudflare Worker</b>：自建账号（注册/登录/两步验证）、评论、歌单与站内通知的中转，只在发生对应操作时请求</li>
   </ul>
   <p>跨域请求不会带上本站的 Cookie，这些第三方也拿不到 <code>hg_consent</code>。</p>
 
@@ -75,7 +75,7 @@
 
   <h2>七、怎么撤回或调整同意</h2>
   <ul>
-    <li>首页页脚的「Cookie 设置」、以及 <a href="/#privacy">隐私说明</a> 里的按钮，可以重新调出提示条并改写选择</li>
+    <li>首页页脚的「Cookie 设置」按钮可以重新调出提示条并改写选择</li>
     <li>浏览器设置里删除本站 Cookie，等同撤回；下次访问会重新询问</li>
     <li>用无痕窗口访问，关闭窗口后 Cookie 与本地存储都会清空</li>
   </ul>
