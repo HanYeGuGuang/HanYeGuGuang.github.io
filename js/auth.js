@@ -1016,6 +1016,7 @@
     if (!ACC || !CFG.proxy) return;
     var raw = $('editPhone').value.trim();
     if (raw && !/^1[3-9]\d{9}$/.test(raw)) { toast(msg({ error: 'bad_phone' })); return; }
+    if (!raw && !window.confirm('手机号留空会解除绑定，确定吗？')) return;
     if (!phoneTicket) { toast('请先完成邮箱验证'); return; }
     if (raw && $('phoneSmsCode').hidden) { toast('请先点「发送验证码」并填写邮件里的确认码'); return; }
     var payload = { phone: raw, ticket: phoneTicket };
