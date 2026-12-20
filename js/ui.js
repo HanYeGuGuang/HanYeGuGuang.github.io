@@ -75,7 +75,13 @@
     btn.addEventListener('click', function () {
       HG.copy(btn.dataset.copy).then(function (ok) {
         var span = btn.querySelector('span');
-        if (!span) return;
+        if (!span) {                       // 只有图标的按钮（页脚那排），用轻提示反馈
+          HG.toast(ok ? (btn.dataset.label || '内容') + ' 已复制：' + btn.dataset.copy
+                      : '复制失败，请手动记录：' + btn.dataset.copy);
+          btn.classList.toggle('copied', ok);
+          setTimeout(function () { btn.classList.remove('copied'); }, 1600);
+          return;
+        }
         var old = span.dataset.old || span.textContent;
         span.dataset.old = old;
         span.textContent = ok ? btn.dataset.label + ' 已复制，去 App 里粘贴添加' : '复制失败，请手动选择：' + btn.dataset.copy;

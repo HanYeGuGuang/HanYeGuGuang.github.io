@@ -21,6 +21,11 @@
   var pollId = 0;                       // 轮询令牌：每次开始/取消都会自增，旧轮询自动失效
 
   function toast(m) { if (HG.toast) HG.toast(m); }
+  /* 手机号脱敏：13870157461 -> 138****7461 */
+  function maskPhone(p) {
+    p = String(p || '');
+    return /^1[3-9]\d{9}$/.test(p) ? p.slice(0, 3) + '****' + p.slice(-4) : p;
+  }
   function tok() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function hdr() {
     var h = { Accept: 'application/vnd.github+json' };
@@ -344,7 +349,20 @@
     $('pcMailText').textContent = ACC.email || '未填写';
     var badge = $('pcMailBadge'); if (badge) badge.hidden = !ACC.email;
     var phone = ACC.phone || '';
-    $('pcPhoneText').textContent = phone || '未绑定';
+    var phoneEl = $('pcPhoneText');
+    phoneEl.dataset.full = phone;
+    phoneEl.dataset.shown = '0';
+    phoneEl.textContent = phone ? maskPhone(phone) : '未绑定';
+    phoneEl.title = phone ? '点击显示完整号码' : '';
+    phoneEl.style.cursor = phone ? 'pointer' : '';
+    phoneEl.onclick = function () {
+      var full = phoneEl.dataset.full || '';
+      if (!full) return;
+      var shown = phoneEl.dataset.shown === '1';
+      phoneEl.textContent = shown ? maskPhone(full) : full;
+      phoneEl.dataset.shown = shown ? '0' : '1';
+      phoneEl.title = shown ? '点击显示完整号码' : '点击隐藏号码';
+    };
     $('phoneEditBtn').textContent = phone ? '修改' : '绑定';
     $('phoneEditBtn').hidden = false;
     $('editPhone').hidden = true; $('phoneSaveBtn').hidden = true;
