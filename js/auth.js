@@ -21,11 +21,6 @@
   var pollId = 0;                       // 轮询令牌：每次开始/取消都会自增，旧轮询自动失效
 
   function toast(m) { if (HG.toast) HG.toast(m); }
-  /* 手机号脱敏：13870157461 -> 138****7461 */
-  function maskPhone(p) {
-    p = String(p || '');
-    return /^1[3-9]\d{9}$/.test(p) ? p.slice(0, 3) + '****' + p.slice(-4) : p;
-  }
   function tok() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function hdr() {
     var h = { Accept: 'application/vnd.github+json' };
@@ -46,7 +41,7 @@
   function localAvatar() { return (readProfile().avatar || '').trim(); }
   function dispName() { return localName() || (ACC ? ACC.name : ''); }
   var AVA_COLORS = ['#2f6fe4', '#3fb950', '#e05d7a', '#b0832f', '#6a5acd', '#208a8a'];
-  var NOTIFY_EVENTS = ['comment', 'login', 'reply'], NOTIFY_CHANNELS = ['sms', 'mail'];
+  var NOTIFY_EVENTS = ['comment', 'login', 'reply'], NOTIFY_CHANNELS = ['mail'];
   function prefsFlat(prefs) {
     var out = {};
     if (!prefs) return out;
@@ -55,7 +50,7 @@
   }
   function prefsNested(flat) {
     var out = {};
-    NOTIFY_EVENTS.forEach(function (ev) { out[ev] = { sms: !!flat[ev + ':sms'], mail: !!flat[ev + ':mail'] }; });
+    NOTIFY_EVENTS.forEach(function (ev) { out[ev] = { mail: !!flat[ev + ':mail'] }; });
     return out;
   }
   function applyNotify(prefs) {
@@ -293,7 +288,7 @@
     loadTokens();
     if (!CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
-      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, phone: d.phone || '', mfa: !!d.mfa, created: d.created }); renderAcct(); applyNotify(d.prefs); }
+      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created }); renderAcct(); applyNotify(d.prefs); }
       else if (d && d.error === 'unauthorized') { setAcc(null); openMain(false); }
     }).catch(function () {});
     setTimeout(function () { $('mfaToggle').focus(); }, 60);
@@ -476,12 +471,9 @@
     upstream_unreachable: '上游服务暂时不可用，请稍后再试。',
     reset_invalid: '重置链接无效或已过期，请重新申请。',
     no_email: '该账号未绑定邮箱，无法发送登录验证码。',
-    bad_phone: '手机号格式不正确，请输入 11 位大陆手机号。',
     no_email: '这个账号没有绑定邮箱，无法发送验证码。',
     code_expired: '验证码已过期或尝试次数过多，请重新发送。',
     ticket_invalid: '邮箱验证已失效，请重新验证邮箱。',
-    sms_code_required: '请先点「发送验证码」并填写邮件里的确认码。',
-    sms_failed: '短信发送失败，请稍后重试。',
     bad_content: '评论内容为空或超过 500 字。',
     bad_post: '页面标识无效。',
     bad_parent: '被回复的评论不存在或已删除。',
@@ -697,7 +689,7 @@
     if (!ACC || !CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
       if (d && d.error === 'unauthorized') setAcc(null);              // 仅明确失效才清除；网络错误保留
-      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, phone: d.phone || '', mfa: !!d.mfa, created: d.created });
+      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created });
     }).catch(function () {});
   }
   function accLogout() {
