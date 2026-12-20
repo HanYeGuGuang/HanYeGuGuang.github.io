@@ -498,7 +498,7 @@
     no_email: '这个账号没有绑定邮箱，无法发送验证码。',
     code_expired: '验证码已过期或尝试次数过多，请重新发送。',
     ticket_invalid: '邮箱验证已失效，请重新验证邮箱。',
-    sms_code_required: '请先获取并填写手机验证码。',
+    sms_code_required: '请先点「发送验证码」并填写邮件里的确认码。',
     sms_failed: '短信发送失败，请稍后重试。',
     bad_content: '评论内容为空或超过 500 字。',
     bad_post: '页面标识无效。',
@@ -926,7 +926,7 @@
     }
     if (sb) {
       sb.disabled = phoneSmsCooldown > 0;
-      sb.textContent = phoneSmsCooldown > 0 ? '重发（' + phoneSmsCooldown + 's）' : '发送手机验证码';
+      sb.textContent = phoneSmsCooldown > 0 ? '重发（' + phoneSmsCooldown + 's）' : '发送验证码';
     }
     if (phoneMailCooldown <= 0 && phoneSmsCooldown <= 0 && phoneCdTimer) { clearInterval(phoneCdTimer); phoneCdTimer = null; }
   }
@@ -947,7 +947,7 @@
     $('phoneMailCode').hidden = true; $('phoneMailCheck').hidden = true;
     $('phoneStep2').hidden = true; $('phoneSmsCode').hidden = true;
     $('phoneMailSend').disabled = false;
-    hint('第 1 步：先验证注册邮箱' + (ACC.email ? '（' + ACC.email + '）' : '') + '。');
+    hint('第 1 步：验证注册邮箱' + (ACC.email ? '（' + ACC.email + '）' : '') + '，验证码发到这个邮箱。');
     $('editPhone').focus();
   }
   function resetPhoneEdit() {
@@ -983,7 +983,7 @@
         phoneTicket = d.ticket;
         $('phoneStep2').hidden = false;
         $('editPhone').hidden = false;
-        hint('第 2 步：填写要绑定的手机号，再获取手机验证码。');
+        hint('第 2 步：填写要绑定的手机号，再点「发送验证码」——确认码会再发一封到同一邮箱。');
         toast('邮箱验证通过');
       } else { b.disabled = false; toast(msg(d)); }
     }).catch(function () { b.disabled = false; toast('网络错误，请稍后重试。'); });
@@ -1002,12 +1002,12 @@
         phoneSmsCooldown = 60; startCd();
         hint('验证码已发到 ' + phone.slice(0, 3) + '****' + phone.slice(-4) + '，5 分钟内有效。');
         toast('手机验证码已发送');
-      } else if (d && d.ok && d.sent === 'mail_only') {
-        $('phoneSmsCode').hidden = true;
+      } else if (d && d.ok && d.sent === 'mail') {
+        $('phoneSmsCode').hidden = false; $('phoneSmsCode').focus();
         $('phoneSaveBtn').hidden = false;
-        b.disabled = false;
-        hint('短信通道未开通，邮箱已验证通过，直接点「保存」即可完成绑定。');
-        toast('邮箱已验证，可直接保存');
+        phoneSmsCooldown = 60; startCd();
+        hint('确认码已发到 ' + (d.email || '你的邮箱') + '，10 分钟内有效，填好点「保存」。');
+        toast('确认码已发送到邮箱');
       } else { b.disabled = false; toast(msg(d)); }
     }).catch(function () { b.disabled = false; toast('网络错误，请稍后重试。'); });
   }
@@ -1017,10 +1017,11 @@
     var raw = $('editPhone').value.trim();
     if (raw && !/^1[3-9]\d{9}$/.test(raw)) { toast(msg({ error: 'bad_phone' })); return; }
     if (!phoneTicket) { toast('请先完成邮箱验证'); return; }
+    if (raw && $('phoneSmsCode').hidden) { toast('请先点「发送验证码」并填写邮件里的确认码'); return; }
     var payload = { phone: raw, ticket: phoneTicket };
     if (!$('phoneSmsCode').hidden) {
       var sc = $('phoneSmsCode').value.trim();
-      if (!/^\d{6}$/.test(sc)) { toast('请输入 6 位手机验证码'); return; }
+      if (!/^\d{6}$/.test(sc)) { toast('请输入 6 位邮件验证码'); return; }
       payload.smsCode = sc;
     }
     var b = $('phoneSaveBtn'); b.disabled = true;
