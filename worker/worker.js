@@ -32,10 +32,16 @@
 const CLIENT_ID = 'Ov23li5s6rwiEFcgz4xJ';           // GitHub OAuth App 的 Client ID
 const SCOPE = 'public_repo';                         // 给仓库加星所需的最小权限
 const ALLOW_ORIGINS = [
-  'https://hanyeguguang.github.io',
+  'https://hanyeguguang.github.io',      // GitHub Pages 主站
+  'https://hanyeguguang.pages.dev',      // Cloudflare Pages（同内容镜像）
+  'https://hanyeguguang.ccwu.cc',        // 自有域名（apex）
+  'https://www.hanyeguguang.ccwu.cc',    // 自有域名（www）
   'http://localhost:8000',
   'http://127.0.0.1:8000'
 ];
+// Pages 的预览部署形如 https://<hash>.hanyeguguang.pages.dev，一并放行
+const isAllowedOrigin = (o) =>
+  ALLOW_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.hanyeguguang\.pages\.dev$/.test(o);
 
 const CORS = (origin) => ({
   'Access-Control-Allow-Origin': origin,
@@ -411,7 +417,7 @@ async function account(path, request, env, origin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
-    if (!ALLOW_ORIGINS.includes(origin)) return json({ error: 'forbidden_origin' }, 403);
+    if (!isAllowedOrigin(origin)) return json({ error: 'forbidden_origin' }, 403);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS(origin) });

@@ -76,7 +76,7 @@ Worker 通过 `smtp.gmail.com:465`（TLS）直接发信，不依赖第三方邮�
 
 1. 先部署 Worker：`cd worker && npx wrangler deploy`（改仓库文件**不会**更新 Cloudflare 上已部署的 `gh-login`）。
 2. 再推送前端。新前端配旧 Worker 时，Worker 不会补 `scope`，OAuth 令牌加星仍会失败。
-3. Worker 的来源白名单只含 `https://hanyeguguang.github.io` 与本地 `localhost:8000`；用其他域名（如 `*.pages.dev` 预览）测试会得到 403，需先加进 `ALLOW_ORIGINS`。
+3. Worker 的来源白名单（`ALLOW_ORIGINS`）含 `hanyeguguang.github.io`、`hanyeguguang.pages.dev`（及任意 `*.hanyeguguang.pages.dev` 预览域）、`hanyeguguang.ccwu.cc`、`www.hanyeguguang.ccwu.cc` 与本地 `localhost:8000`；换新域名要加进去，否则会拿到 403 `forbidden_origin`。
 4. 部署后手动走一遍：登录 → 给任意仓库加星 → 取消 → 退出。
 
 ## 关于 404.html
