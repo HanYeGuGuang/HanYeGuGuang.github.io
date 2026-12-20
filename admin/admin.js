@@ -1,0 +1,347 @@
+/* 管理后台前端：对接 api.hanyeguguang.ccwu.cc 的 /admin/* 接口
+   登录 POST /admin/login {user,pass} -> {token}；其余请求带 Authorization: Bearer <token> */
+(function () {
+  'use strict';
+  var API = 'https://api.hanyeguguang.ccwu.cc';
+  var TKEY = 'hg_admin_token';
+  var token = '';
+  try { token = sessionStorage.getItem(TKEY) || ''; } catch (e) { token = ''; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer = null;
+
+  function toast(msg, ms) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, ms || 2600);
+  }
+
+  function api(path, opt) {
+    opt = opt || {};
+    var headers = opt.headers || {};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (opt.body) headers['Content-Type'] = 'application/json';
+    return fetch(API + path, { method: opt.method || (opt.body ? 'POST' : 'GET'), headers: headers, body: opt.body })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.status === 401 && path !== '/admin/login') { dropLogin(); throw new Error('登录已过期，请重新登录'); }
+          if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+          return d;
+        });
+      });
+  }
+
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '—';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function cell(tr, text, cls) {
+    var td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text == null || text === '' ? '—' : String(text);
+    tr.appendChild(td);
+    return td;
+  }
+
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function errText(e) {
+    var m = {
+      bad_credentials: '账号或密码不对',
+      admin_disabled: '后台未配置管理账号（ADMIN_USER / ADMIN_PASS 未设置）',
+      cannot_lock_owner: '站长账号不能封禁或删除',
+      not_found: '目标不存在',
+      bad_id: '参数不合法',
+      bad_data: '歌单数据格式不对'
+    };
+    return m[e.message] || e.message || '请求失败';
+  }
+
+  /* ---------- 登录态 ---------- */
+  function showApp() {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    loadOverview();
+  }
+  function dropLogin() {
+    token = '';
+    try { sessionStorage.removeItem(TKEY); } catch (e) {}
+    $('app').hidden = true;
+    $('login').hidden = false;
+  }
+  function saveToken(t) {
+    token = t;
+    try { sessionStorage.setItem(TKEY, t); } catch (e) {}
+  }
+
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = $('loginBtn');
+    var u = $('lu').value.trim(), p = $('lp').value;
+    if (!u || !p) { toast('请填写账号和密码'); return; }
+    btn.disabled = true; btn.textContent = '登录中…';
+    api('/admin/login', { body: JSON.stringify({ user: u, pass: p }) })
+      .then(function (d) {
+        if (!d.token) throw new Error('没有返回令牌');
+        saveToken(d.token);
+        $('whoami').textContent = '已登录 · 会话有效至 ' + fmtTime(d.expires);
+        $('lp').value = '';
+        toast('登录成功');
+        showApp();
+      })
+      .catch(function (e) { toast(errText(e)); })
+      .then(function () { btn.disabled = false; btn.textContent = '登录'; });
+  });
+
+  $('tokenBtn').addEventListener('click', function () {
+    var t = $('lt').value.trim();
+    if (!/^[0-9a-f]{64}$/.test(t)) { toast('令牌应是 64 位十六进制字符'); return; }
+    saveToken(t);
+    $('whoami').textContent = '已用令牌登录';
+    api('/admin/overview').then(function () { toast('令牌有效'); showApp(); })
+      .catch(function (e) { dropLogin(); toast(errText(e)); });
+  });
+
+  $('logoutBtn').addEventListener('click', function () {
+    api('/admin/logout', { body: '{}' }).catch(function () {}).then(function () {
+      dropLogin();
+      toast('已退出');
+    });
+  });
+
+  /* ---------- 标签切换 ---------- */
+  $('tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-pane]');
+    if (!b) return;
+    Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
+    ['overview', 'comments', 'users', 'playlist'].forEach(function (p) {
+      $('pane-' + p).hidden = p !== b.dataset.pane;
+    });
+    if (b.dataset.pane === 'comments') loadComments();
+    if (b.dataset.pane === 'users') loadUsers();
+    if (b.dataset.pane === 'playlist') loadPlaylist();
+  });
+
+  /* ---------- 概览 ---------- */
+  function statCard(label, value, extra) {
+    var d = document.createElement('div');
+    d.className = 'stat';
+    var b = document.createElement('b'); b.textContent = value;
+    var s = document.createElement('span'); s.textContent = label;
+    d.appendChild(b); d.appendChild(s);
+    if (extra != null) {
+      var m = document.createElement('div');
+      m.className = 'meter';
+      var i = document.createElement('i');
+      i.style.width = Math.max(0, Math.min(100, extra)) + '%';
+      i.style.background = extra > 66 ? 'var(--bad)' : extra > 33 ? 'var(--warn)' : 'var(--ok)';
+      m.appendChild(i); d.appendChild(m);
+    }
+    return d;
+  }
+
+  function loadOverview() {
+    api('/admin/overview').then(function (d) {
+      var box = $('stats'); clear(box);
+      box.appendChild(statCard('注册用户', d.users != null ? d.users : '—'));
+      box.appendChild(statCard('评论', d.comments != null ? d.comments : '—'));
+      box.appendChild(statCard('讨论页面', d.posts != null ? d.posts : '—'));
+      box.appendChild(statCard('歌单曲目', d.tracks != null ? d.tracks : '—'));
+
+      var hb = $('health'); clear(hb);
+      hb.appendChild(statCard('健康度', (d.health != null ? d.health : '—'), d.health));
+      hb.appendChild(statCard('压力值', (d.pressure != null ? d.pressure : '—'), d.pressure));
+      hb.appendChild(statCard('活跃会话', d.sessions != null ? d.sessions : '—'));
+      hb.appendChild(statCard('近 50 次操作', d.req != null ? d.req : '—'));
+      hb.appendChild(statCard('登录失败', d.fail != null ? d.fail : '—'));
+
+      var tb = $('logs').tBodies[0]; clear(tb);
+      var logs = d.logs || [];
+      if (!logs.length) {
+        var tr0 = document.createElement('tr');
+        var td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 4; td0.textContent = '暂无日志';
+        tr0.appendChild(td0); tb.appendChild(tr0);
+        return;
+      }
+      logs.slice(0, 30).forEach(function (l) {
+        var tr = document.createElement('tr');
+        cell(tr, fmtTime(l.time));
+        cell(tr, l.event || '—');
+        cell(tr, l.ip || '—');
+        cell(tr, (l.ua || '—').slice(0, 40));
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
+  }
+
+  /* ---------- 评论 ---------- */
+  function loadComments() {
+    api('/admin/comments').then(function (d) {
+      var list = d.comments || [];
+      $('cmtCount').textContent = '共 ' + list.length + ' 条评论';
+      var tb = $('cmtTable').tBodies[0]; clear(tb);
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 5; td0.textContent = '还没有评论';
+        tr0.appendChild(td0); tb.appendChild(tr0); return;
+      }
+      list.forEach(function (c) {
+        var tr = document.createElement('tr');
+        cell(tr, fmtTime(c.createdAt));
+        cell(tr, c.author || c.authorId || '匿名');
+        cell(tr, c.content || '', 'msg');
+        cell(tr, c.post || '/');
+        var td = document.createElement('td');
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'danger sm'; b.textContent = '删除';
+        b.addEventListener('click', function () {
+          if (!confirm('确定删除这条评论？\n\n' + (c.content || '').slice(0, 60))) return;
+          b.disabled = true;
+          api('/admin/comments/delete', { body: JSON.stringify({ id: c.id }) })
+            .then(function () { tr.remove(); toast('已删除'); loadComments(); })
+            .catch(function (e) { b.disabled = false; toast(errText(e)); });
+        });
+        td.appendChild(b); tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
+  }
+
+  /* ---------- 用户 ---------- */
+  function loadUsers() {
+    api('/admin/users').then(function (d) {
+      var list = d.users || [];
+      $('usrCount').textContent = '共 ' + list.length + ' 个账号';
+      var tb = $('usrTable').tBodies[0]; clear(tb);
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 7; td0.textContent = '还没有注册用户';
+        tr0.appendChild(td0); tb.appendChild(tr0); return;
+      }
+      list.forEach(function (u) {
+        var owner = u.id === '寒夜孤光';
+        var tr = document.createElement('tr');
+        var tdName = cell(tr, u.name ? u.name + '（' + u.id + '）' : u.id);
+        if (owner) {
+          var p = document.createElement('span');
+          p.className = 'pill'; p.textContent = '站长';
+          tdName.appendChild(document.createTextNode(' '));
+          tdName.appendChild(p);
+        }
+        cell(tr, u.email || '—');
+        cell(tr, u.phone || '—');
+        cell(tr, fmtTime(u.created));
+        cell(tr, u.twoFA ? '已开' : '未开');
+        var tdS = document.createElement('td');
+        var st = document.createElement('span');
+        st.className = 'pill ' + (u.banned ? 'bad' : 'ok');
+        st.textContent = u.banned ? '已封禁' : '正常';
+        tdS.appendChild(st); tr.appendChild(tdS);
+
+        var td = document.createElement('td');
+        if (!owner) {
+          var bb = document.createElement('button');
+          bb.type = 'button'; bb.className = 'ghost sm';
+          bb.textContent = u.banned ? '解封' : '封禁';
+          bb.addEventListener('click', function () {
+            bb.disabled = true;
+            api('/admin/users/ban', { body: JSON.stringify({ id: u.id, banned: !u.banned }) })
+              .then(function () { toast(u.banned ? '已解封' : '已封禁'); loadUsers(); })
+              .catch(function (e) { bb.disabled = false; toast(errText(e)); });
+          });
+          var db = document.createElement('button');
+          db.type = 'button'; db.className = 'danger sm'; db.style.marginLeft = '6px';
+          db.textContent = '删除';
+          db.addEventListener('click', function () {
+            if (!confirm('删除账号 ' + u.id + '？此操作不可恢复。')) return;
+            db.disabled = true;
+            api('/admin/users/delete', { body: JSON.stringify({ id: u.id }) })
+              .then(function () { toast('已删除'); loadUsers(); })
+              .catch(function (e) { db.disabled = false; toast(errText(e)); });
+          });
+          td.appendChild(bb); td.appendChild(db);
+        }
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
+  }
+
+  /* ---------- 歌单 ---------- */
+  function plRow(t) {
+    var tr = document.createElement('tr');
+    tr.className = 'plrow';
+    var td0 = document.createElement('td');
+    td0.className = 'muted'; td0.textContent = '';
+    tr.appendChild(td0);
+    ['name', 'artist', 'url', 'pic', 'lrc'].forEach(function (k) {
+      var td = document.createElement('td');
+      var inp = document.createElement('input');
+      inp.dataset.k = k;
+      inp.value = (t && t[k]) || '';
+      inp.placeholder = k === 'lrc' || k === 'pic' ? '可留空' : '';
+      td.appendChild(inp); tr.appendChild(td);
+    });
+    var td = document.createElement('td');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ghost sm'; b.textContent = '删';
+    b.addEventListener('click', function () { tr.remove(); renumber(); });
+    td.appendChild(b); tr.appendChild(td);
+    return tr;
+  }
+  function renumber() {
+    Array.prototype.forEach.call($('plTable').tBodies[0].rows, function (tr, i) {
+      tr.cells[0].textContent = String(i + 1);
+    });
+  }
+
+  function loadPlaylist() {
+    api('/admin/playlist').then(function (d) {
+      var tb = $('plTable').tBodies[0]; clear(tb);
+      var rows = d.data || [];
+      if (!rows.length) tb.appendChild(plRow({}));
+      else rows.forEach(function (t) { tb.appendChild(plRow(t)); });
+      renumber();
+    }).catch(function (e) { toast(errText(e)); });
+  }
+
+  $('plAdd').addEventListener('click', function () {
+    $('plTable').tBodies[0].appendChild(plRow({}));
+    renumber();
+  });
+
+  $('plSave').addEventListener('click', function () {
+    var rows = [];
+    Array.prototype.forEach.call($('plTable').tBodies[0].rows, function (tr) {
+      var o = {};
+      Array.prototype.forEach.call(tr.querySelectorAll('input'), function (inp) {
+        o[inp.dataset.k] = inp.value.trim();
+      });
+      if (o.name && o.url) rows.push(o);
+    });
+    if (!rows.length) { toast('至少要有歌名和音频地址'); return; }
+    var b = $('plSave'); b.disabled = true;
+    api('/admin/playlist', { body: JSON.stringify({ data: rows }) })
+      .then(function (d) { toast('已保存 ' + (d.count != null ? d.count : rows.length) + ' 首'); loadPlaylist(); })
+      .catch(function (e) { toast(errText(e)); })
+      .then(function () { b.disabled = false; });
+  });
+
+  /* ---------- 初始化 ---------- */
+  $('cmtReload').addEventListener('click', loadComments);
+  $('usrReload').addEventListener('click', loadUsers);
+
+  if (token) {
+    $('whoami').textContent = '正在校验登录状态…';
+    api('/admin/overview').then(showApp).catch(dropLogin);
+  } else {
+    $('login').hidden = false;
+  }
+})();
