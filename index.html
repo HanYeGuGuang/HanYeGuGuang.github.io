@@ -585,7 +585,26 @@
         <div><dt>显示名称</dt><dd><span id="pcRealName">–</span><input type="text" id="editName" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
         <div><dt>用户名</dt><dd><span id="pcUsername">–</span><input type="text" id="editUsername" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
         <div><dt>电子邮箱</dt><dd><span id="pcMailText">–</span> <span class="vbadge" id="pcMailBadge" hidden>已验证</span></dd></div>
-        <div><dt>手机号</dt><dd><span id="pcPhoneText">未绑定</span> <input type="text" id="editPhone" class="pc-input" maxlength="11" placeholder="11 位手机号" hidden> <button type="button" class="sm ghost" id="phoneEditBtn" hidden>绑定</button> <button type="button" class="sm" id="phoneSaveBtn" hidden>保存</button></dd></div>
+        <div><dt>手机号</dt><dd>
+          <span id="pcPhoneText">未绑定</span>
+          <input type="text" id="editPhone" class="pc-input" maxlength="11" placeholder="11 位手机号" inputmode="numeric" hidden>
+          <button type="button" class="sm ghost" id="phoneEditBtn" hidden>绑定</button>
+          <button type="button" class="sm" id="phoneSaveBtn" hidden>保存</button>
+          <div class="pc-verify" id="phoneVerify" hidden>
+            <div class="pc-vrow">
+              <span class="pc-vstep">1</span>
+              <button type="button" class="sm ghost" id="phoneMailSend">发送邮箱验证码</button>
+              <input type="text" id="phoneMailCode" class="pc-input" maxlength="6" placeholder="邮箱验证码" inputmode="numeric" hidden>
+              <button type="button" class="sm" id="phoneMailCheck" hidden>验证邮箱</button>
+            </div>
+            <div class="pc-vrow" id="phoneStep2" hidden>
+              <span class="pc-vstep">2</span>
+              <button type="button" class="sm ghost" id="phoneSmsSend">发送手机验证码</button>
+              <input type="text" id="phoneSmsCode" class="pc-input" maxlength="6" placeholder="手机验证码" inputmode="numeric" hidden>
+            </div>
+            <p class="pc-vhint" id="phoneHint">先验证注册邮箱，通过后再绑定手机号。</p>
+          </div>
+        </dd></div>
         <div><dt>角色</dt><dd>普通用户</dd></div>
         <div><dt>描述</dt><dd><span id="pcBio">这个人很懒，什么都没写</span><textarea id="editBio" class="pc-input" rows="2" maxlength="120" hidden></textarea></dd></div>
         <div><dt>注册时间</dt><dd id="pcCreated">–</dd></div>
