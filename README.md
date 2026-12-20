@@ -14,7 +14,7 @@
 | `js/player.js` | 音乐播放器与歌词（歌曲列表在文件顶部 `LIST`） |
 | `js/ip.js` | IP 查询（点击后才请求第三方接口） |
 | `js/spy.js` | 顶栏滚动高亮 |
-| `js/cookie.js` | Cookie 同意提示条：只在没写过 `hg_consent` 时弹出，选择结果存 cookie（180 天）；页脚「Cookie 设置」可重新选择 |
+| `js/cookie.js` | Cookie 同意提示（右下角小气泡）：只在没写过 `hg_consent` 时弹出，选择结果存 cookie（180 天）；页脚「Cookie 设置」可重新选择 |
 | `worker/` | Cloudflare Worker：设备码登录代理，独立部署，见 `worker/worker.js` 顶部说明 |
 | `ip-please/` | IP, PLEASE 小游戏镜像（原作者 ctnyanya，MIT），独立的 LICENSE |
 | `ipo-please/` | IPO, PLEASE · 请出示资金证明 小游戏镜像（IP, PLEASE 续作，原作者 ctnyanya，MIT），独立的 LICENSE |
