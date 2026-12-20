@@ -3,8 +3,13 @@
   var HG = window.HG || {};
   var KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
   var API = 'https://api.github.com';
-  // Cloudflare Worker 代理地址（结尾不要斜杠）。留空则只用令牌登录。
-  var CFG = { proxy: 'https://gh-login.hanyeguguang.workers.dev' };
+  // 账号 / GitHub 设备码中转地址（结尾不要斜杠）。proxy 留空则只用令牌登录。
+  // proxy 打不通（跨域被拦、403、超时）时自动回退到 fallback，成功的那个记住在本页会话里。
+  var CFG = {
+    proxy: 'https://www.hanyeguguang.ccwu.cc',
+    fallback: 'https://gh-login.hanyeguguang.workers.dev'
+  };
+  var LIVE = '';   // 实际可用的那一个，空表示还没定
 
   var chips = [].slice.call(document.querySelectorAll('.stars[data-repo]'));
   var $ = function (id) { return document.getElementById(id); };
@@ -266,8 +271,17 @@
     no_pending: '请重新开始启用流程。',
     unauthorized: '登录已失效，请重新登录。'
   };
+  function base() { return (LIVE || CFG.proxy).replace(/\/$/, ''); }
+  function alt() { return CFG.fallback ? CFG.fallback.replace(/\/$/, '') : ''; }
+  /* 请求失败时并不区分“网络不通”还是“被 Cloudflare 挑战拦掉”，一律回退备用地址 */
+  function req(path, body, ms, token) {
+    return postJSON(base() + path, body, ms, token).catch(function (e) {
+      if (!alt() || base() === alt()) throw e;
+      return postJSON(alt() + path, body, ms, token).then(function (d) { LIVE = alt(); return d; });
+    });
+  }
   function post(path, obj, token) {
-    return postJSON(CFG.proxy.replace(/\/$/, '') + path, JSON.stringify(obj), 15000, token);
+    return req(path, JSON.stringify(obj), 15000, token);
   }
   function msg(d) { return ACC_ERR[d && d.error] || '服务暂时不可用，请稍后再试。'; }
   function netErr() { return '连不上账号服务，请检查网络后重试。'; }
@@ -461,10 +475,10 @@
             function (e) { clearTimeout(timer); throw e; });
   }
   function startDevice() {
-    var px = CFG.proxy.replace(/\/$/, ''), my = ++pollId;
+    var my = ++pollId;
     err.textContent = ''; $('ghErr').textContent = '';
     $('lgGh').disabled = true;
-    postJSON(px + '/device/code', '{}', 10000)
+    req('/device/code', '{}', 10000)
       .then(function (d) {
         if (my !== pollId) return;
         $('lgGh').disabled = false;
@@ -477,12 +491,11 @@
         if (my !== pollId) return;
         $('lgGh').disabled = false;
         $('ghErr').textContent = (e && e.name === 'AbortError')
-          ? '连不上授权服务（可能是网络拦截 workers.dev），请改用下方令牌登录。'
+          ? '连不上授权服务（可能是网络拦截），请改用下方令牌登录。'
           : '授权服务暂时不可用，请改用下方令牌登录。';
       });
   }
   function pollDevice(my, code, wait, deadline) {
-    var px = CFG.proxy.replace(/\/$/, '');
     if (my !== pollId) return;
     if (Date.now() > deadline) {
       showWait(false); $('ghErr').textContent = '代码已过期，请重新点击授权。';
@@ -490,7 +503,7 @@
     }
     setTimeout(function () {
       if (my !== pollId) return;
-      postJSON(px + '/device/token', JSON.stringify({ device_code: code }), 12000)
+      req('/device/token', JSON.stringify({ device_code: code }), 12000)
         .then(function (d) {
           if (my !== pollId) return;
           if (d && d.access_token) { finishLogin(d.access_token); return; }
