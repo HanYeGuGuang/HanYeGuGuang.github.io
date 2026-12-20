@@ -35,7 +35,8 @@ python3 -m http.server 8000   # 然后打开 http://localhost:8000
 
 - **加歌**：把音频放进 `music/`，在 `js/player.js` 的 `LIST` 里加一行；同名 `.m4a/.jpg/.lrc` 自动关联。
 - **更换账号服务地址**：改 `js/auth.js` 顶部 `CFG.proxy`（主用）和 `CFG.fallback`（备用，可留空），同时在 `index.html` 的 CSP（`connect-src`）里加上对应域名。主用地址请求失败会自动回退备用，并把可用的那个记在本页会话里。
-- **接 Cloudflare 自定义域时注意**：如果域名挂在 Cloudflare 代理后面并开了 Managed Challenge / Bot Fight，`/account/*`、`/device/*` 这类 XHR 会被挑战页拦掉（连 OPTIONS 预检也返回 403，且不带 CORS 头）。需要给这些路径配 WAF 跳过规则，并让源站返回 `Access-Control-Allow-Origin: https://hanyeguguang.github.io`。
+- **地址分工**：账号接口在 `https://api.hanyeguguang.ccwu.cc`（Worker 自定义域，DNS 是 `AAAA 100::` + 代理）；`hanyeguguang.ccwu.cc` 与 `www.` 是 Cloudflare Pages 的站点，WAF 上挂了 JS Challenge，只能看网页，不能当 API 调。换域名时别把这两者弄混。
+- **接 Cloudflare 自定义域时注意**：如果域名挂在 Cloudflare 代理后面并开了 Managed Challenge / Bot Fight，`/account/*`、`/device/*` 这类 XHR 会被挑战页拦掉（连 OPTIONS 预检都返回 403，且不带 CORS 头）。需要给这些路径配 WAF 跳过规则，并让源站返回 `Access-Control-Allow-Origin: https://hanyeguguang.github.io`。
 - **新增第三方接口**：站点启用了严格 CSP（`<meta http-equiv="Content-Security-Policy">`），新域名必须加进 `connect-src` / `img-src`。
 - **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html cookies.html ip-please/index.html ipo-please/index.html && bash scripts/check_csp.sh index.html 404.html cookies.html && npx html-validate@8 index.html 404.html`
 

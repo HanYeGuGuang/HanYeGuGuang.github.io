@@ -5,8 +5,10 @@
   var API = 'https://api.github.com';
   // 账号 / GitHub 设备码中转地址（结尾不要斜杠）。proxy 留空则只用令牌登录。
   // proxy 打不通（跨域被拦、403、超时）时自动回退到 fallback，成功的那个记住在本页会话里。
+  // 注意：接口在 api.hanyeguguang.ccwu.cc（Worker 自定义域）；www.hanyeguguang.ccwu.cc 是 Pages 站点，
+  // 带 JS Challenge，只能看网页、不能当 API 用。
   var CFG = {
-    proxy: 'https://www.hanyeguguang.ccwu.cc',
+    proxy: 'https://api.hanyeguguang.ccwu.cc',
     fallback: 'https://gh-login.hanyeguguang.workers.dev'
   };
   var LIVE = '';   // 实际可用的那一个，空表示还没定
