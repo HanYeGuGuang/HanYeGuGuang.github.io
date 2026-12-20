@@ -16,6 +16,7 @@
 | `js/spy.js` | 顶栏滚动高亮 |
 | `worker/` | Cloudflare Worker：设备码登录代理，独立部署，见 `worker/worker.js` 顶部说明 |
 | `ip-please/` | IP, PLEASE 小游戏镜像（原作者 ctnyanya，MIT），独立的 LICENSE |
+| `ipo-please/` | Ipo, Please 小游戏镜像（IP, PLEASE 续作，原作者 ctnyanya，MIT），独立的 LICENSE |
 | `scripts/check_html.py` | HTML 标签配对、重复 id、本地资源引用检查（`/` 开头的绝对路径按仓库根解析） |
 |  `scripts/check_csp.sh` | 严格 CSP 防回流：只允许 `<script src="…" defer></script>`，禁止内联事件 |
 | `stars.json` | 由 `.github/workflows/stars.yml` 每天检查并按需更新的 Star 数；页面优先读它，缺失或失败时才直连 GitHub API |
@@ -33,11 +34,11 @@ python3 -m http.server 8000   # 然后打开 http://localhost:8000
 - **加歌**：把音频放进 `music/`，在 `js/player.js` 的 `LIST` 里加一行；同名 `.m4a/.jpg/.lrc` 自动关联。
 - **更换 Worker 地址**：改 `js/auth.js` 顶部 `CFG.proxy`，同时在 `index.html` 的 CSP（`connect-src`）里替换对应域名。
 - **新增第三方接口**：站点启用了严格 CSP（`<meta http-equiv="Content-Security-Policy">`），新域名必须加进 `connect-src` / `img-src`。
-- **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html ip-please/index.html && bash scripts/check_csp.sh index.html 404.html && npx html-validate@8 index.html 404.html`
+- **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html ip-please/index.html ipo-please/index.html && bash scripts/check_csp.sh index.html 404.html && npx html-validate@8 index.html 404.html`
 
 ## 许可
 
-MIT，见 `LICENSE`。`ip-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
+MIT，见 `LICENSE`。`ip-please/`、`ipo-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
 
 ## 自建账号（注册 / 登录）
 
