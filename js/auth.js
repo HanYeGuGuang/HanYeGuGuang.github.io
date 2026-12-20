@@ -216,19 +216,43 @@
     try { if (a) localStorage.setItem(ACC_KEY, JSON.stringify(a)); else localStorage.removeItem(ACC_KEY); } catch (e) {}
     paintBtn();
   }
-  /* ---------- 记住账号密码（只存本机，不上传） ---------- */
+  /* ---------- 记住账号密码邮箱（存在本站 Cookie 里） ---------- */
+  var CRED_DAYS = 30;
   function b64e(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ''; } }
   function b64d(str) { try { return decodeURIComponent(escape(atob(str))); } catch (e) { return ''; } }
+  function ckGet(n) {
+    var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + n + '=([^;]*)'));
+    try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; }
+  }
+  function ckSet(n, v, days) {
+    var sec = location.protocol === 'https:' ? '; secure' : '';
+    document.cookie = n + '=' + encodeURIComponent(v) + '; path=/; max-age=' + Math.round(days * 86400) +
+      '; samesite=strict' + sec;
+  }
+  function ckDel(n) {
+    var sec = location.protocol === 'https:' ? '; secure' : '';
+    document.cookie = n + '=; path=/; max-age=0; samesite=strict' + sec;
+  }
   function readCred() {
-    try { var o = JSON.parse(localStorage.getItem(CRED_KEY)); return (o && o.u) ? o : null; } catch (e) { return null; }
+    var raw = ckGet(CRED_KEY);
+    if (!raw) {
+      /* 旧版本存在 localStorage 里的，顺手搬到 Cookie 并清掉 */
+      try {
+        var old = JSON.parse(localStorage.getItem(CRED_KEY));
+        if (old && old.u) { saveCred(old.u, b64d(old.p || ''), old.m); localStorage.removeItem(CRED_KEY); return old; }
+      } catch (e) {}
+      return null;
+    }
+    try { var o = JSON.parse(raw); return (o && o.u) ? o : null; } catch (e) { return null; }
   }
   function saveCred(u, p, m) {
     if (!u) { clearCred(); return; }
-    try {
-      localStorage.setItem(CRED_KEY, JSON.stringify({ u: u, p: b64e(p || ''), m: m || '', t: Date.now() }));
-    } catch (e) {}
+    try { ckSet(CRED_KEY, JSON.stringify({ u: u, p: b64e(p || ''), m: m || '', t: Date.now() }), CRED_DAYS); } catch (e) {}
   }
-  function clearCred() { try { localStorage.removeItem(CRED_KEY); } catch (e) {} }
+  function clearCred() {
+    ckDel(CRED_KEY);
+    try { localStorage.removeItem(CRED_KEY); } catch (e) {}
+  }
   function fillCred() {
     var c = readCred();
     if (!c) return false;
