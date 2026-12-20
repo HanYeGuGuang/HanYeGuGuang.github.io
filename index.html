@@ -277,6 +277,25 @@
   </div>
   </section>
 
+  <section>
+  <h2 class="section" id="privacy">隐私说明</h2>
+  <div class="grid">
+    <div class="card wide">
+      <h2>这个站点会碰到你的哪些数据 <span class="tag">无跟踪</span> <span class="tag">无广告</span></h2>
+      <ul>
+        <li><b>Cookie</b>：只有一条 <code>hg_consent</code>，记录你在提示条上的选择，180 天有效；没有广告 cookie，也不做跨站跟踪</li>
+        <li><b>本地存储</b>：播放器的音量与进度、小游戏的进度（localStorage），都只留在你自己的浏览器里，不上传</li>
+        <li><b>自建账号</b>：注册需要邮箱和用户名，密码只存哈希，数据存在 Cloudflare KV；不注册也能看全站</li>
+        <li><b>IP 查询</b>：只有你点了按钮才会去请求 ipwho.is / ipinfo.io，本站不记录查询结果</li>
+        <li><b>托管</b>：站点跑在 GitHub Pages，访问日志按 GitHub 的政策处理</li>
+      </ul>
+      <div class="btns">
+        <button type="button" class="btn ghost" data-cookie-open>修改 Cookie 选择</button>
+      </div>
+    </div>
+  </div>
+  </section>
+
   <section class="contact" id="contact">
     <h2>联系作者</h2>
     <div class="links">
@@ -347,9 +366,21 @@
       <a href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener">GitHub</a>
       <a href="#contact">联系作者</a>
       <a href="mailto:xcnahida@126.com">邮箱</a>
+      <button type="button" class="flinkbtn" data-cookie-open>Cookie 设置</button>
     </div>
   </footer>
 </div>
+
+<section class="cookie" id="cookieBar" hidden aria-label="Cookie 使用提示">
+  <div class="cookie-txt">
+    <b>关于 Cookie</b>
+    <p>本站不使用第三方统计或广告脚本，只往你浏览器里写一条 cookie（<code>hg_consent</code>，存 180 天）记住这里的选择；播放器音量、播放进度之类也只存在本地。具体说明见 <a href="#privacy">隐私说明</a>。</p>
+  </div>
+  <div class="cookie-btns">
+    <button type="button" class="cbtn ghost" data-consent="essential">仅必要</button>
+    <button type="button" class="cbtn" data-consent="all">全部接受</button>
+  </div>
+</section>
 
 <div class="modal" id="wxModal" hidden>
   <div class="modal-mask" data-close></div>
@@ -459,6 +490,7 @@
   </div>
 </div></div>
 <script src="js/ui.js" defer></script>
+<script src="js/cookie.js" defer></script>
 <script src="js/qr.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/nav.js" defer></script>

@@ -471,3 +471,28 @@ input[type="submit"],input[type="button"],input[type="checkbox"],input[type="rad
   {cursor:url("assets/cursor/millennium_link.cur") 6 10,url("assets/cursor/millennium_link.png") 5 9,pointer !important}
 input[type="text"],input[type="email"],input[type="password"],input[type="search"],input[type="tel"],textarea,input:not([type])
   {cursor:text !important}
+
+  /* Cookie 同意提示条（右下角浮层，出现时把播放器顶上去，避免遮挡） */
+  .cookie{position:fixed;left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(10px,2vw,18px));
+    z-index:80;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;
+    padding:clamp(13px,1.3vw,17px) clamp(15px,1.6vw,20px);border-radius:16px;
+    background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -20px rgba(0,0,0,.6);
+    opacity:0;transform:translateY(14px);transition:opacity .24s ease,transform .24s ease}
+  .cookie[hidden]{display:none}
+  .cookie.on{opacity:1;transform:none}
+  .cookie-txt{flex:1 1 320px;min-width:0}
+  .cookie-txt b{display:block;font-size:clamp(13.5px,.3vw + 12.2px,15px);margin-bottom:2px}
+  .cookie-txt p{margin:0;color:var(--dim);font-size:clamp(12.5px,.22vw + 11.8px,13.5px);line-height:1.62}
+  .cookie-txt a{color:var(--accent);text-decoration:none}
+  .cookie-txt a:hover{text-decoration:underline}
+  .cookie-btns{display:flex;gap:10px;flex:0 0 auto}
+  .cbtn{padding:9px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+    font:inherit;font-size:13.5px;line-height:1.4;cursor:pointer;transition:filter .15s,border-color .15s,color .15s}
+  .cbtn:hover{filter:brightness(1.07)}
+  .cbtn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+  .cbtn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+  .flinkbtn{background:none;border:0;padding:0;font:inherit;font-size:inherit;color:var(--dim);cursor:pointer}
+  .flinkbtn:hover{color:var(--accent)}
+  html.cookie-on .mp{bottom:calc(16px + var(--cookie-h,0px) + 10px)}
+  @media (max-width:560px){ .cookie{align-items:flex-start} .cookie-btns{width:100%} .cbtn{flex:1} }
+  @media (max-width:760px){ html.cookie-on .mp{bottom:calc(10px + var(--cookie-h,0px) + 8px)} }
