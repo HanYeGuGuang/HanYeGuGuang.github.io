@@ -1,7 +1,7 @@
 /* 登录：自建账号（注册/登录）+ GitHub（设备码 / 令牌）；仓库 Star 数与加星 */
 (function () {
   var HG = window.HG || {};
-  var CRED_KEY = 'hg_cred', KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', NOTIFY_KEY = 'hg_notify', PROFILE_KEY = 'hg_profile', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
+  var CRED_KEY = 'hg_rmb', KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', NOTIFY_KEY = 'hg_notify', PROFILE_KEY = 'hg_profile', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
   var API = 'https://api.github.com';
   // Cloudflare Worker 代理地址（结尾不要斜杠）。留空则只用令牌登录。
   // 账号 / 评论 / 歌单接口。proxy 打不通（跨域被拦、403、超时）时自动回退 fallback。
@@ -216,10 +216,8 @@
     try { if (a) localStorage.setItem(ACC_KEY, JSON.stringify(a)); else localStorage.removeItem(ACC_KEY); } catch (e) {}
     paintBtn();
   }
-  /* ---------- 记住账号密码邮箱（存在本站 Cookie 里） ---------- */
+  /* ---------- 记住账号与邮箱（不存密码；自动登录用可撤销令牌） ---------- */
   var CRED_DAYS = 30;
-  function b64e(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ''; } }
-  function b64d(str) { try { return decodeURIComponent(escape(atob(str))); } catch (e) { return ''; } }
   function ckGet(n) {
     var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + n + '=([^;]*)'));
     try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; }
@@ -235,31 +233,39 @@
   }
   function readCred() {
     var raw = ckGet(CRED_KEY);
-    if (!raw) {
-      /* 旧版本存在 localStorage 里的，顺手搬到 Cookie 并清掉 */
-      try {
-        var old = JSON.parse(localStorage.getItem(CRED_KEY));
-        if (old && old.u) { saveCred(old.u, b64d(old.p || ''), old.m); localStorage.removeItem(CRED_KEY); return old; }
-      } catch (e) {}
-      return null;
-    }
+    if (!raw) return null;
     try { var o = JSON.parse(raw); return (o && o.u) ? o : null; } catch (e) { return null; }
   }
-  function saveCred(u, p, m) {
-    if (!u) { clearCred(); return; }
-    try { ckSet(CRED_KEY, JSON.stringify({ u: u, p: b64e(p || ''), m: m || '', t: Date.now() }), CRED_DAYS); } catch (e) {}
+  function saveCred(u, m, rt) {
+    if (!u) { ckDel(CRED_KEY); return; }
+    try { ckSet(CRED_KEY, JSON.stringify({ u: u, m: m || '', rt: rt || '', t: Date.now() }), CRED_DAYS); } catch (e) {}
   }
   function clearCred() {
+    var c = readCred();
+    if (c && c.rt) post('/account/remember/revoke', { rt: c.rt }, ACC && ACC.token).catch(function () {});
     ckDel(CRED_KEY);
-    try { localStorage.removeItem(CRED_KEY); } catch (e) {}
   }
   function fillCred() {
     var c = readCred();
     if (!c) return false;
     if (!$('acUser').value) $('acUser').value = c.u;
-    if (!$('acPass').value) $('acPass').value = b64d(c.p || '');
     if (!$('acMail').value && c.m) $('acMail').value = c.m;
     return true;
+  }
+  /* 用「记住」令牌静默换一份会话，免输密码 */
+  function autoLogin() {
+    var c = readCred();
+    if (!c || !c.rt || ACC) return;
+    post('/account/auto', { rt: c.rt }).then(function (d) {
+      if (d && d.token) {
+        setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
+        paintBtn();
+        loadAll(true);
+        toast('已自动登录：' + d.username);
+      } else if (d && (d.error === 'bad_token' || d.error === 'banned')) {
+        ckDel(CRED_KEY);
+      }
+    }).catch(function () {});
   }
   function readAcc() {
     try { var a = JSON.parse(localStorage.getItem(ACC_KEY)); return a && a.token && a.name ? a : null; } catch (e) { return null; }
@@ -553,11 +559,15 @@
   function busy(id, on) { $(id).disabled = !!on; }
 
   function accDone(d, text) {
-    if ($('acRemember') && $('acRemember').checked === false) clearCred();
-    else saveCred($('acUser').value.trim() || d.username, $('acPass').value, d.email || '');
+    var keep = !($('acRemember') && $('acRemember').checked === false);
+    var u = $('acUser').value.trim() || d.username, m = d.email || $('acMail').value.trim() || '';
     setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
     closeModal();
     toast(text + d.username);
+    if (!keep) { clearCred(); return; }
+    post('/account/remember', {}, d.token).then(function (r) {
+      saveCred((r && r.username) || u, (r && r.email) || m, (r && r.rt) || '');
+    }).catch(function () { saveCred(u, m, ''); });
   }
   /* 是否启用了邮箱验证码（Worker 配置了发件邮箱才会启用） */
   function loadCfg() {
@@ -1078,7 +1088,10 @@
   /* ---------- 初始化 ---------- */
   chips.forEach(function (el) { note(el, ''); });
   loadAll(false);
+  ckDel('hg_cred');                                  // 旧版把密码写进 Cookie，统一清掉
+  try { localStorage.removeItem('hg_cred'); } catch (e) {}
   ACC = readAcc(); paintBtn(); accCheck();
+  autoLogin();
   if (!ACC && readResetHash()) openModal(false);   // 从重置邮件链接进入：直接打开重置密码视图
   if (tok()) verify(tok()).then(setUser).catch(function (e) {
     // 仅在令牌确实无效时清除；网络错误则保留
