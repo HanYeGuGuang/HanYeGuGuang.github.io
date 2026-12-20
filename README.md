@@ -8,11 +8,12 @@
 | --- | --- |
 | `index.html` | 主页（结构与文案） |
 | `style.css` | 全站样式 |
-| `cookies.html` | Cookie 与隐私声明（独立页面，页脚、提示条、隐私说明都指向它） |
+| `cookies.html` | Cookie 与隐私声明（独立页面，提示条、隐私说明、页脚都指向它） |
+| `assets/friends/` | 友链头像（`#friends` 区块） |
 | `js/ui.js` | 公共工具（轻提示、复制、焦点管理）、二维码弹窗、点击复制 |
 | `js/qr.js` | 浏览器端二维码生成（两步验证绑定用，来源与许可见文件头和 `qr.LICENSE.txt`） |
 | `js/auth.js` | 自建账号（邮箱/用户名 + 密码 + 两步验证）、GitHub 登录（设备码 / 令牌）、Star 数缓存与加星 |
-| `js/player.js` | 音乐播放器与歌词（歌曲列表在文件顶部 `LIST`） |
+| `js/player.js` | 音乐播放器与歌词（歌单启动时从 `playlist.json` 或远端 `PLAYLIST_API` 拉取，本地 `LIST` 作兜底） |
 | `js/ip.js` | IP 查询（点击后才请求第三方接口） |
 | `js/spy.js` | 顶栏滚动高亮 |
 | `js/cookie.js` | Cookie 同意提示（右下角小气泡）：只在没写过 `hg_consent` 时弹出，选择结果存 cookie（180 天）；页脚「Cookie 设置」可重新选择 |

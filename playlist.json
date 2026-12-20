@@ -11,6 +11,34 @@
       "url": "music/pingfan-zhilu.ogg",
       "pic": "music/pingfan-zhilu.jpg",
       "lrc": "music/pingfan-zhilu.lrc"
+    },
+    {
+      "name": "把回忆拼好给你",
+      "artist": "cici_",
+      "url": "music/huiyipinhaogeini.ogg",
+      "pic": "music/huiyipinhaogeini.jpg",
+      "lrc": "music/huiyipinhaogeini.lrc"
+    },
+    {
+      "name": "把回忆拼好给你",
+      "artist": "王贰浪",
+      "url": "music/huiyipinhaogeini-wangerlang.mp3",
+      "pic": "music/huiyipinhaogeini-wangerlang.jpg",
+      "lrc": "music/huiyipinhaogeini-wangerlang.lrc"
+    },
+    {
+      "name": "暮色回响",
+      "artist": "吉星出租",
+      "url": "music/muxuhuixiang.ogg",
+      "pic": "music/muxuhuixiang.jpg",
+      "lrc": "music/muxuhuixiang.lrc"
+    },
+    {
+      "name": "星河追梦 (Beyond the Stars)",
+      "artist": "三角洲行动",
+      "url": "music/xingzhuizhuimeng.ogg",
+      "pic": "music/xingzhuizhuimeng.jpg",
+      "lrc": "music/xingzhuizhuimeng.lrc"
     }
   ]
 }

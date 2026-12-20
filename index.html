@@ -27,10 +27,10 @@
 <body>
 <canvas id="netCanvas" aria-hidden="true"></canvas>
 <canvas id="sparkCanvas" aria-hidden="true"></canvas>
-<nav class="topbar" id="top" aria-label="主导航">
+<nav class="topbar" aria-label="主导航">
   <div class="topbar-inner">
     <button class="tb-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.6h18v2.2H3zM3 10.9h18v2.2H3zM3 16.2h18v2.2H3z"/></svg></button>
-    <a class="brand" href="#top" aria-label="寒夜孤光的个人博客"><img src="avatar.webp" alt="头像" width="26" height="26"><span>寒夜孤光</span></a>
+    <a class="brand" href="index.html#top" aria-label="寒夜孤光的个人博客"><span>寒夜孤光·カンヤココウ</span></a>
     <button class="tb-btn" id="searchBtn" type="button" aria-label="搜索本站内容" aria-expanded="false" aria-controls="searchLayer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 3a7.6 7.6 0 0 1 5.94 12.34l4.36 4.36-1.56 1.56-4.36-4.36A7.6 7.6 0 1 1 10.6 3Zm0 2.3a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6Z"/></svg></button>
   </div>
 </nav>
@@ -43,13 +43,54 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 4.8 12 10.6l5.8-5.8 1.4 1.4L13.4 12l5.8 5.8-1.4 1.4L12 13.4l-5.8 5.8-1.4-1.4L10.6 12 4.8 6.2z"/></svg>
     </button>
   </div>
+  <div class="menu-profile">
+    <img class="mp-ava" src="avatar.webp" alt="寒夜孤光头像" width="72" height="72" fetchpriority="high">
+    <div class="mp-info">
+      <div class="mp-name">寒夜孤光·カンヤココウ</div>
+      <div class="mp-bio">编程初学者，请多多指教。折腾 Android、桌面端小工具与自动化脚本。</div>
+    </div>
+  </div>
+  <div class="menu-stats">
+    <div class="ms-item"><span class="ms-num">7</span><span class="ms-label">开源项目</span></div>
+    <div class="ms-item"><span class="ms-num">3</span><span class="ms-label">多端工具</span></div>
+    <div class="ms-item"><span class="ms-num">1</span><span class="ms-label">小游戏</span></div>
+  </div>
   <nav class="navlinks" aria-label="页面目录">
-      <a href="#worldclock" data-spy="worldclock">世界时钟</a>
-      <a href="#vpn" data-spy="vpn">VPN 检测</a>
-      <a href="#ip" data-spy="ip">IP 查询</a>
-      <a href="#archive" data-spy="archive">旧项目</a>
-      <a href="#game" data-spy="game">游戏</a>
-      <a href="#contact" data-spy="contact">联系作者</a>
+    <div class="menu-group open">
+      <button class="mg-head" type="button"><span>导航</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.6 12 15.6l5-5-1.4-1.4L12 12.8 8.4 9.2z"/></svg></button>
+      <div class="mg-body">
+        <a href="index.html#top" data-spy="top">首页</a>
+        <div class="menu-group sub open">
+          <button class="mg-head sub" type="button"><span>快捷链接</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.6 12 15.6l5-5-1.4-1.4L12 12.8 8.4 9.2z"/></svg></button>
+          <div class="mg-body">
+            <div class="menu-group sub open">
+              <button class="mg-head sub" type="button"><span>游戏</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.6 12 15.6l5-5-1.4-1.4L12 12.8 8.4 9.2z"/></svg></button>
+              <div class="mg-body">
+                <a href="index.html#game" data-spy="game">IP, PLEASE · 请出示你的 IP</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-group open">
+      <button class="mg-head" type="button"><span>项目</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.6 12 15.6l5-5-1.4-1.4L12 12.8 8.4 9.2z"/></svg></button>
+      <div class="mg-body">
+        <a href="index.html#worldclock" data-spy="worldclock">世界时钟</a>
+        <a href="index.html#vpn" data-spy="vpn">VPN 检测</a>
+        <a href="index.html#ip" data-spy="ip">IP 查询</a>
+        <a href="index.html#archive" data-spy="archive">旧项目</a>
+      </div>
+    </div>
+    <div class="menu-group open">
+      <button class="mg-head" type="button"><span>友链</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.6 12 15.6l5-5-1.4-1.4L12 12.8 8.4 9.2z"/></svg></button>
+      <div class="mg-body">
+        <a class="fr-link" href="https://www.xcnahida.cn" target="_blank" rel="noopener"><img class="fr-ava" src="assets/friends/xcnahida.jpg" alt="" loading="lazy"><span>香草的日记</span></a>
+        <a class="fr-link" href="https://hanyeguguang.github.io" target="_blank" rel="noopener"><img class="fr-ava" src="assets/friends/github-blog.png" alt="" loading="lazy"><span>寒夜孤光的 GitHub 博客</span></a>
+        <a class="fr-link" href="https://arona001.top" target="_blank" rel="noopener"><img class="fr-ava" src="assets/friends/arona.svg" alt="" loading="lazy"><span>ARONA</span></a>
+      </div>
+    </div>
+    <a class="nav-solo" href="index.html#contact" data-spy="contact">联系作者</a>
   </nav>
   <div class="menu-foot">
     <button class="login" id="loginBtn" type="button" title="登录 / 注册">
@@ -74,16 +115,15 @@
   </div>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="top">
   <div class="hero">
     <img src="avatar.webp" alt="寒夜孤光头像" width="104" height="104" fetchpriority="high">
     <div class="name">寒夜孤光</div>
       <div class="sitename">个人博客 · Personal Blog · 個人ブログ</div>
     <div class="alt">HanYeGuGuang · カンヤココウ · Kanyacocou</div>
     <p class="bio">编程初学者，请多多指教。折腾 Android、桌面端小工具与自动化脚本，做出来的东西都认真发布。</p>
+    <div class="loc">江西 鹰潭</div>
     <div class="facts">
-      <span>江西 鹰潭</span>
-      <span>熬夜中</span>
       <span class="ico-group"><a class="ico" href="https://v.kuaishou.com/K5hwX3xF" target="_blank" rel="noopener" title="快手主页" aria-label="快手主页"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#FF4906"><path d="M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z"/></svg></a><button class="ico-badge" type="button" data-qr="kuaishou-qr.png" data-title="快手 扫码" data-note="扫码关注 · 快手 ID 4230208055" title="快手 扫码" aria-label="快手 扫码"><svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd"><path d="M3 3h8v8H3zM5 5h4v4H5zM13 3h8v8h-8zM15 5h4v4h-4zM3 13h8v8H3zM5 15h4v4H5zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button></span>
             <span class="ico-group"><a class="ico" href="https://www.douyin.com/user/MS4wLjABAAAA5BOx8VV3-VLW4Xs7yrO3CEnBUZpk3uILOIlgdiQLtckc0fDPa-eibDfWzalzpggw" target="_blank" rel="noopener" title="抖音主页" aria-label="抖音主页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><button class="ico-badge" type="button" data-qr="douyin-qr.png" data-title="抖音 扫码" data-note="扫码关注 · 抖音号 HanYeGuGuang" title="抖音 扫码" aria-label="抖音 扫码"><svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd"><path d="M3 3h8v8H3zM5 5h4v4H5zM13 3h8v8h-8zM15 5h4v4h-4zM3 13h8v8H3zM5 15h4v4H5zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button></span>
       <a class="ico" href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
@@ -278,6 +318,24 @@
   </section>
 
   <section>
+    <h2 class="section" id="friends">友链</h2>
+    <div class="links">
+      <a href="https://www.xcnahida.cn" target="_blank" rel="noopener">
+        <b><img class="fr-ava fr-ava-lg" src="assets/friends/xcnahida.jpg" alt="香草的日记头像" loading="lazy"><span>香草的日记</span></b>
+        <span>www.xcnahida.cn</span>
+      </a>
+      <a href="https://hanyeguguang.github.io" target="_blank" rel="noopener">
+        <b><img class="fr-ava fr-ava-lg" src="assets/friends/github-blog.png" alt="寒夜孤光的 GitHub 博客头像" loading="lazy"><span>寒夜孤光的 GitHub 博客</span></b>
+        <span>hanyeguguang.github.io</span>
+      </a>
+      <a href="https://arona001.top" target="_blank" rel="noopener">
+        <b><img class="fr-ava fr-ava-lg" src="assets/friends/arona.svg" alt="ARONA 头像" loading="lazy"><span>ARONA</span></b>
+        <span>arona001.top</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
   <h2 class="section" id="privacy">隐私说明</h2>
   <div class="grid">
     <div class="card wide">
@@ -287,6 +345,7 @@
         <li><b>本地存储</b>：播放器的音量与进度、小游戏的进度（localStorage），都只留在你自己的浏览器里，不上传</li>
         <li><b>自建账号</b>：注册需要邮箱和用户名，密码只存哈希，数据存在 Cloudflare KV；不注册也能看全站</li>
         <li><b>IP 查询</b>：只有你点了按钮才会去请求 ipwho.is / ipinfo.io，本站不记录查询结果</li>
+        <li><b>评论</b>：发评论需要登录自建账号，评论内容与时间存在 Cloudflare KV，公开可见</li>
         <li><b>托管</b>：站点跑在 GitHub Pages，访问日志按 GitHub 的政策处理</li>
       </ul>
       <div class="btns">
@@ -354,21 +413,53 @@
     </div>
   </section>
 
+  <!-- 评论区 -->
+  <section class="comments" id="comments">
+    <h2>评论</h2>
+    <div id="cmtList" class="cmt-list"></div>
+    <div class="cmt-form">
+      <div id="cmtReplyHint" class="cmt-reply-hint" hidden>回复 <b id="cmtReplyName"></b> <button type="button" class="link" id="cmtReplyCancel">取消回复</button></div>
+      <textarea id="cmtInput" rows="3" maxlength="500" placeholder="写下你的想法…（登录后可发表）"></textarea>
+      <div class="cmt-ops">
+        <span id="cmtErr" class="cmt-err"></span>
+        <button type="button" class="sm" id="cmtPost">发表评论</button>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="fbrand">
       <img src="avatar.webp" alt="寒夜孤光" width="30" height="30" loading="lazy">
-      <div><b>寒夜孤光</b><span>Personal Blog · 個人ブログ</span></div>
+      <div><b>寒夜孤光的个人博客</b><span>Personal Blog · 個人ブログ</span></div>
     </div>
     <div class="fmeta">
-      <p>© 2026 寒夜孤光 · 本站由 GitHub Pages 托管 · 源码以 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/blob/main/LICENSE">MIT</a> 协议开源</p>
-      <p>本站文字、图片与设计版权归本站所有者所有，保留最终解释权；程序源码以 MIT 协议开源</p>
+      <p>© 2026 · 寒夜孤光的个人博客</p>
+      <p>Powered by <a class="cf" href="https://pages.dev" target="_blank" rel="noopener"><svg class="f-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4 7.49 7.49 0 0 0 4.65 10.04 5.52 5.52 0 0 0 6 20h13a5 5 0 0 0 .35-9.96Z"/></svg>Cloudflare Pages</a></p>
+      <p>本站由 <a class="cf" href="https://www.cloudflare.com" target="_blank" rel="noopener"><svg class="f-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4 7.49 7.49 0 0 0 4.65 10.04 5.52 5.52 0 0 0 6 20h13a5 5 0 0 0 .35-9.96Z"/></svg>CloudFlare</a> 提供云和加速服务</p>
+      <p>源码以 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/blob/main/LICENSE">MIT</a> 协议开源在 <a class="cf" href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub 仓库</a></p>
+      <p class="f-en">© 2026 Hanye Gu Guang's personal blog</p>
+      <p class="f-en">Leixi Town, Guixi City, Yingtan, Jiangxi Province, China <svg class="flag-ico" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#DE2910"/><polygon fill="#FFDE00" points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07"/><polygon fill="#FFDE00" points="9.14,2.51 9.62,1.97 9.25,1.34 9.91,1.63 10.39,1.08 10.33,1.80 11.00,2.09 10.29,2.25 10.22,2.97 9.85,2.35"/><polygon fill="#FFDE00" points="11.01,4.14 11.66,3.82 11.56,3.10 12.07,3.62 12.72,3.30 12.38,3.95 12.88,4.47 12.17,4.34 11.83,4.99 11.73,4.27"/><polygon fill="#FFDE00" points="11.04,6.73 11.76,6.70 11.96,6.00 12.21,6.68 12.94,6.66 12.37,7.10 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13"/><polygon fill="#FFDE00" points="9.22,8.38 9.90,8.63 10.35,8.06 10.32,8.79 11.00,9.05 10.30,9.24 10.26,9.96 9.87,9.36 9.16,9.55 9.62,8.98"/></svg></p>
+      <p class="f-en">邮政编码 335000</p>
     </div>
+    <p class="f-gap" aria-hidden="true"></p>
+    <div class="f-contact">联系作者</div>
     <div class="flinks">
-      <a href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener">GitHub</a>
-      <a href="#contact">联系作者</a>
-      <a href="mailto:xcnahida@126.com">邮箱</a>
-      <a href="cookies.html">Cookie 声明</a>
-      <button type="button" class="flinkbtn" data-cookie-open>Cookie 设置</button>
+      <button class="ficon" type="button" data-copy="3553956350" data-label="QQ" title="QQ 3553956350" aria-label="QQ"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#12B7F5"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673c.54.065 2.103-2.472 2.103-2.472c0 1.469.756 3.387 2.394 4.771c-.612.188-1.363.479-1.845.835c-.434.32-.379.646-.301.778c.343.578 5.883.369 7.482.189c1.6.18 7.14.389 7.483-.189c.078-.132.132-.458-.301-.778c-.483-.356-1.233-.646-1.846-.836c1.637-1.384 2.393-3.302 2.393-4.771c0 0 1.563 2.537 2.103 2.472c.251-.03.581-1.39-.438-4.673"/></svg></button>
+      <button class="ficon" type="button" data-copy="234319905" data-label="QQ 备用" title="QQ 备用 234319905" aria-label="QQ 备用"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#12B7F5"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673c.54.065 2.103-2.472 2.103-2.472c0 1.469.756 3.387 2.394 4.771c-.612.188-1.363.479-1.845.835c-.434.32-.379.646-.301.778c.343.578 5.883.369 7.482.189c1.6.18 7.14.389 7.483-.189c.078-.132.132-.458-.301-.778c-.483-.356-1.233-.646-1.846-.836c1.637-1.384 2.393-3.302 2.393-4.771c0 0 1.563 2.537 2.103 2.472c.251-.03.581-1.39-.438-4.673"/></svg></button>
+      <button class="ficon" type="button" data-copy="HanYeGuGuang" data-label="微信" title="微信 HanYeGuGuang" aria-label="微信"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#07C160"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/></svg></button>
+      <button class="ficon" type="button" data-copy="hanyeguguang" data-label="Discord" title="Discord hanyeguguang" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#5865F2"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></button>
+      <a class="ficon" href="https://t.me/HanYeGuGuang" target="_blank" rel="noopener" title="Telegram @HanYeGuGuang" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#26A5E4"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+      <a class="ficon" href="https://x.com/GuGuangHanYe" target="_blank" rel="noopener" title="X @GuGuangHanYe" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>
+      <a class="ficon" href="mailto:xcnahida@126.com" title="邮箱 xcnahida@126.com" aria-label="邮箱"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#EA4335"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.35L4.5 7.4v10.6h15V7.4L12 12.35zM19.5 6.9l-7.5 4.8-7.5-4.8V6h15v.9z"/></svg></a>
+      <span class="f-break" aria-hidden="true"></span>
+      <a class="ficon" href="https://v.kuaishou.com/K5hwX3xF" target="_blank" rel="noopener" title="快手主页" aria-label="快手"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#FF4906"><path d="M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z"/></svg></a>
+      <a class="ficon" href="https://www.douyin.com/user/MS4wLjABAAAA5BOx8VV3-VLW4Xs7yrO3CEnBUZpk3uILOIlgdiQLtckc0fDPa-eibDfWzalzpggw" target="_blank" rel="noopener" title="抖音主页" aria-label="抖音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      <a class="ficon" href="https://space.bilibili.com/1588186799" target="_blank" rel="noopener" title="哔哩哔哩 UID 1588186799" aria-label="哔哩哔哩"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#00A1D6"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"/></svg></a>
+      <a class="ficon" href="https://www.facebook.com/share/1FZ9Vq2NP9/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#1877F2"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+      <a class="ficon" href="https://youtube.com/@guguanghanye" target="_blank" rel="noopener" title="YouTube 频道" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+      <a class="ficon" href="https://orcid.org/0009-0004-8044-9103" target="_blank" rel="noopener" title="ORCID 0009-0004-8044-9103" aria-label="ORCID"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#A6CE39"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg></a>
+      <a class="ficon" href="https://github.com/HanYeGuGuang" target="_blank" rel="noopener" title="GitHub @HanYeGuGuang" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a class="ficon" href="https://github.com/HanYeGuGuang/WorldClock-Android/issues" target="_blank" rel="noopener" title="问题反馈 · 开 Issue" aria-label="问题反馈"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#E5534B"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 3.2a1.3 1.3 0 0 1 1.3 1.3v4.2a1.3 1.3 0 0 1-2.6 0V8.5A1.3 1.3 0 0 1 12 7.2zm0 8.6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></a>
     </div>
   </footer>
 </div>
@@ -407,19 +498,19 @@
         <button type="button" role="tab" id="tabUp" aria-selected="false">注册</button>
       </div>
       <label class="fld"><span id="acUserLb">邮箱或用户名</span><input id="acUser" type="text" maxlength="254" autocomplete="username" spellcheck="false" placeholder="you@example.com"></label>
-      <div class="fld" id="acMailBox" hidden><span>邮箱</span><span class="inl"><input id="acMail" aria-label="邮箱" type="email" maxlength="254" autocomplete="email" spellcheck="false" placeholder="you@example.com"><button type="button" class="sm" id="acSend">发送验证码</button></span></div>
+      <div class="fld" id="acMailBox" hidden><label for="acMail">邮箱</label><span class="inl"><input id="acMail" type="email" maxlength="254" autocomplete="email" spellcheck="false" placeholder="you@example.com"><button type="button" class="sm" id="acSend" hidden>发送验证码</button></span></div>
       <label class="fld" id="acCodeBox" hidden><span>邮箱验证码</span><input id="acCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字，邮件里查收"></label>
       <label class="fld"><span>密码</span><input id="acPass" type="password" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
       <label class="fld" id="acPass2Box" hidden><span>确认密码</span><input id="acPass2" type="password" maxlength="64" autocomplete="new-password" placeholder="再输入一次密码"></label>
-      <p class="hint" id="acNote" hidden></p>
       <div class="err" id="acErr" role="alert"></div>
       <button type="button" class="wide pri" id="acGo">登录</button>
+      <div class="row end"><button type="button" class="linkbtn" id="forgotLink">忘记密码？</button></div>
       <div class="or"><span>或使用其他方式</span></div>
     </div>
 
     <div id="lgOauth" hidden>
       <button type="button" class="wide ghost" id="lgGh">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
         <span>使用 GitHub 账号授权</span>
       </button>
       <p class="signup">还没有 GitHub 账号？<a href="https://github.com/signup" target="_blank" rel="noopener">注册一个</a>，完成后回到本页再点上面的按钮。</p>
@@ -454,16 +545,134 @@
     <button type="button" class="linkbtn" id="mfaBack">返回</button>
   </div>
 
+  <div id="lgEmail" hidden>
+    <p class="hint">登录验证码已发送到 <b id="emMail">你的邮箱</b>，请输入邮件里的 6 位数字。</p>
+    <label class="fld"><span>邮箱验证码</span><input id="emCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="6 位数字，邮件里查收"></label>
+    <div class="err" id="emErr" role="alert"></div>
+    <button type="button" class="wide pri" id="emGo">验证并登录</button>
+    <button type="button" class="linkbtn" id="emBack">返回</button>
+  </div>
+
+  <div id="lgForgot" hidden>
+    <p class="hint">输入注册时绑定的邮箱，我们会给你发一封重置密码的邮件。</p>
+    <label class="fld"><span>注册邮箱</span><input id="fgMail" type="email" maxlength="254" autocomplete="email" spellcheck="false" placeholder="you@example.com"></label>
+    <div class="err" id="fgErr" role="alert"></div>
+    <button type="button" class="wide pri" id="fgGo">发送重置邮件</button>
+    <button type="button" class="linkbtn" id="fgBack">返回登录</button>
+  </div>
+
+  <div id="lgReset" hidden>
+    <p class="hint">请设置新密码，至少 8 位。</p>
+    <label class="fld"><span>新密码</span><input id="rsPass" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 8 位"></label>
+    <label class="fld"><span>确认新密码</span><input id="rsPass2" type="password" maxlength="64" autocomplete="new-password" placeholder="再输入一次新密码"></label>
+    <div class="err" id="rsErr" role="alert"></div>
+    <button type="button" class="wide pri" id="rsGo">重置密码</button>
+    <button type="button" class="linkbtn" id="rsBack">返回登录</button>
+  </div>
+
   <div id="lgAcct" hidden>
-    <dl class="info">
-      <div><dt>用户名</dt><dd id="acctName">–</dd></div>
-      <div><dt>邮箱</dt><dd id="acctMail">–</dd></div>
-      <div><dt>两步验证</dt><dd id="acctMfa">–</dd></div>
-      <div><dt>GitHub</dt><dd id="acctGh">未绑定</dd></div>
-    </dl>
+    <div class="pc-head">
+      <img class="pc-avatar" id="pcAvatar" src="avatar.png" alt="头像">
+      <div class="pc-id">
+        <b id="pcName">–</b>
+        <span id="pcHandle">–</span>
+      </div>
+      <button type="button" class="sm ghost" id="pcCancel" hidden>取消</button>
+      <button type="button" class="sm ghost" id="pcEdit">编辑</button>
+    </div>
+
+    <div class="pc-tabs" id="pcTabs" role="tablist">
+      <button type="button" data-pc="detail" class="on" role="tab" aria-selected="true">详情</button>
+      <button type="button" data-pc="notify" role="tab" aria-selected="false">通知配置</button>
+      <button type="button" data-pc="token" role="tab" aria-selected="false">个人令牌</button>
+      <button type="button" data-pc="auth" role="tab" aria-selected="false">身份认证</button>
+      <button type="button" data-pc="device" role="tab" aria-selected="false">登录设备</button>
+    </div>
+
+    <!-- 详情 -->
+    <div class="pc-pane" data-pane="detail">
+      <dl class="info">
+        <div class="ava-row" id="avaEdit" hidden>
+          <dt>头像</dt>
+          <dd class="ava-ops">
+            <button type="button" class="sm ghost" id="avaUpload">上传图片</button>
+            <span class="ava-colors" id="avaColors"></span>
+            <button type="button" class="sm ghost" id="avaRemove">移除</button>
+            <input type="file" id="avaFile" accept="image/*" hidden>
+          </dd>
+        </div>
+        <div><dt>显示名称</dt><dd><span id="pcRealName">–</span><input type="text" id="editName" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
+        <div><dt>用户名</dt><dd><span id="pcUsername">–</span><input type="text" id="editUsername" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
+        <div><dt>电子邮箱</dt><dd><span id="pcMailText">–</span> <span class="vbadge" id="pcMailBadge" hidden>已验证</span></dd></div>
+        <div><dt>手机号</dt><dd><span id="pcPhoneText">未绑定</span> <input type="text" id="editPhone" class="pc-input" maxlength="11" placeholder="11 位手机号" hidden> <button type="button" class="sm ghost" id="phoneEditBtn" hidden>绑定</button> <button type="button" class="sm" id="phoneSaveBtn" hidden>保存</button></dd></div>
+        <div><dt>角色</dt><dd>普通用户</dd></div>
+        <div><dt>描述</dt><dd><span id="pcBio">这个人很懒，什么都没写</span><textarea id="editBio" class="pc-input" rows="2" maxlength="120" hidden></textarea></dd></div>
+        <div><dt>注册时间</dt><dd id="pcCreated">–</dd></div>
+      </dl>
+      <button type="button" class="wide ghost" id="acctBind" hidden>绑定 GitHub（用于加星）</button>
+    </div>
+
+    <!-- 通知配置 -->
+    <div class="pc-pane" data-pane="notify" hidden>
+      <table class="pc-table">
+        <thead><tr><th scope="col">通知类型</th><th scope="col">短信</th><th scope="col">邮件</th></tr></thead>
+        <tbody>
+          <tr><td>我发布的瞬间收到新评论</td><td><label class="sw"><input type="checkbox" data-n="comment" data-c="sms" checked><i></i></label></td><td><label class="sw"><input type="checkbox" data-n="comment" data-c="mail" checked><i></i></label></td></tr>
+          <tr><td>新设备登录</td><td><label class="sw"><input type="checkbox" data-n="login" data-c="sms" checked><i></i></label></td><td><label class="sw"><input type="checkbox" data-n="login" data-c="mail" checked><i></i></label></td></tr>
+          <tr><td>有人回复了我</td><td><label class="sw"><input type="checkbox" data-n="reply" data-c="sms" checked><i></i></label></td><td><label class="sw"><input type="checkbox" data-n="reply" data-c="mail" checked><i></i></label></td></tr>
+        </tbody>
+      </table>
+      <p class="tip">通知偏好已保存到账号并同步服务端；邮件通知按上方开关发送，短信待网关凭据配置后启用。</p>
+    </div>
+
+    <!-- 个人令牌 -->
+    <div class="pc-pane" data-pane="token" hidden>
+      <div class="pc-card" id="tokNew" hidden>
+        <div class="pc-card-h"><b>令牌已创建</b><span class="tip">此令牌只显示这一次，请立即复制保存，关闭后无法再查看。</span></div>
+        <div class="tok-new">
+          <code id="tokNewVal"></code>
+          <button type="button" class="sm ghost" id="tokCopy">复制</button>
+        </div>
+      </div>
+      <div id="tokList"></div>
+      <div class="pc-empty" id="tokEmpty">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 10 18v28l22 12 22-12V18L32 6Zm0 6.4 15.6 8.6L32 29.6 16.4 21 32 12.4ZM14 23.6l16 8.7v17.4l-16-8.7V23.6Zm36 0v17.4l-16 8.7V32.3l16-8.7Z" fill="currentColor" opacity=".55"/></svg>
+        <p>当前没有创建个人令牌</p>
+        <span>令牌可用于接口访问，90 天有效，可随时撤销。</span>
+      </div>
+      <div class="row">
+        <input type="text" id="tokName" class="pc-input" maxlength="32" placeholder="令牌备注名（如：笔记本 API）" autocomplete="off">
+        <button type="button" id="tokRefresh">刷新</button>
+        <button type="button" class="pri" id="tokCreate">新建</button>
+      </div>
+    </div>
+
+    <!-- 身份认证 -->
+    <div class="pc-pane" data-pane="auth" hidden>
+      <div class="pc-card">
+        <div class="pc-card-h">
+          <label class="pc-check"><input type="checkbox" id="pcMfaCheck" disabled> 启用两步验证</label>
+        </div>
+        <div class="pc-mfa">
+          <span class="dot" id="pcMfaDot"></span>
+          <div class="pc-mfa-meta">
+            <b>TOTP</b>
+            <p id="pcMfaDesc">未配置</p>
+          </div>
+          <button type="button" class="sm" id="mfaToggle">启用两步验证</button>
+        </div>
+      </div>
+      <p class="tip">使用 TOTP 验证器程序（Google / Microsoft Authenticator、1Password 等）配置两步验证。</p>
+    </div>
+
+    <!-- 登录设备 -->
+    <div class="pc-pane" data-pane="device" hidden>
+      <div id="pcDevList"></div>
+      <button type="button" class="wide ghost" id="pcDevRevoke" disabled>撤销其他所有设备</button>
+      <p class="tip">当前仅展示本机设备；其他会话的在线设备管理暂未开放。</p>
+    </div>
+
     <div class="err" id="acctErr" role="alert"></div>
-    <button type="button" class="wide pri" id="mfaToggle">启用两步验证</button>
-    <button type="button" class="wide ghost" id="acctBind">绑定 GitHub（用于加星）</button>
     <button type="button" class="linkbtn" id="acctOut">退出登录</button>
   </div>
 
@@ -471,7 +680,7 @@
     <p>1. 用验证器 App 扫描下面的二维码（或手动输入密钥）。<br>2. 输入 App 里显示的 6 位数字，完成绑定。</p>
     <div class="qr"><img id="mfaQr" alt="两步验证二维码" width="176" height="176" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
     <div class="ucode small" id="setSecret" title="点击复制">----</div>
-    <a class="linkbtn" id="setUri" href="#">在本机 App 中打开</a>
+    <a class="linkbtn" id="setUri" href="index.html#">在本机 App 中打开</a>
     <label class="fld"><span>6 位动态码</span><input id="setCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>
     <div class="err" id="setErr" role="alert"></div>
     <div class="row"><button type="button" id="setCancel">取消</button><button type="button" class="pri" id="setOk">验证并启用</button></div>

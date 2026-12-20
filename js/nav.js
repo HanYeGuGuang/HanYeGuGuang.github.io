@@ -47,8 +47,16 @@
   }
   if (menuClose) menuClose.addEventListener('click', closeMenu);
   if (menuMask) menuMask.addEventListener('click', closeMenu);
+
+  /* 分组折叠 */
   if (menuPanel) {
     menuPanel.addEventListener('click', function (e) {
+      var head = e.target.closest ? e.target.closest('.mg-head') : null;
+      if (head) {
+        var group = head.closest('.menu-group');
+        if (group) group.classList.toggle('open');
+        return;
+      }
       var a = e.target.closest ? e.target.closest('a[data-spy]') : null;
       if (a) closeMenu();
     });

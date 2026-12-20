@@ -10,7 +10,11 @@
        music/abc.ogg  ->  music/abc.m4a  music/abc.jpg  music/abc.lrc
      想手动指定就额外写 url / urlAlt / cover / lrc 任一字段覆盖 */
   var LIST = [
-    { file: 'music/pingfan-zhilu.ogg', name: '平凡之路', artist: '朴树' }
+    { file: 'music/pingfan-zhilu.ogg', name: '平凡之路', artist: '朴树' },
+    { file: 'music/huiyipinhaogeini.ogg', name: '把回忆拼好给你', artist: 'cici_', cover: 'music/huiyipinhaogeini.jpg' },
+    { file: 'music/huiyipinhaogeini-wangerlang.mp3', name: '把回忆拼好给你', artist: '王贰浪', cover: 'music/huiyipinhaogeini-wangerlang.jpg' },
+    { file: 'music/muxuhuixiang.ogg', name: '暮色回响', artist: '吉星出租', cover: 'music/muxuhuixiang.jpg' },
+    { file: 'music/xingzhuizhuimeng.ogg', name: '星河追梦 (Beyond the Stars)', artist: '三角洲行动', cover: 'music/xingzhuizhuimeng.jpg' }
   ];
 
   /* 歌单来源：MetingJS 兼容接口（custom-meting-api 的 /api/playlist 就是这种格式，
@@ -19,6 +23,8 @@
      同时在 index.html 的 CSP connect-src 里加上这个域名，否则会被拦。
      接口不可用时自动退回上面这份本地歌单。 */
   var PLAYLIST_API = 'playlist.json';
+  /* 后台在 KV 维护的歌单优先；KV 为空或接口不可用时回退上面的本地 playlist.json */
+  var REMOTE_PLAYLIST = 'https://api.hanyeguguang.ccwu.cc/playlist';
   var DEFAULT_COVER = 'music/pingfan-zhilu.jpg';
 
   function norm(o) {
@@ -341,11 +347,13 @@
   function mapApiItem(o) {
     var lrc = String(o.lrc == null ? '' : o.lrc).trim();
     var lrcIsUrl = /^(https?:)?\/\//i.test(lrc) || /^[^\s\[\]]+\.lrc(\?.*)?$/i.test(lrc);
+    var base = String(o.url || '').replace(/\.[a-z0-9]+(\?.*)?$/i, '');
+    var urlAlt = o.urlAlt || (/m4a$/i.test(o.url || '') ? '' : base + '.m4a');
     return {
       name: o.name || '未知曲目',
       artist: o.artist || '',
       url: o.url || '',
-      urlAlt: '',
+      urlAlt: urlAlt,
       cover: o.pic || DEFAULT_COVER,
       lrc: lrcIsUrl ? lrc : '',
       lrcText: lrcIsUrl ? '' : lrc,
@@ -353,27 +361,43 @@
     };
   }
 
-  function boot() {
-    if (!window.fetch || !PLAYLIST_API) return;
+  function applyRows(rows) {
+    var items = [], i, it;
+    for (i = 0; i < rows.length; i++) {
+      if (!rows[i]) continue;
+      it = mapApiItem(rows[i]);
+      if (it.url) items.push(it);
+    }
+    if (!items.length) return;
+    if (started) return;            // 已经在放本地曲目，就不中途换队列
+    LIST.length = 0;
+    Array.prototype.push.apply(LIST, items);
+    idx = 0;
+    renderList();
+    load(idx, false);
+  }
+
+  function fetchLocal() {
+    if (!PLAYLIST_API) return;
     fetch(PLAYLIST_API, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (d) {
         var rows = (d && (d.data || d.songs || d.list)) || (Array.isArray(d) ? d : []);
-        var items = [], i, it;
-        for (i = 0; i < rows.length; i++) {
-          if (!rows[i]) continue;
-          it = mapApiItem(rows[i]);
-          if (it.url) items.push(it);
-        }
-        if (!items.length) return;
-        if (started) return;            // 已经在放本地曲目，就不中途换队列
-        LIST.length = 0;
-        Array.prototype.push.apply(LIST, items);
-        idx = 0;
-        renderList();
-        load(idx, false);
+        applyRows(rows);
       })
-      .catch(function () { /* 接口不可用：继续用本地歌单 */ });
+      .catch(function () { /* 本地歌单也不可用：保留内置 LIST */ });
+  }
+
+  function boot() {
+    if (!window.fetch) return;
+    /* 先取后台 KV 歌单；为空 / 失败则回退本地 playlist.json */
+    fetch(REMOTE_PLAYLIST, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        var rows = d && (d.data || d.songs || d.list);
+        if (rows && rows.length) applyRows(rows); else fetchLocal();
+      })
+      .catch(fetchLocal);
   }
   boot();
 
