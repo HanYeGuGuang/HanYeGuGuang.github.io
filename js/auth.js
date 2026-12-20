@@ -1,7 +1,7 @@
 /* 登录：自建账号（注册/登录）+ GitHub（设备码 / 令牌）；仓库 Star 数与加星 */
 (function () {
   var HG = window.HG || {};
-  var KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', NOTIFY_KEY = 'hg_notify', PROFILE_KEY = 'hg_profile', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
+  var CRED_KEY = 'hg_cred', KEY = 'hg_token', ACC_KEY = 'hg_acc', ACC = null, CACHE_KEY = 'hg_stars_v1', NOTIFY_KEY = 'hg_notify', PROFILE_KEY = 'hg_profile', CACHE_TTL = 60 * 60 * 1000, STATIC_MAX = 8 * 24 * 60 * 60 * 1000, USER = null;
   var API = 'https://api.github.com';
   // Cloudflare Worker 代理地址（结尾不要斜杠）。留空则只用令牌登录。
   // 账号 / 评论 / 歌单接口。proxy 打不通（跨域被拦、403、超时）时自动回退 fallback。
@@ -216,6 +216,27 @@
     try { if (a) localStorage.setItem(ACC_KEY, JSON.stringify(a)); else localStorage.removeItem(ACC_KEY); } catch (e) {}
     paintBtn();
   }
+  /* ---------- 记住账号密码（只存本机，不上传） ---------- */
+  function b64e(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ''; } }
+  function b64d(str) { try { return decodeURIComponent(escape(atob(str))); } catch (e) { return ''; } }
+  function readCred() {
+    try { var o = JSON.parse(localStorage.getItem(CRED_KEY)); return (o && o.u) ? o : null; } catch (e) { return null; }
+  }
+  function saveCred(u, p, m) {
+    if (!u) { clearCred(); return; }
+    try {
+      localStorage.setItem(CRED_KEY, JSON.stringify({ u: u, p: b64e(p || ''), m: m || '', t: Date.now() }));
+    } catch (e) {}
+  }
+  function clearCred() { try { localStorage.removeItem(CRED_KEY); } catch (e) {} }
+  function fillCred() {
+    var c = readCred();
+    if (!c) return false;
+    if (!$('acUser').value) $('acUser').value = c.u;
+    if (!$('acPass').value) $('acPass').value = b64d(c.p || '');
+    if (!$('acMail').value && c.m) $('acMail').value = c.m;
+    return true;
+  }
   function readAcc() {
     try { var a = JSON.parse(localStorage.getItem(ACC_KEY)); return a && a.token && a.name ? a : null; } catch (e) { return null; }
   }
@@ -278,7 +299,12 @@
             : '用 GitHub 令牌登录后，页面上的 ★ 能直接给仓库加星。令牌只保存在你这台设备的浏览器里。');
     if (!oa) showTokenBox(true);
     setMode('in');
-    setTimeout(function () { (needAcc ? $('acUser') : oa ? $('lgGh') : inp).focus(); }, 60);
+    var filled = needAcc ? fillCred() : false;
+    if (needAcc && $('acRemember')) $('acRemember').checked = true;
+    setTimeout(function () {
+      if (filled && $('acPass').value) $('acPass').focus();
+      else (needAcc ? $('acUser') : oa ? $('lgGh') : inp).focus();
+    }, 60);
   }
   function openAcct() {
     resetEditUi();
@@ -503,6 +529,8 @@
   function busy(id, on) { $(id).disabled = !!on; }
 
   function accDone(d, text) {
+    if ($('acRemember') && $('acRemember').checked === false) clearCred();
+    else saveCred($('acUser').value.trim() || d.username, $('acPass').value, d.email || '');
     setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
     closeModal();
     toast(text + d.username);
@@ -968,6 +996,7 @@
   $('tabIn').addEventListener('click', function () { setMode('in'); });
   $('tabUp').addEventListener('click', function () { setMode('up'); });
   $('acGo').addEventListener('click', accSubmit);
+  $('acRemember').addEventListener('change', function () { if (!this.checked) clearCred(); });
   $('acSend').addEventListener('click', sendCode);
   ['acUser', 'acPass', 'acPass2'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') accSubmit(); });

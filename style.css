@@ -652,3 +652,8 @@ input[type="text"],input[type="email"],input[type="password"],input[type="search
   .doc tbody tr:last-child td{border-bottom:0}
   .doc td code{white-space:nowrap}
 
+
+  /* 登录框「记住账号密码」 */
+  .rmb{display:flex;align-items:flex-start;gap:8px;margin:-4px 0 12px;font-size:clamp(12.5px,.2vw + 12px,13.5px);color:var(--dim);cursor:pointer;user-select:none;line-height:1.5}
+  .rmb input{width:16px;height:16px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+  .rmb em{font-style:normal;color:var(--fg)}
