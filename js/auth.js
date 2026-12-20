@@ -939,7 +939,8 @@
   function enterPhoneEdit() {
     if (!ACC) return;
     phoneTicket = '';
-    $('editPhone').value = ACC.phone || '';
+    var curPhone = ACC.phone || (function () { var t = $('pcPhoneText'); return (t && t.dataset && t.dataset.full) || ''; })();
+    $('editPhone').value = /^1\d{10}$/.test(curPhone) ? curPhone : '';
     $('pcPhoneText').hidden = true; $('phoneEditBtn').hidden = true;
     $('editPhone').hidden = false;
     $('phoneSaveBtn').hidden = true;
