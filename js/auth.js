@@ -348,24 +348,6 @@
     paintAvatar();
     $('pcMailText').textContent = ACC.email || '未填写';
     var badge = $('pcMailBadge'); if (badge) badge.hidden = !ACC.email;
-    var phone = ACC.phone || '';
-    var phoneEl = $('pcPhoneText');
-    phoneEl.dataset.full = phone;
-    phoneEl.dataset.shown = '0';
-    phoneEl.textContent = phone ? maskPhone(phone) : '未绑定';
-    phoneEl.title = phone ? '点击显示完整号码' : '';
-    phoneEl.style.cursor = phone ? 'pointer' : '';
-    phoneEl.onclick = function () {
-      var full = phoneEl.dataset.full || '';
-      if (!full) return;
-      var shown = phoneEl.dataset.shown === '1';
-      phoneEl.textContent = shown ? maskPhone(full) : full;
-      phoneEl.dataset.shown = shown ? '0' : '1';
-      phoneEl.title = shown ? '点击显示完整号码' : '点击隐藏号码';
-    };
-    $('phoneEditBtn').textContent = phone ? '修改' : '绑定';
-    $('phoneEditBtn').hidden = false;
-    $('editPhone').hidden = true; $('phoneSaveBtn').hidden = true;
     $('pcCreated').textContent = fmtTime(ACC.created);
     var mfa = !!ACC.mfa;
     $('pcMfaCheck').checked = mfa;
@@ -913,129 +895,6 @@
     var b = e.target.closest('button[data-id]'); if (b) revokeToken(b.dataset.id);
   });
   $('tokName').addEventListener('keydown', function (e) { if (e.key === 'Enter') createToken(); });
-  /* ---------- 手机号绑定（先验证邮箱，再发送手机验证码）---------- */
-  var phoneTicket = '', phoneMailCooldown = 0, phoneSmsCooldown = 0, phoneCdTimer = null;
-
-  function phoneCdTick() {
-    phoneMailCooldown = Math.max(0, phoneMailCooldown - 1);
-    phoneSmsCooldown = Math.max(0, phoneSmsCooldown - 1);
-    var mb = $('phoneMailSend'), sb = $('phoneSmsSend');
-    if (mb) {
-      mb.disabled = phoneMailCooldown > 0;
-      mb.textContent = phoneMailCooldown > 0 ? '重发（' + phoneMailCooldown + 's）' : '发送邮箱验证码';
-    }
-    if (sb) {
-      sb.disabled = phoneSmsCooldown > 0;
-      sb.textContent = phoneSmsCooldown > 0 ? '重发（' + phoneSmsCooldown + 's）' : '发送验证码';
-    }
-    if (phoneMailCooldown <= 0 && phoneSmsCooldown <= 0 && phoneCdTimer) { clearInterval(phoneCdTimer); phoneCdTimer = null; }
-  }
-  function startCd() {
-    if (!phoneCdTimer) phoneCdTimer = setInterval(phoneCdTick, 1000);
-    phoneCdTick();
-  }
-  function hint(t) { var h = $('phoneHint'); if (h) h.textContent = t; }
-
-  function enterPhoneEdit() {
-    if (!ACC) return;
-    phoneTicket = '';
-    var curPhone = ACC.phone || (function () { var t = $('pcPhoneText'); return (t && t.dataset && t.dataset.full) || ''; })();
-    $('editPhone').value = /^1\d{10}$/.test(curPhone) ? curPhone : '';
-    $('pcPhoneText').hidden = true; $('phoneEditBtn').hidden = true;
-    $('editPhone').hidden = false;
-    $('phoneSaveBtn').hidden = true;
-    $('phoneVerify').hidden = false;
-    $('phoneMailCode').hidden = true; $('phoneMailCheck').hidden = true;
-    $('phoneStep2').hidden = true; $('phoneSmsCode').hidden = true;
-    $('phoneMailSend').disabled = false;
-    hint('第 1 步：验证注册邮箱' + (ACC.email ? '（' + ACC.email + '）' : '') + '，验证码发到这个邮箱。');
-    $('editPhone').focus();
-  }
-  function resetPhoneEdit() {
-    phoneTicket = '';
-    $('editPhone').hidden = true; $('phoneSaveBtn').hidden = true;
-    $('phoneVerify').hidden = true;
-    $('pcPhoneText').hidden = false; $('phoneEditBtn').hidden = false;
-  }
-
-  function sendMailCode() {
-    if (!ACC || !CFG.proxy) return;
-    var b = $('phoneMailSend'); b.disabled = true;
-    post('/account/phone/mail', {}, ACC.token).then(function (d) {
-      if (expired(d)) return;
-      if (d && d.ok) {
-        $('phoneMailCode').hidden = false; $('phoneMailCheck').hidden = false;
-        $('phoneMailCode').focus();
-        phoneMailCooldown = 60; startCd();
-        hint('验证码已发到 ' + (d.email || ACC.email || '你的邮箱') + '，10 分钟内有效。');
-        toast('邮箱验证码已发送');
-      } else { b.disabled = false; toast(msg(d)); }
-    }).catch(function () { b.disabled = false; toast('网络错误，请稍后重试。'); });
-  }
-
-  function checkMailCode() {
-    if (!ACC || !CFG.proxy) return;
-    var code = $('phoneMailCode').value.trim();
-    if (!/^\d{6}$/.test(code)) { toast('请输入 6 位数字验证码'); return; }
-    var b = $('phoneMailCheck'); b.disabled = true;
-    post('/account/phone/mail-check', { code: code }, ACC.token).then(function (d) {
-      if (expired(d)) return;
-      if (d && d.ok && d.ticket) {
-        phoneTicket = d.ticket;
-        $('phoneStep2').hidden = false;
-        $('editPhone').hidden = false;
-        hint('第 2 步：填写要绑定的手机号，再点「发送验证码」——确认码会再发一封到同一邮箱。');
-        toast('邮箱验证通过');
-      } else { b.disabled = false; toast(msg(d)); }
-    }).catch(function () { b.disabled = false; toast('网络错误，请稍后重试。'); });
-  }
-
-  function sendSmsCode() {
-    if (!ACC || !CFG.proxy || !phoneTicket) { toast('请先验证邮箱'); return; }
-    var phone = $('editPhone').value.trim();
-    if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入正确的 11 位手机号'); return; }
-    var b = $('phoneSmsSend'); b.disabled = true;
-    post('/account/phone/code', { phone: phone, ticket: phoneTicket }, ACC.token).then(function (d) {
-      if (expired(d)) return;
-      if (d && d.ok && d.sent === 'sms') {
-        $('phoneSmsCode').hidden = false; $('phoneSmsCode').focus();
-        $('phoneSaveBtn').hidden = false;
-        phoneSmsCooldown = 60; startCd();
-        hint('验证码已发到 ' + phone.slice(0, 3) + '****' + phone.slice(-4) + '，5 分钟内有效。');
-        toast('手机验证码已发送');
-      } else if (d && d.ok && d.sent === 'mail') {
-        $('phoneSmsCode').hidden = false; $('phoneSmsCode').focus();
-        $('phoneSaveBtn').hidden = false;
-        phoneSmsCooldown = 60; startCd();
-        hint('确认码已发到 ' + (d.email || '你的邮箱') + '，10 分钟内有效，填好点「保存」。');
-        toast('确认码已发送到邮箱');
-      } else { b.disabled = false; toast(msg(d)); }
-    }).catch(function () { b.disabled = false; toast('网络错误，请稍后重试。'); });
-  }
-
-  function savePhone() {
-    if (!ACC || !CFG.proxy) return;
-    var raw = $('editPhone').value.trim();
-    if (raw && !/^1[3-9]\d{9}$/.test(raw)) { toast(msg({ error: 'bad_phone' })); return; }
-    if (!raw && !window.confirm('手机号留空会解除绑定，确定吗？')) return;
-    if (!phoneTicket) { toast('请先完成邮箱验证'); return; }
-    if (raw && $('phoneSmsCode').hidden) { toast('请先点「发送验证码」并填写邮件里的确认码'); return; }
-    var payload = { phone: raw, ticket: phoneTicket };
-    if (!$('phoneSmsCode').hidden) {
-      var sc = $('phoneSmsCode').value.trim();
-      if (!/^\d{6}$/.test(sc)) { toast('请输入 6 位邮件验证码'); return; }
-      payload.smsCode = sc;
-    }
-    var b = $('phoneSaveBtn'); b.disabled = true;
-    post('/account/phone', payload, ACC.token).then(function (d) {
-      if (expired(d)) return;
-      if (d && d.ok) {
-        setAcc({ name: ACC.name, token: ACC.token, email: ACC.email, phone: d.phone || '', mfa: !!ACC.mfa, created: ACC.created });
-        phoneTicket = '';
-        renderAcct(); toast(raw ? '手机号已绑定。' : '已解绑手机号。');
-      } else { toast(msg(d)); }
-    }).catch(function () { toast('网络错误，保存失败。'); }).then(function () { b.disabled = false; });
-  }
 
   /* ---------- 评论 ---------- */
   var replyTo = null, cmtMap = {};
@@ -1087,11 +946,6 @@
   }
 
   initNotify();
-  $('phoneEditBtn').addEventListener('click', enterPhoneEdit);
-  $('phoneSaveBtn').addEventListener('click', savePhone);
-  $('phoneMailSend').addEventListener('click', sendMailCode);
-  $('phoneMailCheck').addEventListener('click', checkMailCode);
-  $('phoneSmsSend').addEventListener('click', sendSmsCode);
   $('cmtPost').addEventListener('click', submitComment);
   $('cmtReplyCancel').addEventListener('click', cancelReply);
   $('cmtList').addEventListener('click', function (e) {
