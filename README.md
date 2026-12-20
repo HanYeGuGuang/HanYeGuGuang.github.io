@@ -16,7 +16,7 @@
 | `js/spy.js` | 顶栏滚动高亮 |
 | `worker/` | Cloudflare Worker：设备码登录代理，独立部署，见 `worker/worker.js` 顶部说明 |
 | `ip-please/` | IP, PLEASE 小游戏镜像（原作者 ctnyanya，MIT），独立的 LICENSE |
-| `ipo-please/` | Ipo, Please 小游戏镜像（IP, PLEASE 续作，原作者 ctnyanya，MIT），独立的 LICENSE |
+| `ipo-please/` | IPO, PLEASE · 请出示资金证明 小游戏镜像（IP, PLEASE 续作，原作者 ctnyanya，MIT），独立的 LICENSE |
 | `scripts/check_html.py` | HTML 标签配对、重复 id、本地资源引用检查（`/` 开头的绝对路径按仓库根解析） |
 |  `scripts/check_csp.sh` | 严格 CSP 防回流：只允许 `<script src="…" defer></script>`，禁止内联事件 |
 | `stars.json` | 由 `.github/workflows/stars.yml` 每天检查并按需更新的 Star 数；页面优先读它，缺失或失败时才直连 GitHub API |
