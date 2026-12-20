@@ -496,3 +496,26 @@ input[type="text"],input[type="email"],input[type="password"],input[type="search
   .flinkbtn:hover{color:var(--accent)}
   /* 窄屏播放器是通栏的，气泡出现时把播放器抬起来，避免压住 */
   @media (max-width:900px){ html.cookie-on .mp{bottom:calc(10px + var(--cookie-h,0px) + 10px)} }
+
+  /* 独立文档页（Cookie 与隐私声明） */
+  body.legal-page{padding-top:0}
+  .doc{max-width:860px;margin:0 auto;padding:clamp(28px,4vw,56px) clamp(16px,3vw,32px) clamp(48px,6vw,80px)}
+  .doc h1{font-size:clamp(24px,2.4vw + 14px,34px);letter-spacing:-.02em;margin:0 0 8px;line-height:1.25}
+  .doc h2{font-size:clamp(17px,1vw + 13px,21px);letter-spacing:-.01em;margin:clamp(26px,3vw,36px) 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .doc p,.doc li{color:var(--fg);font-size:clamp(14px,.28vw + 13px,15.5px);line-height:1.78}
+  .doc p{margin:10px 0}
+  .doc ul{margin:10px 0;padding-left:1.25em}
+  .doc li{margin:6px 0}
+  .doc li::marker{color:var(--dim)}
+  .doc a{color:var(--accent);text-decoration:none}
+  .doc a:hover{text-decoration:underline}
+  .doc-meta{color:var(--dim);font-size:clamp(12.5px,.2vw + 12px,13.5px);margin:0 0 clamp(14px,2vw,22px)}
+  .doc-back{margin:0 0 clamp(10px,1.6vw,18px);color:var(--dim)}
+  .doc-back a{display:inline-block;padding:7px 14px;border-radius:9px;border:1px solid var(--line);color:var(--fg);text-decoration:none;transition:border-color .15s,color .15s}
+  .doc-back a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .doc-table{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .doc table{width:100%;border-collapse:collapse;font-size:clamp(13px,.24vw + 12.2px,14.5px)}
+  .doc th,.doc td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+  .doc thead th{color:var(--dim);font-weight:600;white-space:nowrap;background:rgba(127,127,127,.06)}
+  .doc tbody tr:last-child td{border-bottom:0}
+  .doc td code{white-space:nowrap}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="寒夜孤光个人博客的 Cookie 与隐私声明：本站用了哪些 Cookie、哪些本地存储、涉及哪些第三方请求，以及怎么撤回同意。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="index">
+<title>Cookie 与隐私声明 · 寒夜孤光</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="legal-page">
+<main class="wrap doc">
+  <p class="doc-back"><a href="/">← 返回首页</a></p>
+
+  <h1>Cookie 与隐私声明</h1>
+  <p class="doc-meta">生效日期：2026 年 12 月 21 日 · 最后更新：2026 年 12 月 21 日</p>
+
+  <p>这个站点是寒夜孤光（下称「本站」）的个人博客，没有商业化运营，也不靠广告或流量分成。下面说清本站会往你的浏览器里放什么、会向谁发请求，以及你可以怎么关掉。</p>
+
+  <h2>一、什么是 Cookie</h2>
+  <p>Cookie 是网站存进浏览器的一小段文本，下次访问时浏览器会把它一并带上，用来记住「你上次的选择」这类状态。本站写入的 Cookie 都在本站域名（<code>hanyeguguang.github.io</code>）下，属于第一方 Cookie，不会被其他网站读取。</p>
+
+  <h2>二、本站实际使用的 Cookie</h2>
+  <div class="doc-table">
+    <table>
+      <thead>
+        <tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">用途</th><th scope="col">有效期</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>hg_consent</code></td><td>必要 · 第一方</td><td>记住你在 Cookie 提示条上点的「全部接受」或「仅必要」，下次不再重复弹窗</td><td>180 天</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>就这一条。取值只有 <code>all</code> 和 <code>essential</code> 两种，里面不含任何标识符、不用于追踪，也不参与任何画像或推荐。</p>
+
+  <h2>三、本站不使用的 Cookie</h2>
+  <ul>
+    <li>没有广告 Cookie、没有联盟营销 Cookie</li>
+    <li>没有 Google Analytics、百度统计之类的第三方统计脚本</li>
+    <li>没有社交平台像素（Pixel）、没有跨站追踪器</li>
+    <li>没有用 Cookie 存登录密码或邮箱</li>
+  </ul>
+
+  <h2>四、浏览器本地存储（localStorage）</h2>
+  <p>除了 Cookie，本站还会在浏览器本地存几项数据。它们不随请求发送，只留在你的设备上：</p>
+  <div class="doc-table">
+    <table>
+      <thead>
+        <tr><th scope="col">键名</th><th scope="col">内容</th><th scope="col">来源</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>hg_music_1</code></td><td>播放器当前曲目、播放进度、音量</td><td>首页音乐播放器</td></tr>
+        <tr><td><code>hg_token</code> / <code>hg_acc</code></td><td>自建账号登录后的会话令牌与用户名；不登录则不存在</td><td>自建账号登录</td></tr>
+        <tr><td><code>hg_stars_v1</code></td><td>各仓库 Star 数的缓存，1 小时过期，避免频繁请求 GitHub</td><td>首页 Star 计数</td></tr>
+        <tr><td><code>ip-please-lang</code> / <code>ip-please-save-v1</code></td><td>游戏《IP, PLEASE》的语言选择与存档</td><td>游戏页</td></tr>
+        <tr><td><code>ipo-please-lang</code> / <code>ipo-please-save-v1</code></td><td>游戏《IPO, PLEASE》的语言选择与存档</td><td>游戏页</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>在浏览器里清除本站的网站数据，这些内容会一起消失；游戏存档也随之清空，属于预期行为。</p>
+
+  <h2>五、会向哪些第三方发出请求</h2>
+  <ul>
+    <li><b>GitHub Pages</b>：本站托管方，访问日志（含 IP、UA）由 GitHub 按其隐私政策处理，本站不接触原始日志</li>
+    <li><b>GitHub API（api.github.com）</b>：首页显示仓库 Star 数时请求，只读取公开数据</li>
+    <li><b>ipwho.is / ipinfo.io / api.ipify.org</b>：只有你主动点「查询 IP」时才会请求，用于显示出口 IP 与归属地；本站不记录查询结果</li>
+    <li><b>Cloudflare Worker</b>：自建账号与 GitHub 设备码登录的中转，只在登录相关操作时请求</li>
+  </ul>
+  <p>跨域请求不会带上本站的 Cookie，这些第三方也拿不到 <code>hg_consent</code>。</p>
+
+  <h2>六、自建账号涉及的数据</h2>
+  <p>注册需要用户名和邮箱，密码只保存哈希值，数据存放在 Cloudflare KV，仅用于登录与证明「这个账号是你」。不注册也能浏览全站、玩游戏、用播放器。需要删除账号或导出数据，发邮件给下面地址即可。</p>
+
+  <h2>七、怎么撤回或调整同意</h2>
+  <ul>
+    <li>首页页脚的「Cookie 设置」、以及 <a href="/#privacy">隐私说明</a> 里的按钮，可以重新调出提示条并改写选择</li>
+    <li>浏览器设置里删除本站 Cookie，等同撤回；下次访问会重新询问</li>
+    <li>用无痕窗口访问，关闭窗口后 Cookie 与本地存储都会清空</li>
+  </ul>
+  <p>说明一下：本站目前只有「必要」这一类 Cookie，所以「仅必要」和「全部接受」在功能上没有差别——留着两个按钮，是为了以后真要加统计脚本时，你有明确的选择权。</p>
+
+  <h2>八、变更与联系方式</h2>
+  <p>声明内容若有调整，会更新本页顶部的日期。有问题、要删数据、或者觉得哪里写得不清楚，可以发邮件到 <a href="mailto:xcnahida@126.com">xcnahida@126.com</a>，或到 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/issues" target="_blank" rel="noopener">GitHub 仓库</a> 开 Issue。</p>
+
+  <p class="doc-back"><a href="/">← 返回首页</a></p>
+</main>
+</body>
+</html>

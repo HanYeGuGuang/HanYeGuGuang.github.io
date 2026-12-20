@@ -8,6 +8,7 @@
 | --- | --- |
 | `index.html` | 主页（结构与文案） |
 | `style.css` | 全站样式 |
+| `cookies.html` | Cookie 与隐私声明（独立页面，页脚、提示条、隐私说明都指向它） |
 | `js/ui.js` | 公共工具（轻提示、复制、焦点管理）、二维码弹窗、点击复制 |
 | `js/qr.js` | 浏览器端二维码生成（两步验证绑定用，来源与许可见文件头和 `qr.LICENSE.txt`） |
 | `js/auth.js` | 自建账号（邮箱/用户名 + 密码 + 两步验证）、GitHub 登录（设备码 / 令牌）、Star 数缓存与加星 |
@@ -35,7 +36,7 @@ python3 -m http.server 8000   # 然后打开 http://localhost:8000
 - **加歌**：把音频放进 `music/`，在 `js/player.js` 的 `LIST` 里加一行；同名 `.m4a/.jpg/.lrc` 自动关联。
 - **更换 Worker 地址**：改 `js/auth.js` 顶部 `CFG.proxy`，同时在 `index.html` 的 CSP（`connect-src`）里替换对应域名。
 - **新增第三方接口**：站点启用了严格 CSP（`<meta http-equiv="Content-Security-Policy">`），新域名必须加进 `connect-src` / `img-src`。
-- **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html ip-please/index.html ipo-please/index.html && bash scripts/check_csp.sh index.html 404.html && npx html-validate@8 index.html 404.html`
+- **检查**：`for f in js/*.js; do node --check $f; done && python3 scripts/check_html.py index.html 404.html cookies.html ip-please/index.html ipo-please/index.html && bash scripts/check_csp.sh index.html 404.html cookies.html && npx html-validate@8 index.html 404.html`
 
 ## 许可
 
