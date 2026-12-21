@@ -73,6 +73,11 @@
     return api('/admin/me').then(function (d) {
       ME = d;
       $('whoami').textContent = '已登录 · ' + (d.who || who || '') + (d.owner ? '（所有者）' : '（管理员：' + permText(d.perms) + '）');
+      var MAP = { overview: 'overview', comments: 'comments', users: 'users', roles: 'roles', playlist: 'playlist', admins: 'accounts' };
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+        var p = MAP[b.dataset.pane];
+        b.hidden = !!(p && !d.owner && (d.perms || []).indexOf(p) === -1);
+      });
       if (d.owner) {
         $('pwBtn').hidden = true;
       } else {
@@ -165,12 +170,13 @@
     var b = ev.target.closest('button[data-pane]');
     if (!b) return;
     Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['overview', 'comments', 'users', 'roles', 'playlist'].forEach(function (p) {
+    ['overview', 'comments', 'users', 'roles', 'admins', 'playlist'].forEach(function (p) {
       $('pane-' + p).hidden = p !== b.dataset.pane;
     });
     if (b.dataset.pane === 'comments') loadComments();
     if (b.dataset.pane === 'users') loadUsers();
     if (b.dataset.pane === 'roles') loadRoles();
+    if (b.dataset.pane === 'admins') loadAdmins();
     if (b.dataset.pane === 'playlist') loadPlaylist();
   });
 
@@ -308,6 +314,76 @@
         loadRoles();
       })
       .catch(function (e) { btn.disabled = false; toast(errText(e)); });
+  }
+
+  /* ---------- 管理员与权限 ---------- */
+  var ADM_ALL = [], ADM_LABELS = {};
+  function loadAdmins() {
+    api('/admin/admins').then(function (d) {
+      ADM_ALL = d.all || []; ADM_LABELS = d.labels || {};
+      var list = d.admins || [];
+      $('admCount').textContent = list.length ? ('共 ' + list.length + ' 个后台账号') : '还没有开通后台账号的管理员';
+      var tb = $('admTable').tBodies[0]; clear(tb);
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 5;
+        td0.textContent = '还没有开通后台账号的管理员。到「用户」页给管理员角色的人点「开通后台账号」即可。';
+        tr0.appendChild(td0); tb.appendChild(tr0); return;
+      }
+      list.forEach(function (a) {
+        var tr = document.createElement('tr');
+        var tdName = cell(tr, a.name + '（' + a.id + '）');
+        tdName.style.whiteSpace = 'nowrap';
+        var tdP = document.createElement('td');
+        tdP.style.minWidth = '260px';
+        var wrap = document.createElement('div');
+        wrap.style.display = 'flex'; wrap.style.flexWrap = 'wrap'; wrap.style.gap = '4px 12px';
+        var boxes = [];
+        ADM_ALL.forEach(function (k) {
+          var lb = document.createElement('label');
+          lb.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.value = k;
+          cb.checked = (a.perms || []).indexOf(k) > -1;
+          boxes.push(cb);
+          lb.appendChild(cb);
+          lb.appendChild(document.createTextNode(ADM_LABELS[k] || k));
+          wrap.appendChild(lb);
+        });
+        tdP.appendChild(wrap);
+        tr.appendChild(tdP);
+        cell(tr, a.lastLogin ? fmtTime(a.lastLogin) : '从未登录');
+        var tdS = document.createElement('td');
+        var sp = document.createElement('span');
+        sp.className = 'pill ' + (a.disabled ? 'bad' : 'ok');
+        sp.textContent = a.disabled ? '已停用' : '正常';
+        tdS.appendChild(sp); tr.appendChild(tdS);
+
+        var td = document.createElement('td');
+        var save = document.createElement('button');
+        save.className = 'sm'; save.type = 'button'; save.textContent = '保存权限';
+        save.style.whiteSpace = 'nowrap';
+        save.addEventListener('click', function () {
+          var perms = boxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          save.disabled = true; save.textContent = '保存中…';
+          api('/admin/admins/perms', { body: JSON.stringify({ id: a.id, perms: perms }) })
+            .then(function () { toast('已保存：' + (perms.map(function (k) { return ADM_LABELS[k] || k; }).join('、') || '无权限')); loadAdmins(); })
+            .catch(function (e) { toast(errText(e)); save.disabled = false; save.textContent = '保存权限'; });
+        });
+        var tg = document.createElement('button');
+        tg.className = 'ghost sm'; tg.style.marginLeft = '6px'; tg.style.whiteSpace = 'nowrap'; tg.type = 'button';
+        tg.textContent = a.disabled ? '启用' : '停用';
+        tg.addEventListener('click', function () {
+          if (!a.disabled && !confirm('停用 ' + a.name + ' 的后台账号？对方会被立刻踢出后台。')) return;
+          tg.disabled = true;
+          api('/admin/admins/status', { body: JSON.stringify({ id: a.id, disabled: !a.disabled }) })
+            .then(function () { toast(a.disabled ? '已启用' : '已停用'); loadAdmins(); })
+            .catch(function (e) { toast(errText(e)); tg.disabled = false; });
+        });
+        td.appendChild(save); td.appendChild(tg); tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
   }
 
   /* ---------- 用户 ---------- */
@@ -456,6 +532,7 @@
   /* ---------- 初始化 ---------- */
   $('cmtReload').addEventListener('click', loadComments);
   $('usrReload').addEventListener('click', loadUsers);
+  $('admReload').addEventListener('click', loadAdmins);
 
   if (token) {
     $('whoami').textContent = '正在校验登录状态…';

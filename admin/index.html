@@ -107,6 +107,7 @@
       <button data-pane="users" type="button">用户</button>
       <button data-pane="roles" type="button">角色</button>
       <button data-pane="playlist" type="button">歌单</button>
+      <button data-pane="admins" type="button">管理员</button>
     </nav>
 
     <section id="pane-overview">
@@ -159,6 +160,11 @@
       </div>
     </section>
 
+    <section id="pane-admins" hidden>
+      <p class="note">这里的账号都是「管理员」角色并且已经开通后台账号的人。勾选就是授权，保存后对方下一次操作立即生效；「停用」会让他当前已登录的会话立刻失效。</p>
+      <div class="bar"><span class="muted" id="admCount">—</span><button id="admReload" class="ghost sm" type="button">刷新</button></div>
+      <div class="scroll"><table id="admTable"><thead><tr><th>账号</th><th>权限</th><th>最后登录</th><th>状态</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+    </section>
     <section id="pane-playlist" hidden>
       <p class="note">保存会用下表整体覆盖云端歌单，只保留 歌名 / 歌手 / 音频地址 / 封面 / 歌词 五个字段。</p>
       <div class="card" style="padding:6px 10px">
