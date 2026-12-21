@@ -426,7 +426,12 @@
         var tdS = document.createElement('td');
         var sp = document.createElement('span');
         sp.className = 'pill ' + (a.disabled ? 'bad' : 'ok');
-        sp.textContent = a.disabled ? '已停用' : '正常';
+        if (a.disabled) {
+          var left = a.purgeIn != null ? Math.max(0, Math.ceil(a.purgeIn / 86400000)) : null;
+          sp.textContent = left != null ? ('已停用 · ' + left + ' 天后清理') : '已停用 · 待开始计 30 天';
+        } else {
+          sp.textContent = '正常';
+        }
         tdS.appendChild(sp); tr.appendChild(tdS);
 
         var td = document.createElement('td');
