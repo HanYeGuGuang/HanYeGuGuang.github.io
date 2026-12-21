@@ -232,8 +232,8 @@
         var tr = document.createElement('tr');
         cell(tr, fmtTime(a.at));
         cell(tr, a.name || a.id);
-        cell(tr, a.from || '普通用户');
-        cell(tr, a.to || '—');
+        cell(tr, [].concat(a.from || ['普通用户']).join('、'));
+        cell(tr, [].concat(a.to || []).join('、') || '—');
         cell(tr, a.reason || '—');
         var td = document.createElement('td');
         var ok = document.createElement('button');
@@ -252,7 +252,7 @@
     btn.disabled = true;
     api('/admin/roles/decision', { body: JSON.stringify({ id: id, approve: approve }) })
       .then(function (d) {
-        toast(approve ? ('已通过，当前角色：' + (d.role || '')) : '已驳回');
+        toast(approve ? ('已通过，当前角色：' + [].concat(d.roles || []).join('、')) : '已驳回');
         loadRoles();
       })
       .catch(function (e) { btn.disabled = false; toast(errText(e)); });

@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="avatar.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com; media-src 'self'; connect-src 'self' https://cloudflareinsights.com https://api.github.com https://api.hanyeguguang.ccwu.cc https://gh-login.hanyeguguang.workers.dev https://ipwho.is https://ipinfo.io https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="style.css?v=20261221k">
+<link rel="stylesheet" href="style.css?v=20261221l">
 </head>
 <body>
 <canvas id="netCanvas" aria-hidden="true"></canvas>
@@ -601,7 +601,7 @@
         <div><dt>注册时间</dt><dd id="pcCreated">–</dd></div>
       </dl>
       <div id="roleBox" hidden>
-        <div class="fld"><label for="roleSel">申请角色</label><select id="roleSel" class="pc-input"></select></div>
+        <div class="fld"><span>申请角色（最多 3 个，可多选）</span><div class="role-pick" id="rolePick"></div><p class="hint" id="roleTip" style="margin:6px 0 0"></p></div>
         <div class="fld"><label for="roleWhy">理由（选填，最多 120 字）</label><textarea id="roleWhy" class="pc-input" rows="2" maxlength="120" placeholder="想做什么、为什么需要这个角色"></textarea></div>
         <div class="err" id="roleErr" role="alert"></div>
         <div class="row"><button type="button" class="sm" id="roleGo">提交申请</button><button type="button" class="sm ghost" id="roleCancel">取消</button></div>
@@ -698,12 +698,12 @@
     <div class="row"><button type="button" id="offCancel">取消</button><button type="button" class="pri" id="offOk">关闭两步验证</button></div>
   </div>
 </div></div>
-<script src="js/ui.js?v=20261221k" defer></script>
-<script src="js/cookie.js?v=20261221k" defer></script>
-<script src="js/qr.js?v=20261221k" defer></script>
-<script src="js/auth.js?v=20261221k" defer></script>
-<script src="js/nav.js?v=20261221k" defer></script>
-<script src="js/spy.js?v=20261221k" defer></script>
+<script src="js/ui.js?v=20261221l" defer></script>
+<script src="js/cookie.js?v=20261221l" defer></script>
+<script src="js/qr.js?v=20261221l" defer></script>
+<script src="js/auth.js?v=20261221l" defer></script>
+<script src="js/nav.js?v=20261221l" defer></script>
+<script src="js/spy.js?v=20261221l" defer></script>
 
 <!-- 音乐播放器 -->
 <div class="mp" id="mp" role="region" aria-label="音乐播放器">
@@ -741,11 +741,11 @@
     <div class="mp-lyr" id="mpLyric"></div>
   </div>
 </div>
-<script src="js/player.js?v=20261221k" defer></script>
+<script src="js/player.js?v=20261221l" defer></script>
 
-<script src="js/ip.js?v=20261221k" defer></script>
-<script src="js/particles.js?v=20261221k" defer></script>
-<script src="js/spark.js?v=20261221k" defer></script>
+<script src="js/ip.js?v=20261221l" defer></script>
+<script src="js/particles.js?v=20261221l" defer></script>
+<script src="js/spark.js?v=20261221l" defer></script>
 
 
 
