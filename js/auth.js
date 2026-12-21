@@ -1031,7 +1031,7 @@
         ACC.adminReq = true;
         try { localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); } catch (e) {}
         renderRole();
-        toast('申请已提交，站长通过后会给你指定登录账号和一次性密码，10 分钟后发到 ' + (ACC.email || '你的邮箱'));
+        toast('申请已提交，站长通过后会给你指定登录账号和一次性密码，1 分钟后发到 ' + (ACC.email || '你的邮箱'));
         return;
       }
       b.textContent = '申请开通后台账号';

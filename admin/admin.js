@@ -366,7 +366,7 @@
           go.disabled = true; no.disabled = true; go.textContent = '提交中…';
           api('/admin/admins/approve', { body: JSON.stringify({ uid: r.uid, loginId: L, password: P }) })
             .then(function () {
-              toast('已通过：登录账号「' + L.toLowerCase() + '」会在 10 分钟后发到 ' + (r.email || '（对方没填邮箱）'));
+              toast('已通过：登录账号「' + L.toLowerCase() + '」会在 1 分钟后发到 ' + (r.email || '（对方没填邮箱）'));
               loadAdmReqs(); loadAdmins();
             })
             .catch(function (e) {
@@ -501,7 +501,7 @@
             ib.disabled = true; ib.textContent = '开通中…';
             api('/admin/admins/issue', { body: JSON.stringify({ id: u.id, loginId: lid, password: pw }) })
               .then(function () {
-                toast('已开通，10 分钟后系统会把登录账号和一次性密码发到 ' + (u.email || '（对方没填邮箱，发不出去）'));
+                toast('已开通，1 分钟后系统会把登录账号和一次性密码发到 ' + (u.email || '（对方没填邮箱，发不出去）'));
                 loadUsers();
               })
               .catch(function (e) { toast(errText(e)); ib.disabled = false; ib.textContent = '开通后台账号'; });
