@@ -9,3 +9,6 @@
 
 /*.css
   Cache-Control: no-cache, must-revalidate
+
+/admin/*
+  X-Robots-Tag: noindex

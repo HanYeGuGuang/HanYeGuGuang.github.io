@@ -607,7 +607,7 @@ input[type="text"],input[type="email"],input[type="password"],input[type="search
 .cmt-reply-hint .link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-size:12.5px;margin-left:6px}
   /* Cookie 同意提示条（右下角小气泡，手机上出现时把播放器顶上去） */
   .cookie{position:fixed;right:clamp(10px,2vw,22px);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(10px,2vw,18px));
-    z-index:80;width:min(366px,calc(100vw - 20px));display:flex;flex-direction:column;gap:10px;
+    z-index:69;width:min(366px,calc(100vw - 20px));display:flex;flex-direction:column;gap:10px;
     padding:clamp(13px,1.3vw,16px) clamp(14px,1.4vw,17px);border-radius:16px;
     background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -20px rgba(0,0,0,.62);
     opacity:0;transform:translateY(12px) scale(.98);transition:opacity .24s ease,transform .24s ease;
