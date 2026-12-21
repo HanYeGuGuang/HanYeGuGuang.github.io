@@ -1,2 +1,2 @@
 /page      /  200
-/page/*    /  200
+/page/:num /  200
