@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="avatar.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com; media-src 'self'; connect-src 'self' https://cloudflareinsights.com https://api.github.com https://api.hanyeguguang.ccwu.cc https://gh-login.hanyeguguang.workers.dev https://ipwho.is https://ipinfo.io https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="style.css?v=20261221l">
+<link rel="stylesheet" href="style.css?v=20261221m">
 </head>
 <body>
 <canvas id="netCanvas" aria-hidden="true"></canvas>
@@ -596,7 +596,7 @@
         <div><dt>显示名称</dt><dd><span id="pcRealName">–</span><input type="text" id="editName" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
         <div><dt>用户名</dt><dd><span id="pcUsername">–</span><input type="text" id="editUsername" class="pc-input" maxlength="16" autocomplete="off" hidden></dd></div>
         <div><dt>电子邮箱</dt><dd><span id="pcMailText">–</span> <span class="vbadge" id="pcMailBadge" hidden>已验证</span></dd></div>
-        <div><dt>角色</dt><dd><span id="pcRole">普通用户</span> <button type="button" class="sm ghost" id="roleApply">申请修改</button></dd></div>
+        <div><dt>角色</dt><dd><span id="pcRole">普通用户</span> <button type="button" class="sm ghost" id="roleApply">申请修改</button><span id="admStat" class="hint" hidden style="margin-left:8px"></span><button type="button" class="sm ghost" id="admOpen" hidden style="margin-left:6px">开通后台账号</button></dd></div>
         <div><dt>描述</dt><dd><span id="pcBio">这个人很懒，什么都没写</span><textarea id="editBio" class="pc-input" rows="2" maxlength="120" hidden></textarea></dd></div>
         <div><dt>注册时间</dt><dd id="pcCreated">–</dd></div>
       </dl>
@@ -698,12 +698,12 @@
     <div class="row"><button type="button" id="offCancel">取消</button><button type="button" class="pri" id="offOk">关闭两步验证</button></div>
   </div>
 </div></div>
-<script src="js/ui.js?v=20261221l" defer></script>
-<script src="js/cookie.js?v=20261221l" defer></script>
-<script src="js/qr.js?v=20261221l" defer></script>
-<script src="js/auth.js?v=20261221l" defer></script>
-<script src="js/nav.js?v=20261221l" defer></script>
-<script src="js/spy.js?v=20261221l" defer></script>
+<script src="js/ui.js?v=20261221m" defer></script>
+<script src="js/cookie.js?v=20261221m" defer></script>
+<script src="js/qr.js?v=20261221m" defer></script>
+<script src="js/auth.js?v=20261221m" defer></script>
+<script src="js/nav.js?v=20261221m" defer></script>
+<script src="js/spy.js?v=20261221m" defer></script>
 
 <!-- 音乐播放器 -->
 <div class="mp" id="mp" role="region" aria-label="音乐播放器">
@@ -741,11 +741,11 @@
     <div class="mp-lyr" id="mpLyric"></div>
   </div>
 </div>
-<script src="js/player.js?v=20261221l" defer></script>
+<script src="js/player.js?v=20261221m" defer></script>
 
-<script src="js/ip.js?v=20261221l" defer></script>
-<script src="js/particles.js?v=20261221l" defer></script>
-<script src="js/spark.js?v=20261221l" defer></script>
+<script src="js/ip.js?v=20261221m" defer></script>
+<script src="js/particles.js?v=20261221m" defer></script>
+<script src="js/spark.js?v=20261221m" defer></script>
 
 
 

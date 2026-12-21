@@ -219,7 +219,7 @@
       logs.slice(0, 30).forEach(function (l) {
         var tr = document.createElement('tr');
         cell(tr, fmtTime(l.time));
-        cell(tr, l.event || '—');
+        cell(tr, (l.event || '—') + (l.detail ? ' · ' + l.detail : ''));
         cell(tr, l.ip || '—');
         cell(tr, (l.ua || '—').slice(0, 40));
         tb.appendChild(tr);
@@ -281,7 +281,7 @@
           var tip = document.createElement('div');
           tip.className = 'note';
           tip.style.margin = '2px 0 0';
-          tip.textContent = '通过后会开通后台账号，并把账号、初始密码、权限发到该用户邮箱';
+          tip.textContent = '通过后不会自动发账号密码；需要该用户在「我的账号 → 角色」点「开通后台账号」，或你在用户表点「开通后台账号」代开';
           tdTo.appendChild(tip);
         }
         cell(tr, a.reason || '—');
