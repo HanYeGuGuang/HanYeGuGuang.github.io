@@ -258,7 +258,7 @@
     if (!c || !c.rt || ACC) return;
     post('/account/auto', { rt: c.rt }).then(function (d) {
       if (d && d.token) {
-        setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roles: d.roles || null, adminOpened: !!d.adminOpened, roleReq: d.roleReq || null });
+        setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roles: d.roles || null, adminOpened: !!d.adminOpened, adminReq: !!d.adminReq, roleReq: d.roleReq || null });
         paintBtn();
         loadAll(true);
         toast('已自动登录：' + d.username);
@@ -344,7 +344,7 @@
     loadTokens();
     if (!CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
-      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roles: d.roles || null, adminOpened: !!d.adminOpened, roleReq: d.roleReq || null }); renderAcct(); applyNotify(d.prefs); }
+      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roles: d.roles || null, adminOpened: !!d.adminOpened, adminReq: !!d.adminReq, roleReq: d.roleReq || null }); renderAcct(); applyNotify(d.prefs); }
       else if (d && d.error === 'unauthorized') { setAcc(null); openMain(false); }
     }).catch(function () {});
     setTimeout(function () { $('mfaToggle').focus(); }, 60);
@@ -363,10 +363,23 @@
     var rs = myRoles();
     $('pcRole').textContent = rs.join('、');
     if ($('admStat')) {
-      var isAdm = rs.indexOf('管理员') > -1;
+      var isAdm = rs.indexOf('管理员') > -1, ob = $('admOpen');
       $('admStat').hidden = !isAdm;
-      $('admOpen').hidden = !isAdm || !!ACC.adminOpened;
-      if (isAdm) $('admStat').textContent = ACC.adminOpened ? '后台账号：已开通' : '后台账号：未开通';
+      ob.hidden = !isAdm;
+      if (isAdm) {
+        if (ACC.adminOpened) {
+          $('admStat').textContent = '后台账号：已开通';
+          ob.hidden = true;
+        } else if (ACC.adminReq) {
+          $('admStat').textContent = '后台账号：已提交申请，等站长开通';
+          ob.disabled = true;
+          ob.textContent = '申请审核中';
+        } else {
+          $('admStat').textContent = '后台账号：未开通';
+          ob.disabled = false;
+          ob.textContent = '申请开通后台账号';
+        }
+      }
     }
     var rq = roleReqOf(), pend = $('rolePend'), btn = $('roleApply');
     if (rq) {
@@ -648,7 +661,7 @@
   function accDone(d, text) {
     var keep = !($('acRemember') && $('acRemember').checked === false);
     var u = $('acUser').value.trim() || d.username, m = d.email || $('acMail').value.trim() || '';
-    setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roles: d.roles || null, adminOpened: !!d.adminOpened, roleReq: d.roleReq || null });
+    setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roles: d.roles || null, adminOpened: !!d.adminOpened, adminReq: !!d.adminReq, roleReq: d.roleReq || null });
     closeModal();
     toast(text + d.username);
     if (!keep) { clearCred(); return; }
@@ -838,7 +851,7 @@
     if (!ACC || !CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
       if (d && d.error === 'unauthorized') setAcc(null);              // 仅明确失效才清除；网络错误保留
-      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roles: d.roles || null, adminOpened: !!d.adminOpened, roleReq: d.roleReq || null });
+      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roles: d.roles || null, adminOpened: !!d.adminOpened, adminReq: !!d.adminReq, roleReq: d.roleReq || null });
     }).catch(function () {});
   }
   function accLogout() {
@@ -1011,17 +1024,18 @@
   $('admOpen').addEventListener('click', function () {
     if (!ACC) return;
     var b = $('admOpen');
-    b.disabled = true; b.textContent = '开通中…';
+    b.disabled = true; b.textContent = '提交中…';
     post('/account/admin/issue', {}, ACC.token).then(function (d) {
-      b.disabled = false; b.textContent = '开通后台账号';
-      if (d && d.ok) {
-        ACC.adminOpened = true;
+      b.disabled = false;
+      if (d && d.ok && d.pending) {
+        ACC.adminReq = true;
         try { localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); } catch (e) {}
         renderRole();
-        toast('后台账号已开通，账号和一次性密码已发到 ' + (ACC.email || '你的邮箱'));
+        toast('申请已提交，站长通过后会给你指定登录账号和一次性密码，10 分钟后发到 ' + (ACC.email || '你的邮箱'));
         return;
       }
-      var m = { not_admin: '你还没有管理员角色。', already_open: '你已经有后台账号了。', mail_unavailable: '系统没配好发信，请联系站长开通。', mail_failed: '邮件发送失败，请稍后重试或联系站长。' };
+      b.textContent = '申请开通后台账号';
+      var m = { not_admin: '你还没有管理员角色。', already_open: '你已经有后台账号了。', already_pending: '你已经提交过申请了，等站长开通就行。', mail_unavailable: '系统没配好发信，请联系站长开通。', mail_failed: '通知站长失败，请稍后重试。' };
       toast((d && m[d.error]) || msg(d));
     }).catch(function () { b.disabled = false; b.textContent = '开通后台账号'; toast(netErr()); });
   });

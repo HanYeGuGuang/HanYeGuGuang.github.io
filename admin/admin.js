@@ -58,7 +58,10 @@
       cannot_lock_owner: '站长账号不能封禁或删除',
       not_found: '目标不存在',
       bad_id: '参数不合法',
-      bad_data: '歌单数据格式不对'
+      bad_data: '歌单数据格式不对',
+      login_taken: '这个登录账号已经被占用了，换一个',
+      weak_password: '密码至少 8 位、最多 64 位',
+      bad_login: '登录账号不合法（1–40 个字符）'
     };
     return m[e.message] || e.message || '请求失败';
   }
@@ -176,7 +179,7 @@
     if (b.dataset.pane === 'comments') loadComments();
     if (b.dataset.pane === 'users') loadUsers();
     if (b.dataset.pane === 'roles') loadRoles();
-    if (b.dataset.pane === 'admins') loadAdmins();
+    if (b.dataset.pane === 'admins') { loadAdmReqs(); loadAdmins(); }
     if (b.dataset.pane === 'playlist') loadPlaylist();
   });
 
@@ -318,6 +321,72 @@
 
   /* ---------- 管理员与权限 ---------- */
   var ADM_ALL = [], ADM_LABELS = {};
+  function randPwLocal(n) {
+    var abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', o = '';
+    var buf = new Uint32Array(n);
+    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(buf) : buf.forEach(function (_, i) { buf[i] = Math.random() * 4294967296; });
+    for (var i = 0; i < n; i++) o += abc[buf[i] % abc.length];
+    return o;
+  }
+  function loadAdmReqs() {
+    var tb = $('reqTable').tBodies[0];
+    api('/admin/admins/requests').then(function (d) {
+      var list = d.requests || [];
+      $('reqCount').textContent = list.length ? ('待审 ' + list.length + ' 条') : '没有待审的开通申请';
+      clear(tb);
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 4;
+        td0.textContent = '还没有人申请开通后台账号。管理员在「我的账号 → 角色」点「申请开通后台账号」后会出现在这里。';
+        tr0.appendChild(td0); tb.appendChild(tr0); return;
+      }
+      list.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var tdN = cell(tr, r.name || r.uid);
+        tdN.style.whiteSpace = 'nowrap';
+        cell(tr, r.email || '—');
+        cell(tr, r.at ? fmtTime(r.at) : '—');
+        var td = document.createElement('td');
+        td.style.minWidth = '320px';
+        var lid = document.createElement('input');
+        lid.type = 'text'; lid.value = r.name || r.uid; lid.placeholder = '登录账号';
+        lid.style.cssText = 'width:110px;margin-right:6px';
+        var pw = document.createElement('input');
+        pw.type = 'text'; pw.value = randPwLocal(12); pw.placeholder = '一次性密码';
+        pw.style.cssText = 'width:120px;margin-right:6px';
+        var go = document.createElement('button');
+        go.className = 'sm'; go.type = 'button'; go.textContent = '通过';
+        var no = document.createElement('button');
+        no.className = 'ghost sm'; no.type = 'button'; no.textContent = '驳回';
+        no.style.marginLeft = '6px';
+        go.addEventListener('click', function () {
+          var L = (lid.value || '').trim(), P = pw.value || '';
+          if (!L) { toast('登录账号不能为空'); return; }
+          if (P.length < 8) { toast('密码至少 8 位'); return; }
+          go.disabled = true; no.disabled = true; go.textContent = '提交中…';
+          api('/admin/admins/approve', { body: JSON.stringify({ uid: r.uid, loginId: L, password: P }) })
+            .then(function () {
+              toast('已通过：登录账号「' + L.toLowerCase() + '」会在 10 分钟后发到 ' + (r.email || '（对方没填邮箱）'));
+              loadAdmReqs(); loadAdmins();
+            })
+            .catch(function (e) {
+              toast(errText(e));
+              go.disabled = false; no.disabled = false; go.textContent = '通过';
+            });
+        });
+        no.addEventListener('click', function () {
+          if (!confirm('驳回「' + (r.name || r.uid) + '」的开通申请？')) return;
+          go.disabled = true; no.disabled = true;
+          api('/admin/admins/reject', { body: JSON.stringify({ uid: r.uid }) })
+            .then(function () { toast('已驳回'); loadAdmReqs(); })
+            .catch(function (e) { toast(errText(e)); go.disabled = false; no.disabled = false; });
+        });
+        td.appendChild(lid); td.appendChild(pw); td.appendChild(go); td.appendChild(no);
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
+  }
   function loadAdmins() {
     api('/admin/admins').then(function (d) {
       ADM_ALL = d.all || []; ADM_LABELS = d.labels || {};
@@ -421,11 +490,18 @@
           ib.textContent = '开通后台账号';
           ib.style.marginLeft = '6px';
           ib.addEventListener('click', function () {
-            if (!confirm('给「' + (u.name || u.id) + '」开通后台账号？初始密码会发到 ' + (u.email || '（无邮箱）'))) return;
+            var nm = u.name || u.id;
+            var lid = prompt('给「' + nm + '」开通后台账号\n\n请输入登录账号（1–40 个字符，不能和已开通的重复）：', u.name || u.id);
+            if (lid === null) return;
+            lid = (lid || '').trim();
+            if (!lid) { toast('登录账号不能为空'); return; }
+            var pw = prompt('请输入一次性密码（8–64 位，对方首次登录后可以自行修改）：', randPwLocal(12));
+            if (pw === null) return;
+            if (pw.length < 8) { toast('密码至少 8 位'); return; }
             ib.disabled = true; ib.textContent = '开通中…';
-            api('/admin/admins/issue', { body: JSON.stringify({ id: u.id }) })
-              .then(function (d) {
-                toast(d.sent ? '已开通，账号与初始密码已发到邮箱' : '已开通，但邮件没发出去（检查 SMTP 配置）');
+            api('/admin/admins/issue', { body: JSON.stringify({ id: u.id, loginId: lid, password: pw }) })
+              .then(function () {
+                toast('已开通，10 分钟后系统会把登录账号和一次性密码发到 ' + (u.email || '（对方没填邮箱，发不出去）'));
                 loadUsers();
               })
               .catch(function (e) { toast(errText(e)); ib.disabled = false; ib.textContent = '开通后台账号'; });
@@ -532,7 +608,7 @@
   /* ---------- 初始化 ---------- */
   $('cmtReload').addEventListener('click', loadComments);
   $('usrReload').addEventListener('click', loadUsers);
-  $('admReload').addEventListener('click', loadAdmins);
+  $('admReload').addEventListener('click', function () { loadAdmReqs(); loadAdmins(); });
 
   if (token) {
     $('whoami').textContent = '正在校验登录状态…';
