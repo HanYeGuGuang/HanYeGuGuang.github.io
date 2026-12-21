@@ -63,6 +63,48 @@
     return m[e.message] || e.message || '请求失败';
   }
 
+  /* ---------- 身份与改密 ---------- */
+  var ME = null;
+  function permText(perms) {
+    if (!ME || !ME.labels) return '';
+    return (perms || []).map(function (k) { return ME.labels[k] || k; }).join('、');
+  }
+  function loadMe(who, perms, mustChange) {
+    return api('/admin/me').then(function (d) {
+      ME = d;
+      $('whoami').textContent = '已登录 · ' + (d.who || who || '') + (d.owner ? '（所有者）' : '（管理员：' + permText(d.perms) + '）');
+      if (d.owner) {
+        $('pwBtn').hidden = true;
+      } else {
+        $('pwBtn').hidden = false;
+        if (d.mustChange) {
+          $('pwBox').hidden = false;
+          $('pwNote').textContent = '这是首次登录，请先把邮件里的初始密码改掉再使用后台。';
+        }
+      }
+    }).catch(function () {});
+  }
+  $('pwBtn').addEventListener('click', function () {
+    $('pwBox').hidden = !$('pwBox').hidden;
+    $('pwNote').textContent = ME && ME.owner ? '所有者密码保存在 Cloudflare 的 secrets 里，不在后台改。' : '改完其他标签页的登录会失效，需要重新登录。';
+  });
+  $('pwCancel').addEventListener('click', function () { $('pwBox').hidden = true; });
+  $('pwSave').addEventListener('click', function () {
+    var o = $('pwOld').value, n = $('pwNew').value;
+    if (!o || !n) { toast('请填写当前密码和新密码'); return; }
+    if (n.length < 8 || n.length > 64) { toast('新密码请 8～64 位'); return; }
+    var b = $('pwSave'); b.disabled = true; b.textContent = '保存中…';
+    api('/admin/password', { body: JSON.stringify({ old: o, new: n }) })
+      .then(function () {
+        $('pwOld').value = ''; $('pwNew').value = '';
+        $('pwBox').hidden = true;
+        toast('密码已更新，请用新密码重新登录');
+        dropLogin();
+      })
+      .catch(function (e) { toast(errText(e)); })
+      .then(function () { b.disabled = false; b.textContent = '保存新密码'; });
+  });
+
   /* ---------- 登录态 ---------- */
   function showApp() {
     $('login').hidden = true;
@@ -91,6 +133,7 @@
         if (!d.token) throw new Error('没有返回令牌');
         saveToken(d.token);
         $('whoami').textContent = '已登录 · 会话有效至 ' + fmtTime(d.expires);
+        loadMe(d.who, d.perms, d.mustChange);
         $('lp').value = '';
         toast('登录成功');
         showApp();
@@ -233,7 +276,14 @@
         cell(tr, fmtTime(a.at));
         cell(tr, a.name || a.id);
         cell(tr, [].concat(a.from || ['普通用户']).join('、'));
-        cell(tr, [].concat(a.to || []).join('、') || '—');
+        var tdTo = cell(tr, [].concat(a.to || []).join('、') || '—');
+        if ([].concat(a.to || []).indexOf('管理员') > -1) {
+          var tip = document.createElement('div');
+          tip.className = 'note';
+          tip.style.margin = '2px 0 0';
+          tip.textContent = '通过后会开通后台账号，并把账号、初始密码、权限发到该用户邮箱';
+          tdTo.appendChild(tip);
+        }
         cell(tr, a.reason || '—');
         var td = document.createElement('td');
         var ok = document.createElement('button');
@@ -280,7 +330,30 @@
           tdName.appendChild(p);
         }
         cell(tr, u.email || '—');
-        cell(tr, u.role || '普通用户');
+        var tdRole = cell(tr, u.role || '普通用户');
+        if (u.admin) {
+          var ap = document.createElement('span');
+          ap.className = 'pill';
+          ap.style.marginLeft = '6px';
+          ap.textContent = '有后台账号';
+          tdRole.appendChild(ap);
+        } else if ((u.role || '').indexOf('管理员') > -1) {
+          var ib = document.createElement('button');
+          ib.className = 'sm ghost'; ib.type = 'button';
+          ib.textContent = '开通后台账号';
+          ib.style.marginLeft = '6px';
+          ib.addEventListener('click', function () {
+            if (!confirm('给「' + (u.name || u.id) + '」开通后台账号？初始密码会发到 ' + (u.email || '（无邮箱）'))) return;
+            ib.disabled = true; ib.textContent = '开通中…';
+            api('/admin/admins/issue', { body: JSON.stringify({ id: u.id }) })
+              .then(function (d) {
+                toast(d.sent ? '已开通，账号与初始密码已发到邮箱' : '已开通，但邮件没发出去（检查 SMTP 配置）');
+                loadUsers();
+              })
+              .catch(function (e) { toast(errText(e)); ib.disabled = false; ib.textContent = '开通后台账号'; });
+          });
+          tdRole.appendChild(ib);
+        }
         cell(tr, fmtTime(u.created));
         cell(tr, u.twoFA ? '已开' : '未开');
         var tdS = document.createElement('td');

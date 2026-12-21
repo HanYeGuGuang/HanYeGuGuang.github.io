@@ -87,8 +87,19 @@
         <h1>管理后台</h1>
         <div class="muted" id="whoami">已登录</div>
       </div>
-      <button id="logoutBtn" class="ghost sm" type="button">退出登录</button>
+      <div style="display:flex;gap:8px">
+        <button id="pwBtn" class="ghost sm" type="button">修改密码</button>
+        <button id="logoutBtn" class="ghost sm" type="button">退出登录</button>
+      </div>
     </header>
+    <section id="pwBox" class="card" hidden style="margin-bottom:12px">
+      <h2 style="font-size:15px;margin:0 0 10px">修改后台密码</h2>
+      <div class="fld"><label for="pwOld">当前密码</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+      <div class="fld"><label for="pwNew">新密码</label><input id="pwNew" type="password" autocomplete="new-password" placeholder="8～64 位"></div>
+      <p class="note" id="pwNote" style="margin:6px 0 12px"></p>
+      <button id="pwSave" class="sm" type="button">保存新密码</button>
+      <button id="pwCancel" class="ghost sm" type="button" style="margin-left:6px">取消</button>
+    </section>
 
     <nav class="tabs" id="tabs">
       <button data-pane="overview" class="on" type="button">概览</button>
