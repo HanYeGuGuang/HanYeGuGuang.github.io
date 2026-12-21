@@ -82,7 +82,7 @@
           $('pwNote').textContent = '这是首次登录，请先把邮件里的初始密码改掉再使用后台。';
         }
       }
-    }).catch(function () {});
+    }).catch(function () { $('whoami').textContent = '已登录 · 会话有效'; });
   }
   $('pwBtn').addEventListener('click', function () {
     $('pwBox').hidden = !$('pwBox').hidden;
@@ -109,6 +109,8 @@
   function showApp() {
     $('login').hidden = true;
     $('app').hidden = false;
+    $('whoami').textContent = '已登录';
+    loadMe().catch(function () {});
     loadOverview();
   }
   function dropLogin() {
@@ -116,6 +118,7 @@
     try { sessionStorage.removeItem(TKEY); } catch (e) {}
     $('app').hidden = true;
     $('login').hidden = false;
+    $('whoami').textContent = '未登录';
   }
   function saveToken(t) {
     token = t;
@@ -133,7 +136,6 @@
         if (!d.token) throw new Error('没有返回令牌');
         saveToken(d.token);
         $('whoami').textContent = '已登录 · 会话有效至 ' + fmtTime(d.expires);
-        loadMe(d.who, d.perms, d.mustChange);
         $('lp').value = '';
         toast('登录成功');
         showApp();
