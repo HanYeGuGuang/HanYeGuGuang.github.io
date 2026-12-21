@@ -427,14 +427,16 @@
   function fileToAvatar(file) {
     return new Promise(function (res, rej) {
       var img = new Image(), url = URL.createObjectURL(file);
+      var timer = setTimeout(function () { URL.revokeObjectURL(url); rej(new Error('图片读取失败')); }, 12000);
       img.onload = function () {
+        clearTimeout(timer);
         var size = 96, s = Math.min(img.width, img.height), x = (img.width - s) / 2, y = (img.height - s) / 2;
         var c = document.createElement('canvas'); c.width = c.height = size;
         c.getContext('2d').drawImage(img, x, y, s, s, 0, 0, size, size);
         URL.revokeObjectURL(url);
         res(c.toDataURL('image/jpeg', 0.85));
       };
-      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('图片读取失败')); };
+      img.onerror = function () { clearTimeout(timer); URL.revokeObjectURL(url); rej(new Error('图片读取失败')); };
       img.src = url;
     });
   }
@@ -926,10 +928,15 @@
   $('avaUpload').addEventListener('click', function () { $('avaFile').click(); });
   $('avaFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 15 * 1024 * 1024) { toast('图片超过 15 MB，换一张小一点的。'); this.value = ''; return; }
     fileToAvatar(f).then(function (dataUrl) {
       var p = readProfile(); p.avatar = dataUrl; saveProfile(p);
-      renderColorDots(); paintAvatar(); toast('头像已更新（本机）。');
-    }).catch(function () { toast(netErr()); });
+      renderColorDots(); paintAvatar(); toast('头像已更新（只存在这台设备上）。');
+    }).catch(function (e) {
+      toast(e && /读取失败/.test(e.message || '')
+        ? '这张图片打不开：可能是 HEIC / RAW 等浏览器不支持的格式，换成 JPG 或 PNG 再试。'
+        : '头像处理失败，请重试。');
+    });
     this.value = '';
   });
   $('avaRemove').addEventListener('click', function () {
