@@ -402,12 +402,36 @@
       }
       list.forEach(function (a) {
         var tr = document.createElement('tr');
-        var tdName = cell(tr, a.name + '（' + a.id + '）');
-        tdName.style.whiteSpace = 'nowrap';
-        var tdP = document.createElement('td');
-        tdP.style.minWidth = '260px';
+        var td = document.createElement('td');
+        td.colSpan = 5;
+        td.style.cssText = 'padding:12px 10px;border-bottom:1px solid #eceff4';
+
+        var head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px';
+        var nm = document.createElement('b');
+        nm.textContent = a.name + '（' + a.id + '）';
+        nm.style.fontSize = '13.5px';
+        head.appendChild(nm);
+        var sp = document.createElement('span');
+        sp.className = 'pill ' + (a.disabled ? 'bad' : 'ok');
+        sp.style.whiteSpace = 'nowrap';
+        if (a.disabled) {
+          var left = a.purgeIn != null ? Math.max(0, Math.ceil(a.purgeIn / 86400000)) : null;
+          sp.textContent = left != null ? ('已停用 · 剩 ' + left + ' 天') : '已停用';
+          sp.title = left != null ? ('停用满 30 天后由系统自动清理，还剩 ' + left + ' 天') : '停用满 30 天后由系统自动清理';
+        } else {
+          sp.textContent = '正常';
+        }
+        head.appendChild(sp);
+        var lg = document.createElement('span');
+        lg.className = 'muted';
+        lg.style.cssText = 'font-size:12px';
+        lg.textContent = '最后登录 ' + (a.lastLogin ? fmtTime(a.lastLogin) : '—');
+        head.appendChild(lg);
+        td.appendChild(head);
+
         var wrap = document.createElement('div');
-        wrap.style.display = 'flex'; wrap.style.flexWrap = 'wrap'; wrap.style.gap = '4px 12px';
+        wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px';
         var boxes = [];
         ADM_ALL.forEach(function (k) {
           var lb = document.createElement('label');
@@ -420,21 +444,10 @@
           lb.appendChild(document.createTextNode(ADM_LABELS[k] || k));
           wrap.appendChild(lb);
         });
-        tdP.appendChild(wrap);
-        tr.appendChild(tdP);
-        cell(tr, a.lastLogin ? fmtTime(a.lastLogin) : '从未登录');
-        var tdS = document.createElement('td');
-        var sp = document.createElement('span');
-        sp.className = 'pill ' + (a.disabled ? 'bad' : 'ok');
-        if (a.disabled) {
-          var left = a.purgeIn != null ? Math.max(0, Math.ceil(a.purgeIn / 86400000)) : null;
-          sp.textContent = left != null ? ('已停用 · ' + left + ' 天后清理') : '已停用 · 待开始计 30 天';
-        } else {
-          sp.textContent = '正常';
-        }
-        tdS.appendChild(sp); tr.appendChild(tdS);
+        td.appendChild(wrap);
 
-        var td = document.createElement('td');
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
         var save = document.createElement('button');
         save.className = 'sm'; save.type = 'button'; save.textContent = '保存权限';
         save.style.whiteSpace = 'nowrap';
@@ -446,16 +459,18 @@
             .catch(function (e) { toast(errText(e)); save.disabled = false; save.textContent = '保存权限'; });
         });
         var tg = document.createElement('button');
-        tg.className = 'ghost sm'; tg.style.marginLeft = '6px'; tg.style.whiteSpace = 'nowrap'; tg.type = 'button';
+        tg.className = 'ghost sm'; tg.style.whiteSpace = 'nowrap'; tg.type = 'button';
         tg.textContent = a.disabled ? '启用' : '停用';
         tg.addEventListener('click', function () {
-          if (!a.disabled && !confirm('停用 ' + a.name + ' 的后台账号？对方会被立刻踢出后台。')) return;
+          if (!a.disabled && !confirm('停用 ' + a.name + ' 的后台账号？对方会被立刻踢出后台；这个账号只在后台保留 30 天，30 天后自动清理。')) return;
           tg.disabled = true;
           api('/admin/admins/status', { body: JSON.stringify({ id: a.id, disabled: !a.disabled }) })
-            .then(function () { toast(a.disabled ? '已启用' : '已停用'); loadAdmins(); })
+            .then(function () { toast(a.disabled ? '已启用' : '已停用，30 天后自动清理'); loadAdmins(); })
             .catch(function (e) { toast(errText(e)); tg.disabled = false; });
         });
-        td.appendChild(save); td.appendChild(tg); tr.appendChild(td);
+        bar.appendChild(save); bar.appendChild(tg);
+        td.appendChild(bar);
+        tr.appendChild(td);
         tb.appendChild(tr);
       });
     }).catch(function (e) { toast(errText(e)); });
