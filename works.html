@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短视频作品 · 寒夜孤光</title>
+<meta name="description" content="寒夜孤光在 YouTube、哔哩哔哩、抖音、快手发布的短视频作品合集。">
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--line:#e6e9f0;--ink:#16181d;--muted:#6b7280;--brand:#2f6fe4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13.5px}
+  h1{font-size:22px;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .plat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px}
+  .chip b{font-weight:600}
+  .chip i{font-style:normal;font-size:11px;color:var(--muted)}
+  h2{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:11.5px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(24,34,60,.08)}
+  .thumb{position:relative;aspect-ratio:16/9;background:#e9edf5}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb.nofoto{background:linear-gradient(135deg,#dfe7f7,#eef2fb);display:flex;align-items:center;justify-content:center}
+  .thumb.nofoto:before{content:"▶";font-size:26px;color:#9fb0d0}
+  .thumb .pl{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
+  .cbody{padding:10px 12px 12px}
+  .ctitle{font-size:13.5px;line-height:1.45;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cdate{font-size:11.5px;color:var(--muted)}
+  .gate{background:var(--card);border:1px dashed #d7dce8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .gate p{margin:0;color:var(--muted);font-size:13px}
+  .go{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:99px;background:var(--brand);color:#fff;font-size:13px;font-weight:600}
+  .state{color:var(--muted);font-size:13.5px;padding:10px 0}
+  .foot{margin-top:34px;color:#9aa3b2;font-size:11.5px;line-height:1.7;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="index.html">← 返回首页</a></div>
+  <h1>短视频作品</h1>
+  <p class="sub">这里汇总我在各平台发布的短视频。YouTube 与哔哩哔哩由站点定时同步，抖音与快手因平台限制只提供主页入口。</p>
+
+  <div class="plat" id="plat"></div>
+  <div id="body"><p class="state">正在读取作品…</p></div>
+
+  <p class="foot">© 2026 HanYeGuGuang's personal blog<br>🇨🇳Leixi Town, Guixi City, Yingtan, Jiangxi Province, China<br>ZIP 335000</p>
+</div>
+
+<script>
+(function () {
+  var API = 'https://api.hanyeguguang.ccwu.cc';
+  var PLAT_NAME = { youtube: 'YouTube', bilibili: '哔哩哔哩', douyin: '抖音', kuaishou: '快手' };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  fetch(API + '/works?t=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+    var src = (d && d.sources) || [];
+    var plat = document.getElementById('plat'), body = document.getElementById('body');
+    plat.innerHTML = ''; body.innerHTML = '';
+    if (!src.length) { body.appendChild(el('p', 'state', '暂时拿不到作品列表，请稍后再来。')); return; }
+    src.forEach(function (s) {
+      var c = el('span', 'chip');
+      var b = el('b', '', PLAT_NAME[s.platform] || s.label);
+      var i = el('i', '', s.status === 'ok' ? (s.items.length + ' 条已同步') : '跳转主页');
+      c.appendChild(b); c.appendChild(i);
+      c.style.cursor = 'pointer';
+      c.addEventListener('click', function () { window.open(s.url, '_blank', 'noopener'); });
+      plat.appendChild(c);
+    });
+
+    src.forEach(function (s) {
+      var h = el('h2');
+      h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
+      var tg = el('span', 'tag', s.status === 'ok' ? '站点同步' : '主页入口');
+      h.appendChild(tg);
+      body.appendChild(h);
+
+      if (s.status === 'ok' && s.items.length) {
+        var g = el('div', 'grid');
+        s.items.forEach(function (it) {
+          var a = el('a', 'card');
+          a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+          var th = el('div', 'thumb');
+          if (it.cover) {
+            var img = new Image(); img.loading = 'lazy'; img.src = it.cover; img.alt = '';
+            img.onerror = function () { th.classList.add('nofoto'); this.remove(); };
+            th.appendChild(img);
+          } else th.classList.add('nofoto');
+          var pl = el('span', 'pl', PLAT_NAME[s.platform] || s.label);
+          th.appendChild(pl);
+          a.appendChild(th);
+          var cb = el('div', 'cbody');
+          cb.appendChild(el('p', 'ctitle', it.title || '（无标题）'));
+          cb.appendChild(el('div', 'cdate', fmt(it.at)));
+          a.appendChild(cb);
+          g.appendChild(a);
+        });
+        body.appendChild(g);
+        return;
+      }
+      var gate = el('div', 'gate');
+      var msg = s.status === 'blocked'
+        ? ((PLAT_NAME[s.platform] || s.label) + ' 这边没法自动同步（' + (s.message || '平台限制') + '），点下面按钮直接去主页看最新。')
+        : ('暂时没同步到 ' + (PLAT_NAME[s.platform] || s.label) + ' 的作品，点下面按钮去主页。');
+      gate.appendChild(el('p', '', msg));
+      var go = el('a', 'go', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页 →');
+      go.href = s.url; go.target = '_blank'; go.rel = 'noopener';
+      gate.appendChild(go);
+      body.appendChild(gate);
+    });
+  }).catch(function () {
+    document.getElementById('body').innerHTML = '<p class="state">读取失败，请检查网络后刷新。</p>';
+  });
+})();
+</script>
+</body>
+</html>
