@@ -655,6 +655,7 @@
       var pn = document.createElement('span'); pn.textContent = WK_NAME[it.platform] || it.platform;
       h.appendChild(pn);
       if (it.at) { var dt = document.createElement('span'); dt.textContent = wkDate(it.at); h.appendChild(dt); }
+      if (it.pin) { var pg2 = document.createElement('span'); pg2.className = 'wktag'; pg2.textContent = '置顶'; h.appendChild(pg2); }
       d.appendChild(h);
       var a = document.createElement('a'); a.className = 'wktt';
       a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = it.title;
@@ -664,6 +665,10 @@
         d.appendChild(cv);
       }
       var act = document.createElement('div'); act.className = 'wkact';
+      var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'ghost sm';
+      pin.textContent = it.pin ? '取消置顶' : '置顶';
+      pin.addEventListener('click', function () { it.pin = !it.pin; wkRender(); });
+      act.appendChild(pin);
       var up = document.createElement('button'); up.type = 'button'; up.className = 'ghost sm'; up.textContent = '↑ 上移';
       up.disabled = i === 0;
       up.addEventListener('click', function () { wk.splice(i - 1, 0, wk.splice(i, 1)[0]); wkRender(); });
@@ -696,10 +701,43 @@
       url: url,
       cover: $('wkCover').value.trim(),
       at: at || Date.now(),
+      pin: false,
     });
     $('wkTitle').value = ''; $('wkUrl').value = ''; $('wkCover').value = ''; $('wkAt').value = '';
     wkRender();
     toast('已加入列表，记得点保存');
+  });
+
+
+  $('wkBatchAdd').addEventListener('click', function () {
+    var raw = $('wkBatch').value.split(/\r?\n/);
+    var plat = $('wkBatchPlat').value;
+    var added = 0, skipped = 0;
+    raw.forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var m = line.match(/https?:\/\/[^\s|]+/i);
+      if (!m) { skipped++; return; }
+      var url = m[0];
+      var title = line.replace(url, '').replace(/[|｜]+$/, '').trim();
+      title = title.replace(/^[|｜\-–—:：]+/, '').trim();
+      if (!title) title = url;
+      if (title.length > 120) title = title.slice(0, 120);
+      wk.unshift({
+        id: 'm' + Date.now() + Math.floor(Math.random() * 1e4) + added,
+        platform: plat,
+        title: title,
+        url: url,
+        cover: '',
+        at: Date.now(),
+        pin: false,
+      });
+      added++;
+    });
+    if (!added) { toast(skipped ? '这些行里没找到链接' : '先粘贴点东西进来'); return; }
+    $('wkBatch').value = '';
+    wkRender();
+    toast('已加入 ' + added + ' 条' + (skipped ? '，跳过 ' + skipped + ' 行' : '') + '，记得点保存');
   });
 
   $('wkSave').addEventListener('click', function () {

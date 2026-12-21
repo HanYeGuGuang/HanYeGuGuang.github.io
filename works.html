@@ -28,6 +28,7 @@
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .thumb.nofoto{background:linear-gradient(135deg,#dfe7f7,#eef2fb);display:flex;align-items:center;justify-content:center}
   .thumb.nofoto:before{content:"▶";font-size:26px;color:#9fb0d0}
+  .thumb .pin{position:absolute;left:8px;top:8px;background:#e2574c;color:#fff;font-size:10.5px;padding:1px 8px;border-radius:99px}
   .thumb .pl{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
   .cbody{padding:10px 12px 12px}
   .ctitle{font-size:13.5px;line-height:1.45;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -94,6 +95,7 @@
             img.onerror = function () { th.classList.add('nofoto'); this.remove(); };
             th.appendChild(img);
           } else th.classList.add('nofoto');
+          if (it.pin) th.appendChild(el('span', 'pin', '置顶'));
           var pl = el('span', 'pl', PLAT_NAME[s.platform] || s.label);
           th.appendChild(pl);
           a.appendChild(th);
