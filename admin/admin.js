@@ -61,7 +61,8 @@
       bad_data: '歌单数据格式不对',
       login_taken: '这个登录账号已经被占用了，换一个',
       weak_password: '密码至少 8 位、最多 64 位',
-      bad_login: '登录账号不合法（1–40 个字符）'
+      bad_login: '登录账号不合法（1–40 个字符）',
+      bad_url: '后台网址要以 http:// 或 https:// 开头'
     };
     return m[e.message] || e.message || '请求失败';
   }
@@ -364,7 +365,7 @@
           if (!L) { toast('登录账号不能为空'); return; }
           if (P.length < 8) { toast('密码至少 8 位'); return; }
           go.disabled = true; no.disabled = true; go.textContent = '提交中…';
-          api('/admin/admins/approve', { body: JSON.stringify({ uid: r.uid, loginId: L, password: P }) })
+          api('/admin/admins/approve', { body: JSON.stringify({ uid: r.uid, loginId: L, password: P, adminUrl: ($('reqUrl') && $('reqUrl').value || '').trim() }) })
             .then(function () {
               toast('已通过：登录账号「' + L.toLowerCase() + '」会在 1 分钟后发到 ' + (r.email || '（对方没填邮箱）'));
               loadAdmReqs(); loadAdmins();
@@ -499,7 +500,7 @@
             if (pw === null) return;
             if (pw.length < 8) { toast('密码至少 8 位'); return; }
             ib.disabled = true; ib.textContent = '开通中…';
-            api('/admin/admins/issue', { body: JSON.stringify({ id: u.id, loginId: lid, password: pw }) })
+            api('/admin/admins/issue', { body: JSON.stringify({ id: u.id, loginId: lid, password: pw, adminUrl: ($('reqUrl') && $('reqUrl').value || '').trim() }) })
               .then(function () {
                 toast('已开通，1 分钟后系统会把登录账号和一次性密码发到 ' + (u.email || '（对方没填邮箱，发不出去）'));
                 loadUsers();
