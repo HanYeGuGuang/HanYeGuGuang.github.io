@@ -258,7 +258,7 @@
     if (!c || !c.rt || ACC) return;
     post('/account/auto', { rt: c.rt }).then(function (d) {
       if (d && d.token) {
-        setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
+        setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roleReq: d.roleReq || null });
         paintBtn();
         loadAll(true);
         toast('已自动登录：' + d.username);
@@ -344,10 +344,57 @@
     loadTokens();
     if (!CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
-      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created }); renderAcct(); applyNotify(d.prefs); }
+      if (d && d.username) { setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roleReq: d.roleReq || null }); renderAcct(); applyNotify(d.prefs); }
       else if (d && d.error === 'unauthorized') { setAcc(null); openMain(false); }
     }).catch(function () {});
     setTimeout(function () { $('mfaToggle').focus(); }, 60);
+  }
+  /* ---- 角色：展示 + 申请 ---- */
+  var ROLES = ['普通用户', '认证用户', '贡献者', '版主'];
+  function roleReqOf() { return (ACC && ACC.roleReq && ACC.roleReq.status === 'pending') ? ACC.roleReq : null; }
+  function renderRole() {
+    if (!$('pcRole')) return;
+    $('pcRole').textContent = (ACC && ACC.role) || '普通用户';
+    var rq = roleReqOf(), pend = $('rolePend'), btn = $('roleApply');
+    if (rq) {
+      pend.hidden = false;
+      pend.textContent = '已提交申请：' + rq.to + '（待管理员审核，24 小时内不可重复提交）';
+      btn.disabled = true; btn.textContent = '审核中';
+      $('roleBox').hidden = true;
+    } else {
+      pend.hidden = true; btn.disabled = false; btn.textContent = '申请修改';
+    }
+  }
+  function openRoleBox() {
+    var sel = $('roleSel');
+    if (!sel.options.length) {
+      ROLES.forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; sel.appendChild(o); });
+    }
+    var cur = (ACC && ACC.role) || '普通用户';
+    Array.prototype.forEach.call(sel.options, function (o) { o.disabled = o.value === cur; });
+    for (var i = 0; i < sel.options.length; i++) { if (!sel.options[i].disabled) { sel.selectedIndex = i; break; } }
+    $('roleWhy').value = '';
+    $('roleErr').textContent = '';
+    $('roleBox').hidden = false;
+    setTimeout(function () { $('roleWhy').focus(); }, 60);
+  }
+  function submitRole() {
+    var to = $('roleSel').value, why = $('roleWhy').value.trim(), e = $('roleErr');
+    if (!to) { e.textContent = '请选择要申请的角色。'; return; }
+    if (to === ((ACC && ACC.role) || '普通用户')) { e.textContent = '这就是你当前的角色。'; return; }
+    e.textContent = ''; busy('roleGo', true);
+    post('/account/role/apply', { role: to, reason: why }, ACC.token).then(function (d) {
+      busy('roleGo', false);
+      if (d && d.ok) {
+        ACC.roleReq = d.roleReq;
+        try { localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); } catch (err) {}
+        $('roleBox').hidden = true;
+        renderRole();
+        toast('申请已提交，等管理员审核');
+        return;
+      }
+      e.textContent = ({ bad_role: '这个角色不可申请。', same_role: '这就是你当前的角色。', already_pending: '你已有一份待审核申请，请等结果或 24 小时后再提交。' })[d && d.error] || msg(d);
+    }).catch(function () { busy('roleGo', false); e.textContent = netErr(); });
   }
   function fmtTime(ts) {
     if (!ts) return '暂未记录';
@@ -405,6 +452,7 @@
     $('pcMfaDot').classList.toggle('on', mfa);
     $('pcMfaDesc').textContent = mfa ? '已配置' : '未配置';
     $('mfaToggle').textContent = mfa ? '关闭两步验证' : '启用两步验证';
+    renderRole();
     $('acctBind').hidden = !!USER;
     renderDevices();
   }
@@ -563,7 +611,7 @@
   function accDone(d, text) {
     var keep = !($('acRemember') && $('acRemember').checked === false);
     var u = $('acUser').value.trim() || d.username, m = d.email || $('acMail').value.trim() || '';
-    setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa });
+    setAcc({ name: d.username, token: d.token, email: d.email || '', mfa: !!d.mfa, role: d.role || '普通用户', roleReq: d.roleReq || null });
     closeModal();
     toast(text + d.username);
     if (!keep) { clearCred(); return; }
@@ -753,7 +801,7 @@
     if (!ACC || !CFG.proxy) return;
     post('/account/me', {}, ACC.token).then(function (d) {
       if (d && d.error === 'unauthorized') setAcc(null);              // 仅明确失效才清除；网络错误保留
-      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created });
+      else if (d && d.username) setAcc({ name: d.username, token: ACC.token, email: d.email, mfa: !!d.mfa, created: d.created, role: d.role, roleReq: d.roleReq || null });
     }).catch(function () {});
   }
   function accLogout() {
@@ -923,6 +971,9 @@
     else startSetup();
   });
   $('acctBind').addEventListener('click', function () { openMain(true); });
+  $('roleApply').addEventListener('click', function () { if ($('roleBox').hidden) openRoleBox(); else $('roleBox').hidden = true; });
+  $('roleGo').addEventListener('click', submitRole);
+  $('roleCancel').addEventListener('click', function () { $('roleBox').hidden = true; });
   $('pcEdit').addEventListener('click', function () { editing ? saveEdit() : enterEdit(); });
   $('pcCancel').addEventListener('click', exitEdit);
   $('avaUpload').addEventListener('click', function () { $('avaFile').click(); });

@@ -120,13 +120,16 @@
     var b = ev.target.closest('button[data-pane]');
     if (!b) return;
     Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['overview', 'comments', 'users', 'playlist'].forEach(function (p) {
+    ['overview', 'comments', 'users', 'roles', 'playlist'].forEach(function (p) {
       $('pane-' + p).hidden = p !== b.dataset.pane;
     });
     if (b.dataset.pane === 'comments') loadComments();
     if (b.dataset.pane === 'users') loadUsers();
+    if (b.dataset.pane === 'roles') loadRoles();
     if (b.dataset.pane === 'playlist') loadPlaylist();
   });
+
+  $('roleReload').addEventListener('click', loadRoles);
 
   /* ---------- 概览 ---------- */
   function statCard(label, value, extra) {
@@ -214,6 +217,47 @@
     }).catch(function (e) { toast(errText(e)); });
   }
 
+  /* ---------- 角色审核 ---------- */
+  function loadRoles() {
+    api('/admin/roles').then(function (d) {
+      var list = d.apps || [];
+      $('roleCount').textContent = list.length ? ('待审核 ' + list.length + ' 条') : '暂无待审核申请';
+      var tb = $('roleTable').tBodies[0]; clear(tb);
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.className = 'empty'; td0.colSpan = 6; td0.textContent = '没有待审核的角色申请';
+        tr0.appendChild(td0); tb.appendChild(tr0); return;
+      }
+      list.forEach(function (a) {
+        var tr = document.createElement('tr');
+        cell(tr, fmtTime(a.at));
+        cell(tr, a.name || a.id);
+        cell(tr, a.from || '普通用户');
+        cell(tr, a.to || '—');
+        cell(tr, a.reason || '—');
+        var td = document.createElement('td');
+        var ok = document.createElement('button');
+        ok.className = 'sm'; ok.type = 'button'; ok.textContent = '通过';
+        ok.addEventListener('click', function () { decideRole(a.id, true, ok); });
+        var no = document.createElement('button');
+        no.className = 'sm ghost'; no.type = 'button'; no.textContent = '驳回';
+        no.style.marginLeft = '6px';
+        no.addEventListener('click', function () { decideRole(a.id, false, no); });
+        td.appendChild(ok); td.appendChild(no); tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(errText(e)); });
+  }
+  function decideRole(id, approve, btn) {
+    btn.disabled = true;
+    api('/admin/roles/decision', { body: JSON.stringify({ id: id, approve: approve }) })
+      .then(function (d) {
+        toast(approve ? ('已通过，当前角色：' + (d.role || '')) : '已驳回');
+        loadRoles();
+      })
+      .catch(function (e) { btn.disabled = false; toast(errText(e)); });
+  }
+
   /* ---------- 用户 ---------- */
   function loadUsers() {
     api('/admin/users').then(function (d) {
@@ -222,7 +266,7 @@
       var tb = $('usrTable').tBodies[0]; clear(tb);
       if (!list.length) {
         var tr0 = document.createElement('tr'), td0 = document.createElement('td');
-        td0.className = 'empty'; td0.colSpan = 7; td0.textContent = '还没有注册用户';
+        td0.className = 'empty'; td0.colSpan = 6; td0.textContent = '还没有注册用户';
         tr0.appendChild(td0); tb.appendChild(tr0); return;
       }
       list.forEach(function (u) {
@@ -236,7 +280,7 @@
           tdName.appendChild(p);
         }
         cell(tr, u.email || '—');
-        cell(tr, u.phone || '—');
+        cell(tr, u.role || '普通用户');
         cell(tr, fmtTime(u.created));
         cell(tr, u.twoFA ? '已开' : '未开');
         var tdS = document.createElement('td');

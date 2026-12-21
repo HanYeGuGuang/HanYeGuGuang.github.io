@@ -94,6 +94,7 @@
       <button data-pane="overview" class="on" type="button">概览</button>
       <button data-pane="comments" type="button">评论</button>
       <button data-pane="users" type="button">用户</button>
+      <button data-pane="roles" type="button">角色</button>
       <button data-pane="playlist" type="button">歌单</button>
     </nav>
 
@@ -127,7 +128,21 @@
       </div>
       <div class="card" style="padding:6px 10px">
         <div class="scroll"><table id="usrTable">
-          <thead><tr><th>用户名</th><th>邮箱</th><th>手机</th><th>注册时间</th><th>2FA</th><th>状态</th><th></th></tr></thead>
+          <thead><tr><th>用户名</th><th>邮箱</th><th>角色</th><th>注册时间</th><th>2FA</th><th>状态</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="pane-roles" hidden>
+      <p class="note">用户在前台「我的账号 → 角色」提交申请，这里通过或驳回；通过后立即写入账号，用户刷新页面即可看到。</p>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="muted" id="roleCount">—</div>
+        <button id="roleReload" class="ghost sm" type="button">刷新</button>
+      </div>
+      <div class="card" style="padding:6px 10px">
+        <div class="scroll"><table id="roleTable">
+          <thead><tr><th>提交时间</th><th>用户</th><th>当前角色</th><th>申请角色</th><th>理由</th><th></th></tr></thead>
           <tbody></tbody>
         </table></div>
       </div>
