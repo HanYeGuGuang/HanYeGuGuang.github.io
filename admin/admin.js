@@ -378,7 +378,7 @@
           if (!confirm('驳回「' + (r.name || r.uid) + '」的开通申请？')) return;
           go.disabled = true; no.disabled = true;
           api('/admin/admins/reject', { body: JSON.stringify({ uid: r.uid }) })
-            .then(function () { toast('已驳回'); loadAdmReqs(); })
+            .then(function (d) { toast(d && d.mailed ? '已驳回，结果邮件已发给申请人' : '已驳回（申请人没留邮箱，未发信）'); loadAdmReqs(); })
             .catch(function (e) { toast(errText(e)); go.disabled = false; no.disabled = false; });
         });
         td.appendChild(lid); td.appendChild(pw); td.appendChild(go); td.appendChild(no);
