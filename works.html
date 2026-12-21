@@ -35,6 +35,8 @@
   .gate{background:var(--card);border:1px dashed #d7dce8;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
   .gate p{margin:0;color:var(--muted);font-size:13px}
   .go{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:99px;background:var(--brand);color:#fff;font-size:13px;font-weight:600}
+  .more{margin:10px 0 0}
+  .more a{font-size:12.5px;color:var(--brand)}
   .state{color:var(--muted);font-size:13.5px;padding:10px 0}
   .foot{margin-top:34px;color:#9aa3b2;font-size:11.5px;line-height:1.7;text-align:center}
 </style>
@@ -43,7 +45,7 @@
 <div class="wrap">
   <div class="top"><a class="back" href="index.html">← 返回首页</a></div>
   <h1>短视频作品</h1>
-  <p class="sub">这里汇总我在各平台发布的短视频。YouTube 与哔哩哔哩由站点定时同步，抖音与快手因平台限制只提供主页入口。</p>
+  <p class="sub">这里汇总我在各平台发布的短视频。YouTube 由站点自动同步；哔哩哔哩、抖音、快手 由站长手动精选上架。</p>
 
   <div class="plat" id="plat"></div>
   <div id="body"><p class="state">正在读取作品…</p></div>
@@ -66,7 +68,8 @@
     src.forEach(function (s) {
       var c = el('span', 'chip');
       var b = el('b', '', PLAT_NAME[s.platform] || s.label);
-      var i = el('i', '', s.status === 'ok' ? (s.items.length + ' 条已同步') : '跳转主页');
+      var n = (s.items || []).length;
+      var i = el('i', '', n ? (n + ' 条') : '跳转主页');
       c.appendChild(b); c.appendChild(i);
       c.style.cursor = 'pointer';
       c.addEventListener('click', function () { window.open(s.url, '_blank', 'noopener'); });
@@ -76,11 +79,11 @@
     src.forEach(function (s) {
       var h = el('h2');
       h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
-      var tg = el('span', 'tag', s.status === 'ok' ? '站点同步' : '主页入口');
+      var tg = el('span', 'tag', s.status === 'ok' ? '站点同步' : (s.status === 'manual' ? '手动精选' : '主页入口'));
       h.appendChild(tg);
       body.appendChild(h);
 
-      if (s.status === 'ok' && s.items.length) {
+      if (s.items && s.items.length) {
         var g = el('div', 'grid');
         s.items.forEach(function (it) {
           var a = el('a', 'card');
@@ -101,6 +104,12 @@
           g.appendChild(a);
         });
         body.appendChild(g);
+        if (s.status === 'manual') {
+          var more = el('p', 'more');
+          var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
+          ml.href = s.url; ml.target = '_blank'; ml.rel = 'noopener';
+          more.appendChild(ml); body.appendChild(more);
+        }
         return;
       }
       var gate = el('div', 'gate');

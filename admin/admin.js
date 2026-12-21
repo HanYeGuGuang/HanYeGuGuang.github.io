@@ -174,7 +174,7 @@
     var b = ev.target.closest('button[data-pane]');
     if (!b) return;
     Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['overview', 'comments', 'users', 'roles', 'admins', 'playlist'].forEach(function (p) {
+    ['overview', 'comments', 'users', 'roles', 'admins', 'playlist', 'works'].forEach(function (p) {
       $('pane-' + p).hidden = p !== b.dataset.pane;
     });
     if (b.dataset.pane === 'comments') loadComments();
@@ -182,6 +182,7 @@
     if (b.dataset.pane === 'roles') loadRoles();
     if (b.dataset.pane === 'admins') { loadAdmReqs(); loadAdmins(); }
     if (b.dataset.pane === 'playlist') loadPlaylist();
+    if (b.dataset.pane === 'works') loadWorks();
   });
 
   $('roleReload').addEventListener('click', loadRoles);
@@ -625,6 +626,91 @@
       .catch(function (e) { toast(errText(e)); })
       .then(function () { b.disabled = false; });
   });
+
+
+  /* ---------- 短视频作品（手动精选） ---------- */
+  var WK_NAME = { youtube: 'YouTube', bilibili: '哔哩哔哩', douyin: '抖音', kuaishou: '快手' };
+  var wk = [];
+
+  function wkDate(ms) {
+    if (!ms) return '';
+    var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function wkRender() {
+    var box = $('wkList'); clear(box);
+    $('wkCount').textContent = wk.length ? '共 ' + wk.length + ' 条手动作品' : '还没有手动作品';
+    if (!wk.length) {
+      var em = document.createElement('p');
+      em.className = 'muted'; em.textContent = '用上面的表单添加第一条，添加完点「保存作品」。';
+      box.appendChild(em);
+      return;
+    }
+    wk.forEach(function (it, i) {
+      var d = document.createElement('div'); d.className = 'wkitem';
+      var h = document.createElement('div'); h.className = 'wkhead';
+      var n = document.createElement('b'); n.textContent = '#' + (i + 1);
+      h.appendChild(n);
+      var pn = document.createElement('span'); pn.textContent = WK_NAME[it.platform] || it.platform;
+      h.appendChild(pn);
+      if (it.at) { var dt = document.createElement('span'); dt.textContent = wkDate(it.at); h.appendChild(dt); }
+      d.appendChild(h);
+      var a = document.createElement('a'); a.className = 'wktt';
+      a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = it.title;
+      d.appendChild(a);
+      if (it.cover) {
+        var cv = document.createElement('div'); cv.className = 'wkcv'; cv.textContent = '封面 ' + it.cover;
+        d.appendChild(cv);
+      }
+      var act = document.createElement('div'); act.className = 'wkact';
+      var up = document.createElement('button'); up.type = 'button'; up.className = 'ghost sm'; up.textContent = '↑ 上移';
+      up.disabled = i === 0;
+      up.addEventListener('click', function () { wk.splice(i - 1, 0, wk.splice(i, 1)[0]); wkRender(); });
+      var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'ghost sm'; dn.textContent = '↓ 下移';
+      dn.disabled = i === wk.length - 1;
+      dn.addEventListener('click', function () { wk.splice(i + 1, 0, wk.splice(i, 1)[0]); wkRender(); });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'ghost sm'; del.textContent = '删除';
+      del.style.color = 'var(--bad)';
+      del.addEventListener('click', function () { wk.splice(i, 1); wkRender(); });
+      act.appendChild(up); act.appendChild(dn); act.appendChild(del);
+      d.appendChild(act);
+      box.appendChild(d);
+    });
+  }
+
+  function loadWorks() {
+    api('/admin/works').then(function (d) { wk = d.items || []; wkRender(); })
+      .catch(function (e) { toast(errText(e)); });
+  }
+
+  $('wkAdd').addEventListener('click', function () {
+    var title = $('wkTitle').value.trim(), url = $('wkUrl').value.trim();
+    if (!title || !/^https?:\/\//i.test(url)) { toast('标题必填，链接要以 http(s):// 开头'); return; }
+    var at = 0;
+    if ($('wkAt').value) at = new Date($('wkAt').value + 'T00:00:00').getTime();
+    wk.unshift({
+      id: 'm' + Date.now() + Math.floor(Math.random() * 1e4),
+      platform: $('wkPlat').value,
+      title: title,
+      url: url,
+      cover: $('wkCover').value.trim(),
+      at: at || Date.now(),
+    });
+    $('wkTitle').value = ''; $('wkUrl').value = ''; $('wkCover').value = ''; $('wkAt').value = '';
+    wkRender();
+    toast('已加入列表，记得点保存');
+  });
+
+  $('wkSave').addEventListener('click', function () {
+    var b = $('wkSave'); b.disabled = true;
+    api('/admin/works', { body: JSON.stringify({ items: wk }) })
+      .then(function (d) { toast('已保存 ' + d.count + ' 条，前台已更新'); loadWorks(); })
+      .catch(function (e) { toast(errText(e)); })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('wkReload').addEventListener('click', loadWorks);
 
   /* ---------- 初始化 ---------- */
   $('cmtReload').addEventListener('click', loadComments);
