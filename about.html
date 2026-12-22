@@ -9,6 +9,25 @@
 <title>网站功能说明 · 寒夜孤光</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/style.css">
+<style>
+  /* 本页文字较多，给正文加一层玻璃卡，压在背景图上更易读 */
+  body.legal-page .doc{
+    margin-top:clamp(18px,2.4vw,30px);
+    padding:clamp(24px,3vw,44px) clamp(18px,2.6vw,40px);
+    background:rgba(15,17,21,.62);
+    border:1px solid var(--line);
+    border-radius:20px;
+    -webkit-backdrop-filter:blur(14px) saturate(1.05);
+    backdrop-filter:blur(14px) saturate(1.05);
+    box-shadow:0 24px 60px -34px rgba(0,0,0,.6)
+  }
+  @media (prefers-color-scheme: light){
+    body.legal-page .doc{background:rgba(255,255,255,.80);box-shadow:0 22px 54px -34px rgba(23,32,54,.45)}
+  }
+  @media (max-width:620px){
+    body.legal-page .doc{margin:12px 10px 24px;padding:22px 16px 30px;border-radius:16px}
+  }
+</style>
 </head>
 <body class="legal-page">
 <main class="wrap doc">
