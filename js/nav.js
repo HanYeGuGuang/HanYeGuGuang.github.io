@@ -105,7 +105,7 @@
     push('联系作者 · 邮箱与社交账号', document.getElementById('contact'), '板块');
     push('世界时钟 · 下载', document.getElementById('worldclock'), '板块');
     push('VPN 检测', document.getElementById('vpn'), '板块');
-    push('IP 查询', document.getElementById('ip'), '板块');
+    push('在线工具', document.getElementById('ip'), '板块');
     push('小游戏 · IP, PLEASE', document.getElementById('game'), '板块');
   }
 
