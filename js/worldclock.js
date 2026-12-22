@@ -126,6 +126,9 @@
       time.className = 'wc-time'; time.setAttribute('data-t', '1');
       var meta = document.createElement('div');
       meta.className = 'wc-meta'; meta.setAttribute('data-m', '1');
+      var ml1 = document.createElement('div'); ml1.setAttribute('data-l1', '1');
+      var ml2 = document.createElement('div'); ml2.setAttribute('data-l2', '1');
+      meta.appendChild(ml1); meta.appendChild(ml2);
 
       card.appendChild(head); card.appendChild(time); card.appendChild(meta);
       grid.appendChild(card);
@@ -145,15 +148,14 @@
     var cards = grid.children;
     for (var i = 0; i < cards.length && i < zones.length; i++) {
       var c = cards[i], tz = zones[i][1];
-      var t = c.querySelector('[data-t]'), m = c.querySelector('[data-m]');
-      if (!t) continue;
+      var t = c.querySelector('[data-t]');
+      var l1 = c.querySelector('[data-l1]'), l2 = c.querySelector('[data-l2]');
+      if (!t || !l1 || !l2) continue;
       var hr = hourAt(tz, d), dd = dayDiff(tz, d);
       t.textContent = hhmm(tz, d);
-      var bits = [dateLine(tz, d)];
-      if (dd === 1) bits.push('明天'); else if (dd === -1) bits.push('昨天');
-      bits.push(diffText(tz, d));
-      bits.push(hr >= 6 && hr < 18 ? '☀ 白天' : '🌙 夜里');
-      m.textContent = bits.join(' · ');
+      var day = dd === 1 ? '明天' : dd === -1 ? '昨天' : '';
+      l1.textContent = dateLine(tz, d) + (day ? ' · ' + day : '');
+      l2.textContent = diffText(tz, d) + ' · ' + (hr >= 6 && hr < 18 ? '☀ 白天' : '🌙 夜里');
       c.classList.toggle('is-night', !(hr >= 6 && hr < 18));
     }
     if (stat) stat.textContent = '共 ' + zones.length + ' 个城市 · 每秒刷新 · 时区数据来自浏览器内置时区库';
