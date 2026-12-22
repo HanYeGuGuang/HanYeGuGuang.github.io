@@ -36,7 +36,7 @@
       ['运营商 / ASN', o.isp],
       ['时区', o.tz],
       ['经纬度', o.loc],
-      ['国别', o.country]
+      ['国家/地区', o.country]
     ]);
     elNote.textContent = '查询于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) +
       ' · 数据来自公开 IP 接口（免费额度，仅供参考）；连 VPN / 代理时这里显示的是出口 IP。';

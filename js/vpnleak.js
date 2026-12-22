@@ -44,7 +44,7 @@
   row('webrtc', 'WebRTC 地址', '浏览器可能绕过代理直接暴露地址');
   row('dns', 'DNS 出口', '域名解析实际从哪里出去');
   row('tz', '时区一致性', '浏览器时区与 IP 登记时区');
-  row('lang', '语言与地区', '浏览器语言是否与 IP 国别吻合');
+  row('lang', '语言与地区', '浏览器语言是否与 IP 所属国家/地区吻合');
 
   function timeout(ms) {
     var ctl = window.AbortController ? new AbortController() : null;
@@ -219,7 +219,7 @@
       else if (lang.toLowerCase().indexOf(want) === 0) set('lang', lang + '（IP 国家 ' + cname(info.country) + '）', 'ok', '吻合');
       else {
         set('lang', lang + '（IP 国家 ' + cname(info.country) + '）', 'warn', '不吻合');
-        score.push('浏览器语言和 IP 国别不匹配，个别站点会据此判定「地区异常」');
+        score.push('浏览器语言和 IP 所属国家/地区不匹配，个别站点会据此判定「地区异常」');
       }
     }
 
