@@ -104,4 +104,30 @@
     if (e.key === 'Escape') { close(); return; }
     if (window.HG && window.HG.trapFocus) window.HG.trapFocus(box, e);
   });
+
+  /* 点二维码全屏放大，方便扫码 */
+  var zoomEl = null;
+  function closeZoom() {
+    if (zoomEl) { zoomEl.remove(); zoomEl = null; }
+  }
+  document.addEventListener('click', function (e) {
+    var img = e.target.closest && e.target.closest('.rw-qr img');
+    if (img) {
+      if (!img.naturalWidth) return;
+      closeZoom();
+      zoomEl = document.createElement('div');
+      zoomEl.className = 'rw-zoom';
+      var big = document.createElement('img');
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt || '收款码';
+      zoomEl.appendChild(big);
+      zoomEl.addEventListener('click', closeZoom);
+      document.body.appendChild(zoomEl);
+      return;
+    }
+    if (zoomEl && (zoomEl === e.target || zoomEl.contains(e.target))) closeZoom();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && zoomEl) { closeZoom(); e.stopPropagation(); }
+  });
 })();
