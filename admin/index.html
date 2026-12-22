@@ -51,6 +51,10 @@
   th{color:var(--dim);font-weight:600;font-size:12.5px;white-space:nowrap}
   td.msg{max-width:420px;word-break:break-word}
   .scroll{overflow-x:auto}
+  /* 窄屏不要把表格挤成竖排：给个下限宽度，让容器横向滚动 */
+  .scroll table{min-width:640px}
+  #usrTable{min-width:880px}
+  #usrTable .pill{white-space:nowrap}
   .pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .pill.ok{color:var(--ok);border-color:var(--ok)}
   .pill.bad{color:var(--bad);border-color:var(--bad)}
@@ -237,6 +241,6 @@
   </div>
 </div>
 <div id="toast"></div>
-<script src="admin.js?v=20261222del3"></script>
+<script src="admin.js?v=20261222del4"></script>
 </body>
 </html>
