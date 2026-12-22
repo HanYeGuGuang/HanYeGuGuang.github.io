@@ -654,6 +654,13 @@ input[type="text"],input[type="email"],input[type="password"],input[type="search
   .doc td code{white-space:nowrap}
   .doc-pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font-size:clamp(11.8px,.2vw + 11.2px,13px);line-height:1.62;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   @media (max-width:620px){ .doc-pre{white-space:pre-wrap;overflow-wrap:anywhere} }
+  .doc-more{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.05);padding:0 14px}
+  .doc-more summary{cursor:pointer;padding:12px 0;color:var(--dim);font-size:clamp(13px,.24vw + 12.4px,14.5px);list-style:none}
+  .doc-more summary::-webkit-details-marker{display:none}
+  .doc-more summary::before{content:"＋ ";color:var(--accent)}
+  .doc-more[open] summary::before{content:"－ "}
+  .doc-more summary:hover{color:var(--fg)}
+  .doc-more .doc-pre{margin:0 0 14px}
 
 
   /* 登录框「记住账号密码」 */
