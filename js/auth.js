@@ -363,13 +363,23 @@
     var rs = myRoles();
     $('pcRole').textContent = rs.join('、');
     if ($('admStat')) {
-      var isAdm = rs.indexOf('管理员') > -1, ob = $('admOpen');
-      $('admStat').hidden = !isAdm;
-      ob.hidden = !isAdm;
-      if (isAdm) {
+      var isAdm = rs.indexOf('管理员') > -1, isOwner = rs.indexOf('所有者') > -1, ob = $('admOpen');
+      var showStat = isAdm || isOwner;
+      $('admStat').hidden = !showStat;
+      ob.hidden = !showStat;
+      /* 所有者本来就是站长，后台账号不需要申请；即便历史上有过期申请也一律忽略 */
+      if (isOwner) {
+        $('admStat').textContent = '后台账号：站长账号（无需申请）';
+        ob.disabled = false;
+        ob.dataset.go = 'admin';
+        ob.textContent = '进入后台';
+      } else if (isAdm) {
+        ob.dataset.go = '';
         if (ACC.adminOpened) {
           $('admStat').textContent = '后台账号：已开通';
-          ob.hidden = true;
+          ob.disabled = false;
+          ob.dataset.go = 'admin';
+          ob.textContent = '进入后台';
         } else if (ACC.adminReq) {
           $('admStat').textContent = '后台账号：已提交申请，等站长开通';
           ob.disabled = true;
@@ -1024,6 +1034,7 @@
   $('admOpen').addEventListener('click', function () {
     if (!ACC) return;
     var b = $('admOpen');
+    if (b.dataset.go === 'admin') { location.href = '/admin/'; return; }
     b.disabled = true; b.textContent = '提交中…';
     post('/account/admin/issue', {}, ACC.token).then(function (d) {
       b.disabled = false;
