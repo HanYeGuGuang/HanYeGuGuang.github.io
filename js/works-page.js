@@ -2,6 +2,55 @@
 (function () {
   var API = 'https://api.hanyeguguang.ccwu.cc';
   var PLAT_NAME = { youtube: 'YouTube', bilibili: '哔哩哔哩', douyin: '抖音', kuaishou: '快手' };
+
+  /* ==== 站内播放 ==== */
+  function embedSrc(it) {
+    var u = it.url || '';
+    var m;
+    if (it.platform === 'youtube' || /youtu/.test(u)) {
+      m = u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+      if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0&playsinline=1';
+    }
+    if (it.platform === 'bilibili' || /bilibili\.com/.test(u)) {
+      m = u.match(/(BV[0-9A-Za-z]{10})/);
+      if (m) return 'https://player.bilibili.com/player.html?bvid=' + m[1] + '&autoplay=1&high_quality=1&danmaku=0';
+      m = u.match(/\/video\/av(\d+)/i);
+      if (m) return 'https://player.bilibili.com/player.html?aid=' + m[1] + '&autoplay=1&high_quality=1&danmaku=0';
+    }
+    if (it.platform === 'douyin' || /douyin\.com/.test(u)) {
+      m = u.match(/\/video\/(\d{8,})/);
+      if (m) return 'https://open.douyin.com/player/video?vid=' + m[1] + '&autoplay=1';
+    }
+    return null;
+  }
+
+  var modal = document.getElementById('wkModal'),
+      iframe = document.getElementById('wkIframe'),
+      mTitle = document.getElementById('wkTitle'),
+      mOut = document.getElementById('wkOut');
+
+  function closePlayer() {
+    if (!modal) return;
+    modal.classList.remove('on');
+    modal.setAttribute('aria-hidden', 'true');
+    iframe.removeAttribute('src');
+    document.documentElement.style.overflow = '';
+  }
+  function openPlayer(it, src) {
+    mTitle.textContent = it.title || '作品';
+    mOut.href = it.url;
+    iframe.src = src;
+    modal.classList.add('on');
+    modal.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+  }
+  if (modal) {
+    document.getElementById('wkClose').addEventListener('click', closePlayer);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closePlayer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
+  }
+  window.__openWork = openPlayer;
+
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 
@@ -29,7 +78,9 @@
         var g = el('div', 'wk-grid');
         s.items.forEach(function (it) {
           var a = el('a', 'card wk-card');
+          var esrc = embedSrc(it);
           a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+          if (esrc) { a.addEventListener('click', function (e) { e.preventDefault(); openPlayer(it, esrc); }); }
           var th = el('div', 'wk-thumb play');
           if (it.cover) {
             var img = new Image(); img.loading = 'lazy'; img.src = it.cover; img.alt = '';
@@ -39,6 +90,7 @@
           }
           if (it.pin) th.appendChild(el('span', 'pin', '置顶'));
           th.appendChild(el('span', 'pl', PLAT_NAME[s.platform] || s.label));
+          if (esrc) th.appendChild(el('span', 'pl wk-inpl', '站内播放'));
           a.appendChild(th);
           var cb = el('div', 'wk-body');
           cb.appendChild(el('p', 'wk-name', it.title || '（无标题）'));
