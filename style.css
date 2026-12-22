@@ -432,6 +432,26 @@
   .modal-box p{margin:0;font-size:13px;color:var(--dim)}
   .modal-x{position:absolute;top:10px;right:12px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
   .modal-x:hover{background:rgba(127,127,127,.14);color:var(--fg)}
+  /* 打赏弹窗 */
+  .rw-box{gap:10px;max-width:min(92vw,400px)}
+  .rw-lead{margin:0;font-size:13px;color:var(--dim);line-height:1.65}
+  .rw-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.08)}
+  .rw-tab{padding:7px 18px;border:1px solid transparent;border-radius:9px;background:none;color:var(--dim);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  .rw-tab:hover{color:var(--fg)}
+  .rw-tab.on{background:var(--accent);color:#fff}
+  .rw-panel{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .rw-panel[hidden]{display:none}
+  .rw-qr{width:min(62vw,236px);height:min(62vw,236px);display:grid;place-items:center;border-radius:12px;background:#fff;overflow:hidden}
+  .rw-qr img{width:100%;height:100%;object-fit:contain;display:block}
+  .rw-empty{font-size:12.5px;line-height:1.8;text-align:center;padding:0 18px;color:var(--dim)}
+  .rw-qr.is-empty{background:rgba(127,127,127,.06);border:1px dashed var(--line)}
+  .rw-note{margin:0;font-size:12.5px;color:var(--dim)}
+  .rw-copy{margin-top:2px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(127,127,127,.06);color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+  .rw-copy:hover{border-color:var(--accent);background:rgba(91,141,239,.12)}
+  .rw-copy.ok{color:#22c55e;border-color:#22c55e}
+  .rw-foot{margin:2px 0 0;font-size:11.5px;color:var(--dim);line-height:1.6}
+  .menu-panel .navlinks button.nav-solo{padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--fg);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+  .menu-panel .navlinks button.nav-solo:hover{background:rgba(127,127,127,.12);color:var(--accent)}
   .idcard{display:flex;flex-direction:column;gap:7px;background:var(--glass-fill);border:1px solid var(--glass-edge);
     border-radius:16px;padding:clamp(14px,1.4vw,18px) clamp(16px,1.6vw,20px);
     box-shadow:var(--glass-shadow);
