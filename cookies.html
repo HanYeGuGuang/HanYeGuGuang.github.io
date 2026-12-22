@@ -41,7 +41,7 @@
   <h2>三、本站不使用的 Cookie</h2>
   <ul>
     <li>没有广告 Cookie、没有联盟营销 Cookie</li>
-    <li>没有 Google Analytics、百度统计之类的第三方统计脚本；唯一例外是 Cloudflare 自带的 Web Analytics（见第五节），它不写 Cookie、只汇总访问量这类聚合指标</li>
+    <li>不接第三方<u>广告或追踪类</u>统计：没有 Google Analytics、百度统计之类的第三方统计脚本。唯一的统计是平台级的 Cloudflare Web Analytics（见第五节）——它不写 Cookie、不做跨站追踪，只汇总访问量这类聚合指标</li>
     <li>没有社交平台像素（Pixel）、没有跨站追踪器</li>
     <li>Cookie 里不存手机号，也不存两步验证密钥或恢复码</li>
     <li>不存密码，任何形式都不存（明文、Base64、加密都没有）；Cookie 与本地存储里都没有密码</li>
@@ -74,7 +74,7 @@
     <li><b>ipwho.is / ipinfo.io / api.ipify.org</b>：只有你主动点「查询 IP」时才会请求，用于显示出口 IP 与归属地；本站不记录查询结果</li>
     <li><b>Cloudflare 人机验证（Turnstile / Challenge）</b>：<code>www.hanyeguguang.ccwu.cc</code> 有全站人机验证，页面会与 Cloudflare 的验证服务交互并可能执行一段校验脚本，用来判断访问者是不是机器人；结果只决定能不能打开页面，不进入本站数据库</li>
     <li><b>Cloudflare Worker</b>：自建账号（注册/登录/两步验证）、评论、歌单、短视频作品与站内通知的中转，只在发生对应操作时请求</li>
-    <li><b>Cloudflare Web Analytics</b>：<code>www.hanyeguguang.ccwu.cc</code> 由 Cloudflare 代理，可能加载一段访问统计脚本（<code>static.cloudflareinsights.com</code>）。它不写 Cookie、不做跨站追踪，只把页面访问量、来源、性能这类聚合指标交回 Cloudflare 后台，本站同样看不到单个访客的明细</li>
+    <li><b>Cloudflare Web Analytics（平台级，非本站自建）</b>：<code>www.hanyeguguang.ccwu.cc</code> 由 Cloudflare 代理，可能加载一段访问统计脚本（<code>static.cloudflareinsights.com</code>）。它不写 Cookie、不做跨站追踪，只把页面访问量、来源、性能这类聚合指标交回 Cloudflare 后台，本站同样看不到单个访客的明细</li>
     <li><b>视频平台播放器（只在作品页点播放时加载）</b>：见下一段</li>
   </ul>
   <p>跨域请求不会带上本站的 Cookie，这些第三方也拿不到 <code>hg_consent</code> 或 <code>hg_rmb</code>。</p>
@@ -102,7 +102,7 @@
     <li>用无痕窗口访问，关闭窗口后 Cookie 与本地存储都会清空</li>
     <li>不想让作品页连第三方：别点内嵌播放器，或直接在浏览器里对 <code>youtube-nocookie.com</code>、<code>player.bilibili.com</code> 屏蔽第三方 Cookie</li>
   </ul>
-  <p>说明一下：本站目前只有「必要」和「功能」两类 Cookie，没有统计类、没有广告类，所以「仅必要」和「全部接受」在功能上没有差别——留着两个按钮，是为了以后真要加统计脚本时，你有明确的选择权。</p>
+  <p>说明一下：<b>本站自建的两类 Cookie 只有「必要」和「功能」</b>，没有统计类、没有广告类，所以「仅必要」和「全部接受」在功能上没有差别——留着两个按钮，是为了以后真要加统计脚本时，你有明确的选择权。（<code>www</code> 入口上 Cloudflare 另外写的 <code>__cf_bm</code>、<code>cf_clearance</code> 属平台级 Cookie，见第二节，不受这两个按钮影响。）</p>
 
   <h2>九、变更与联系方式</h2>
   <p>声明内容若有调整，会更新本页顶部的日期。有问题、要删数据、或者觉得哪里写得不清楚，可以发邮件到 <a href="mailto:xcnahida@126.com">xcnahida@126.com</a>，或到 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/issues" target="_blank" rel="noopener">GitHub 仓库</a> 开 Issue。</p>
