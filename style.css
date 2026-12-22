@@ -384,6 +384,8 @@
   footer .flag-ico{width:20px;height:13.3px;flex:none;vertical-align:-1px;margin-left:3px;border-radius:2px}
   footer .fmeta .f-en{font-size:11px;color:var(--dim);opacity:.75;line-height:1.7;max-width:640px;margin-inline:auto}
   footer .f-gap{height:18px;margin:0}
+  footer .fmeta .f-tip{font-size:12.5px;color:var(--dim);line-height:1.8;margin-top:2px}
+  footer .fmeta .f-tip .flinkbtn{color:var(--accent);font-weight:700;border-bottom:1px dashed currentColor;padding-bottom:1px}
   footer .f-contact{font-size:13.5px;font-weight:700;color:var(--fg)}
   footer .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
   footer .f-break{flex-basis:100%;height:0}
