@@ -519,9 +519,10 @@
         var tdRole = cell(tr, u.role || '普通用户');
         if (u.admin) {
           var ap = document.createElement('span');
-          ap.className = 'pill';
+          ap.className = 'pill' + (u.adminDisabled ? ' bad' : '');
           ap.style.marginLeft = '6px';
-          ap.textContent = '有后台账号';
+          ap.textContent = u.adminDisabled ? '后台账号已停用' : '有后台账号';
+          ap.title = '后台账号：' + (u.adminIds || []).join('、') + (u.adminDisabled ? '（全部已停用，到「管理员」页可启用或删除）' : '');
           tdRole.appendChild(ap);
         } else if ((u.role || '').indexOf('管理员') > -1) {
           var ib = document.createElement('button');
