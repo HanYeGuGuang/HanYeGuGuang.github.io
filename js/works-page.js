@@ -1,0 +1,71 @@
+/* 短视频作品页：拉 /works 接口并渲染 */
+(function () {
+  var API = 'https://api.hanyeguguang.ccwu.cc';
+  var PLAT_NAME = { youtube: 'YouTube', bilibili: '哔哩哔哩', douyin: '抖音', kuaishou: '快手' };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  fetch(API + '/works?t=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+    var src = (d && d.sources) || [];
+    var plat = document.getElementById('plat'), body = document.getElementById('body');
+    plat.innerHTML = ''; body.innerHTML = '';
+    if (!src.length) { body.appendChild(el('p', 'wk-note', '暂时拿不到作品列表，请稍后再来。')); return; }
+    src.forEach(function (s) {
+      var c = el('span', 'chip');
+      c.appendChild(el('b', '', PLAT_NAME[s.platform] || s.label));
+      var n = (s.items || []).length;
+      c.appendChild(el('i', '', n ? (n + ' 条') : '跳转主页'));
+      c.addEventListener('click', function () { window.open(s.url, '_blank', 'noopener'); });
+      plat.appendChild(c);
+    });
+
+    src.forEach(function (s) {
+      var h = el('h2', 'section');
+      h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
+      h.appendChild(el('span', 'tag', s.status === 'ok' ? '站点同步' : (s.status === 'manual' ? '手动精选' : '主页入口')));
+      body.appendChild(h);
+
+      if (s.items && s.items.length) {
+        var g = el('div', 'wk-grid');
+        s.items.forEach(function (it) {
+          var a = el('a', 'card wk-card');
+          a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+          var th = el('div', 'wk-thumb play');
+          if (it.cover) {
+            var img = new Image(); img.loading = 'lazy'; img.src = it.cover; img.alt = '';
+            img.onerror = function () { th.classList.add('play'); this.remove(); };
+            img.onload = function () { th.classList.remove('play'); };
+            th.appendChild(img);
+          }
+          if (it.pin) th.appendChild(el('span', 'pin', '置顶'));
+          th.appendChild(el('span', 'pl', PLAT_NAME[s.platform] || s.label));
+          a.appendChild(th);
+          var cb = el('div', 'wk-body');
+          cb.appendChild(el('p', 'wk-name', it.title || '（无标题）'));
+          cb.appendChild(el('div', 'wk-date', fmt(it.at)));
+          a.appendChild(cb);
+          g.appendChild(a);
+        });
+        body.appendChild(g);
+        if (s.status === 'manual') {
+          var more = el('p', 'wk-more');
+          var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
+          ml.href = s.url; ml.target = '_blank'; ml.rel = 'noopener';
+          more.appendChild(ml); body.appendChild(more);
+        }
+        return;
+      }
+      var gate = el('div', 'card wk-gate');
+      var msg = s.status === 'blocked'
+        ? ((PLAT_NAME[s.platform] || s.label) + ' 这边没法自动同步（' + (s.message || '平台限制') + '），点下面按钮直接去主页看最新。')
+        : ('暂时没同步到 ' + (PLAT_NAME[s.platform] || s.label) + ' 的作品，点下面按钮去主页。');
+      gate.appendChild(el('p', '', msg));
+      var go = el('a', 'btn', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页 →');
+      go.href = s.url; go.target = '_blank'; go.rel = 'noopener'; go.style.alignSelf = 'flex-start';
+      gate.appendChild(go);
+      body.appendChild(gate);
+    });
+  }).catch(function () {
+    document.getElementById('body').innerHTML = '<p class="wk-note">读取失败，请检查网络后刷新。</p>';
+  });
+})();
