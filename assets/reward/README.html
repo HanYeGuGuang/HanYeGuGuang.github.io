@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>打赏组件（占位页）</title>
-</head>
-<body>
-<p>此目录存放打赏二维码：<code>wechat.png</code> 与 <code>alipay.png</code>。上传后由首页「打赏作者」按钮调用。</p>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>打赏收款码</title>
+<body style="font:15px/1.8 system-ui;padding:24px;max-width:720px">
+<h1>打赏收款码目录</h1>
+<ul>
+<li><b>wechat.png</b> — 微信赞赏码（720×720，白底方形，弹窗「微信」标签用）</li>
+<li><b>alipay.png</b> — 支付宝收款码（720×720，白底方形，弹窗「支付宝」标签用）</li>
+<li><b>source/</b> — 用户提供的原始大图备份，改版时可重新裁切</li>
+</ul>
+<p>替换方式：直接覆盖同名 png（保持 1:1 白底，四周留白 ≥ 4%），再把 index.html 里的 <code>?v=</code> 版本号加一即可。</p>
+</body></html>
