@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界时钟 · 寒夜孤光的个人博客</title>
+<meta name="description" content="网页版世界时钟：一次看多个城市的当地时间、日期、与本地时差和昼夜，可自行增删城市，数据全部在浏览器里计算。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<link rel="canonical" href="https://hanyeguguang.github.io/worldclock.html">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="style.css?v=20261222wc">
+<style>
+  .pg-head{margin:0 0 clamp(18px,2vw,26px);padding-bottom:clamp(16px,1.6vw,22px);border-bottom:1px solid var(--line)}
+  .pg-title{font-size:clamp(24px,1vw + 19px,34px);font-weight:700;letter-spacing:-.4px;margin:0 0 6px}
+  .pg-sub{color:var(--dim);font-size:clamp(12.5px,.2vw + 11.8px,14px);margin:0;max-width:64ch}
+  .wc-now{display:flex;align-items:flex-end;gap:clamp(10px,1.6vw,22px);flex-wrap:wrap;
+    padding:clamp(14px,1.6vw,20px) clamp(16px,1.8vw,22px);margin:clamp(14px,1.6vw,20px) 0 0}
+  .wc-big{font-size:clamp(32px,3.4vw,52px);font-weight:700;letter-spacing:-1px;line-height:1;
+    font-variant-numeric:tabular-nums}
+  .wc-now small{display:block;color:var(--dim);font-size:clamp(11.5px,.2vw + 11px,13px);margin-top:8px}
+  .wc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:clamp(12px,1.4vw,18px) 0 0}
+  .wc-tools input{flex:1 1 220px;min-width:0;padding:9px 13px;border-radius:10px;
+    background:var(--card);border:1px solid var(--line);color:var(--fg);font-size:13px}
+  .wc-tools .btn{padding:8px 15px;font-size:12.5px;cursor:pointer;border-radius:9px;line-height:1.4}
+  .wc-grid{display:grid;gap:clamp(12px,1.3vw,18px);margin-top:clamp(14px,1.6vw,20px);
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,208px),1fr))}
+  .wc-card{padding:clamp(12px,1.2vw,16px);border-radius:14px}
+  .wc-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .wc-head b{font-size:clamp(14px,.3vw + 12.8px,16px);font-weight:600}
+  .wc-head i{font-style:normal;font-size:11px;color:var(--dim);opacity:.85}
+  .wc-del{margin-left:auto;width:22px;height:22px;line-height:1;border-radius:50%;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--dim);font-size:14px;padding:0}
+  .wc-del:hover{border-color:#ff6b6b;color:#ff6b6b}
+  .wc-time{font-size:clamp(24px,2.2vw,34px);font-weight:700;letter-spacing:-.5px;margin:8px 0 4px;
+    font-variant-numeric:tabular-nums}
+  .wc-meta{color:var(--dim);font-size:11.5px;line-height:1.55}
+  .wc-card.is-night{background-image:linear-gradient(160deg,rgba(91,141,239,.10),transparent 62%)}
+  .wc-stat{color:var(--dim);font-size:11.5px;margin:14px 0 0}
+</style>
+</head>
+<body>
+<canvas id="netCanvas" aria-hidden="true"></canvas>
+<nav class="topbar" aria-label="主导航">
+  <div class="topbar-inner">
+    <a class="tb-btn" href="index.html#ip" aria-label="返回 IP 查询" style="text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.3 5.7 12.7 7.1 7.8 12H20v2H7.8l4.9 4.9-1.4 1.4L4 12z"/></svg></a>
+    <a class="brand" href="index.html" aria-label="寒夜孤光的个人博客"><span>寒夜孤光·カンヤココウ</span></a>
+    <span aria-hidden="true"></span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="pg-head">
+    <h1 class="pg-title">世界时钟 <span class="tag">网页版</span></h1>
+    <p class="pg-sub">把 WorldClock 桌面版搬到了网页上：一次看多个城市的当地时间、日期、与本地时差和昼夜。所有计算都在你自己的浏览器里完成，不联网、不上传任何数据。</p>
+  </header>
+
+  <div class="card wc-now">
+    <div>
+      <div class="wc-big" id="wcLocal">—</div>
+      <small id="wcLocalMeta">正在读取本地时间…</small>
+    </div>
+  </div>
+
+  <div class="wc-tools">
+    <input id="wcInput" type="text" placeholder="添加城市或时区，例如 东京 / Europe/Berlin" autocomplete="off">
+    <button class="btn" type="button" id="wcAdd">添加</button>
+    <button class="btn ghost" type="button" id="wcFmt">24 小时制</button>
+    <button class="btn ghost" type="button" id="wcReset">恢复默认城市</button>
+  </div>
+
+  <div class="wc-grid" id="wcGrid"></div>
+  <p class="wc-stat" id="wcStat"></p>
+
+  <p class="foot">© 2026 HanYeGuGuang's personal blog<br>🇨🇳Leixi Town, Guixi City, Yingtan, Jiangxi Province, China<br>ZIP 335000</p>
+</main>
+
+<script src="js/particles.js?v=20261222j" defer></script>
+<script src="js/worldclock.js?v=20261222wc" defer></script>
+</body>
+</html>
