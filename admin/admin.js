@@ -517,6 +517,14 @@
         }
         cell(tr, u.email || '—');
         var tdRole = cell(tr, u.role || '普通用户');
+        if (u.master) {
+          var mp = document.createElement('span');
+          mp.className = 'pill';
+          mp.style.marginLeft = '6px';
+          mp.textContent = '主管理账号';
+          mp.title = '站长的主管理账号（环境变量里的账号密码），不走 KV 后台账号，随时可登录';
+          tdRole.appendChild(mp);
+        }
         if (u.admin) {
           var ap = document.createElement('span');
           ap.className = 'pill' + (u.adminDisabled ? ' bad' : '');
@@ -524,7 +532,7 @@
           ap.textContent = u.adminDisabled ? '后台账号已停用' : '有后台账号';
           ap.title = '后台账号：' + (u.adminIds || []).join('、') + (u.adminDisabled ? '（全部已停用，到「管理员」页可启用或删除）' : '');
           tdRole.appendChild(ap);
-        } else if ((u.role || '').indexOf('管理员') > -1) {
+        } else if (!u.master && (u.role || '').indexOf('管理员') > -1) {
           var ib = document.createElement('button');
           ib.className = 'sm ghost'; ib.type = 'button';
           ib.textContent = '开通后台账号';
