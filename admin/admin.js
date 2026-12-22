@@ -470,6 +470,24 @@
             .catch(function (e) { toast(errText(e)); tg.disabled = false; });
         });
         bar.appendChild(save); bar.appendChild(tg);
+        if (a.disabled) {
+          var de = document.createElement('button');
+          de.className = 'ghost sm danger'; de.type = 'button'; de.textContent = '删除';
+          de.style.cssText = 'white-space:nowrap;border-color:currentColor';
+          de.style.color = 'var(--bad)';
+          de.title = '立即删除这个已停用的后台账号，不再等 30 天自动清理';
+          de.addEventListener('click', function () {
+            if (!confirm('删除「' + a.name + '」的后台账号？\n\n删除后立即生效、无法恢复：对方的后台登录入口与会话一并清除，需要重新申请开通才能再进后台。')) return;
+            de.disabled = true; de.textContent = '删除中…';
+            api('/admin/admins/delete', { body: JSON.stringify({ id: a.id }) })
+              .then(function (d) {
+                toast('已删除' + (d && d.kicked ? '，并清除 ' + d.kicked + ' 个登录会话' : ''));
+                loadAdmins();
+              })
+              .catch(function (e) { toast(errText(e)); de.disabled = false; de.textContent = '删除'; });
+          });
+          bar.appendChild(de);
+        }
         td.appendChild(bar);
         tr.appendChild(td);
         tb.appendChild(tr);
