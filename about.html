@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="寒夜孤光个人博客的网站功能说明：三个入口、前台功能、账号与权限体系、管理后台、合规页面与技术架构。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="index">
+<title>网站功能说明 · 寒夜孤光</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="legal-page">
+<main class="wrap doc">
+  <p class="doc-back"><a href="/">← 返回首页</a></p>
+
+  <h1>网站功能说明</h1>
+  <p class="doc-meta">更新日期：2026 年 12 月 22 日 · 三个入口同源，功能以实际页面为准</p>
+
+  <p>本站是「个人作品集 + 内容发布 + 账号权限 + 小工具」四合一站点，由 <code>hanyeguguang.github.io</code>、<code>hanyeguguang.pages.dev</code>、<code>www.hanyeguguang.ccwu.cc</code> 三个入口提供同一套内容，账号、评论与作品数据统一存放在 Cloudflare Workers 与 KV 中。</p>
+
+  <h2>一、入口结构</h2>
+  <div class="doc-table">
+    <table>
+      <thead><tr><th scope="col">入口</th><th scope="col">地址</th><th scope="col">特点</th></tr></thead>
+      <tbody>
+        <tr><td>主站</td><td><code>www.hanyeguguang.ccwu.cc</code></td><td>自定义域，经 Cloudflare 代理与防火墙规则；国内部分运营商可能出现连接重置</td></tr>
+        <tr><td>Pages 镜像</td><td><code>hanyeguguang.pages.dev</code></td><td>Cloudflare Pages 直连，无验证挑战页，分享时最稳</td></tr>
+        <tr><td>GitHub 镜像</td><td><code>hanyeguguang.github.io</code></td><td>GitHub Pages 托管，源码仓库即站点</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>接口域名统一为 <code>api.hanyeguguang.ccwu.cc</code>（绑 Worker <code>gh-login</code>），前端所有账号、评论、作品请求都走它。</p>
+
+  <h2>二、前台功能</h2>
+  <h3>2.1 首页</h3>
+  <ul>
+    <li><b>世界时钟</b>：多时区当前时间对照。</li>
+    <li><b>项目矩阵</b>：IPO, PLEASE 的 Android 版、Windows 桌面版、Linux 终端版、iOS 版，以及 VPN 泄露检测工具，按「在维护 / 已归档」分组。</li>
+    <li><b>IP 查询工具</b>：显示当前 IP、归属地与是否经过代理，支持一键复制与刷新。</li>
+    <li><b>小游戏</b>：内置网页版小游戏入口，含 IPO, PLEASE 网页镜像。</li>
+    <li><b>友链</b>：主站、GitHub 镜像站、Pages 镜像站三条，头像统一。</li>
+    <li><b>联系作者</b>：QQ、微信、Discord、Telegram 均可点击跳转，并配二维码。</li>
+  </ul>
+
+  <h3>2.2 音乐播放器</h3>
+  <p>读取远程歌单 <code>playlist.json</code>，支持播放与暂停、上一首与下一首、进度与音量调节，歌单内容在后台维护。</p>
+
+  <h3>2.3 作品页 <code>/works</code></h3>
+  <ul>
+    <li>聚合<b>抖音、快手、B 站、YouTube</b> 四个平台的作品，卡片展示封面、标题与平台标识。</li>
+    <li><b>站内弹窗播放</b>：点卡片即在当前页弹出 16:9 播放器（YouTube 用 <code>youtube-nocookie.com/embed</code>，B 站用官方 <code>player.bilibili.com</code>），Esc 或点遮罩关闭，底部保留「去平台看」。</li>
+    <li>抖音与快手受平台限制，只跳转原站播放。</li>
+    <li>数据由后台批量粘贴链接写入，支持<b>置顶</b>；侧边栏显示作品数角标。</li>
+  </ul>
+
+  <h3>2.4 评论与加星</h3>
+  <ul>
+    <li><b>评论</b>：访客可留言，需后台审核通过后公开显示。</li>
+    <li><b>加星</b>：绑定 GitHub 账号后可为项目加星，数据记录在 <code>stars.json</code>。</li>
+  </ul>
+
+  <h2>三、账号体系</h2>
+  <ul>
+    <li>注册与登录使用<b>用户名或邮箱 + 密码 + 两步验证（TOTP）</b>，全站不涉及手机号。</li>
+    <li>登录状态由 Cookie 记住 <b>7 天</b>，仅保存账号与邮箱，<b>不保存密码</b>；首页右下角有 Cookie 提示气泡，可随时查看声明。</li>
+    <li><b>角色</b>：贡献者、所有者、管理员；一个账号最多持有 <b>3 个角色</b>，默认按当前最高权限生效。</li>
+    <li><b>权限模型</b>：所有者拥有全站权限；管理员的权限由所有者<b>逐项授予或收回</b>，共 7 个权限位：概览、评论、角色、用户、歌单、配置、账号。</li>
+    <li><b>进入后台需要两步</b>：先获得管理员角色，再申请开通后台账号，由所有者设定后台网址、登录账号与一次性密码后发出。</li>
+  </ul>
+
+  <h2>四、管理后台</h2>
+  <p>后台入口为 <code>/admin/</code>，仅对所有者与已开通的管理员开放，共 9 个模块。</p>
+  <div class="doc-table">
+    <table>
+      <thead><tr><th scope="col">模块</th><th scope="col">功能</th></tr></thead>
+      <tbody>
+        <tr><td>概览</td><td>站点状态汇总与最近操作日志（时间、作者、内容），可一键刷新</td></tr>
+        <tr><td>评论</td><td>查看、审核通过、删除访客留言</td></tr>
+        <tr><td>用户</td><td>查看用户名、邮箱、角色、注册时间与两步验证状态</td></tr>
+        <tr><td>角色</td><td>审批角色申请，通过或驳回；驳回时向申请人发送通知</td></tr>
+        <tr><td>歌单</td><td>增删曲目，维护播放器列表</td></tr>
+        <tr><td>作品</td><td>批量粘贴四平台链接、设置置顶，自动同步昵称与封面</td></tr>
+        <tr><td>管理员</td><td>处理后台开通申请，填写后台网址、账号与一次性密码发给申请人；停用的后台账号保留 30 天后自动清理</td></tr>
+        <tr><td>站点状态</td><td>查看服务与数据源的健康情况</td></tr>
+        <tr><td>操作日志</td><td>申请、审批与配置变更全程留痕</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>五、合规页面</h2>
+  <p><b>Cookie 与隐私声明</b>共 9 节：本站只写入一条 <code>hg_consent</code>（有效期 7 天）用于记住选择；统计仅使用平台级 Cloudflare Web Analytics，不写 Cookie；作品页只有在点击播放时才加载第三方播放器。详见 <a href="/cookies.html">Cookie 与隐私声明</a>。</p>
+  <p><b>版权与许可</b>已由 MIT 调整为保留所有权利：仅允许正常浏览、在本地学习查看源码以及法律允许的合理使用；转载、复用代码、搭建镜像站、二次开发和商业用途须先通过邮件取得书面同意。详见 <a href="/license.html">版权与许可</a>。</p>
+  <p>站点另含 404 页面、<code>sitemap.xml</code>、<code>robots.txt</code>、<code>_headers</code>（为 <code>/LICENSE</code> 指定纯文本类型）与全站内容安全策略（CSP）。</p>
+
+  <h2>六、技术架构</h2>
+  <ul>
+    <li><b>前端</b>：纯静态 HTML、CSS 与原生 JavaScript，不使用框架；全站统一皮肤，含粒子背景、火花动效与玻璃质感卡片。</li>
+    <li><b>托管</b>：GitHub Pages 与 Cloudflare Pages 双活，自定义域走 Cloudflare 代理。</li>
+    <li><b>后端</b>：单个 Cloudflare Worker（<code>gh-login</code>），承载账号、两步验证、评论、作品聚合与邮件发送，数据存放在 KV。</li>
+    <li><b>邮件</b>：通过 126 邮箱的 SMTP 下发验证码、审批与驳回通知，页脚品牌名为 HanYeGuGuang's personal blog。</li>
+  </ul>
+
+  <h2>七、已知限制</h2>
+  <ul>
+    <li>主站启用了全站人机验证，微信等内置浏览器可能无法通过挑战；分享时优先提供 <code>pages.dev</code> 链接。</li>
+    <li>Cloudflare 免费节点在国内部分运营商存在连接重置（<code>ERR_CONNECTION_RESET</code>），属线路原因，与站点内容无关。</li>
+    <li>B 站空间视频列表接口受平台风控，作品需由站长手动提供链接后上架。</li>
+  </ul>
+
+  <p class="doc-back"><a href="/">← 返回首页</a></p>
+</main>
+</body>
+</html>
