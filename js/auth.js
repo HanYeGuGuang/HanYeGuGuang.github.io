@@ -364,7 +364,7 @@
     $('pcRole').textContent = rs.join('、');
     if ($('admStat')) {
       var isAdm = rs.indexOf('管理员') > -1, isOwner = rs.indexOf('所有者') > -1, ob = $('admOpen');
-      var showStat = isAdm || isOwner;
+      var showStat = !!(ACC && ACC.name);   /* 只要有账号就显示这行：管理员看状态，其他人看「怎么才能开」 */
       $('admStat').hidden = !showStat;
       ob.hidden = !showStat;
       /* 所有者本来就是站长，后台账号不需要申请；即便历史上有过期申请也一律忽略 */
@@ -388,6 +388,20 @@
           $('admStat').textContent = '后台账号：未开通';
           ob.disabled = false;
           ob.textContent = '申请开通后台账号';
+        }
+      } else {
+        /* 没有管理员角色：先注册账号，再申请「管理员」角色，经所有者或有「角色」权限的管理员通过后才能申请后台账号 */
+        var rq2 = roleReqOf();
+        ob.dataset.go = '';
+        if (rq2 && [].concat(rq2.to).indexOf('管理员') > -1) {
+          $('admStat').textContent = '后台账号：管理员角色审核中，通过后才可申请';
+          ob.disabled = true;
+          ob.textContent = '等待角色审核';
+        } else {
+          $('admStat').textContent = '后台账号：需先申请并通过「管理员」角色';
+          ob.disabled = false;
+          ob.dataset.apply = 'adm';
+          ob.textContent = '申请管理员角色';
         }
       }
     }
@@ -1035,6 +1049,14 @@
     if (!ACC) return;
     var b = $('admOpen');
     if (b.dataset.go === 'admin') { location.href = '/admin/'; return; }
+    if (b.dataset.apply === 'adm') {                       /* 快捷入口：打开角色申请并预勾「管理员」 */
+      openRoleBox();
+      var box = $('rolePick');
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function (i) { if (i.value === '管理员') i.checked = true; });
+      syncPick();
+      $('roleBox').scrollIntoView({ block: 'nearest' });
+      return;
+    }
     b.disabled = true; b.textContent = '提交中…';
     post('/account/admin/issue', {}, ACC.token).then(function (d) {
       b.disabled = false;
