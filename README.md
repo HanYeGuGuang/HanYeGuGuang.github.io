@@ -43,7 +43,7 @@ python3 -m http.server 8000   # 然后打开 http://localhost:8000
 
 ## 许可
 
-MIT，见 `LICENSE`。`ip-please/`、`ipo-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
+保留所有权利，见 `LICENSE`：除正常浏览、本地学习查看与法律允许的合理使用外，任何使用（转载、复用代码、镜像、二次开发、商用）都需先取得作者书面同意。`ip-please/`、`ipo-please/` 沿用其原作者许可；`music/` 内素材版权归原权利人。
 
 ## 自建账号（注册 / 登录）
 

@@ -1,24 +1,23 @@
-MIT License
+版权所有 (c) 2026 寒夜孤光 (HanYeGuGuang)。保留所有权利。
+Copyright (c) 2026 HanYeGuGuang. All rights reserved.
 
-Copyright (c) 2026 寒夜孤光 (HanYeGuGuang)
+【中文】
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本仓库的原创内容（包括但不限于站点 HTML / CSS / JavaScript 源码、文字、排版、图片、头像与站点图标）著作权归作者所有。除下列情形外，未经作者事先书面同意，不得复制、修改、翻译、分发、再许可、部署镜像或用于商业用途：
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. 通过浏览器正常访问、阅读本站公开内容；
+2. 为个人学习目的在本地查看源码，但不得公开分发、公开部署或用于任何产品；
+3. 法律明确允许的合理使用（如评论、引用时注明出处并附原文链接）。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+如需以任何方式使用（转载文章、复用代码、搭建镜像站、二次开发、商业合作等），请先通过 xcnahida@126.com 联系作者取得书面同意，并严格按同意的范围与条件使用。未获同意而使用的，作者保留追究责任的权利。
 
-注：`ip-please/` 目录是 ctnyanya 原作 IP, PLEASE 的镜像，沿用其自带的 MIT 许可（见 ip-please/LICENSE）。
-`music/` 目录下的音频、歌词、封面版权归原权利人所有，不在上述许可范围内。
+本许可不覆盖第三方内容：
+- `ip-please/`、`ipo-please/` 是 ctnyanya 原作镜像，沿用其各自的 MIT 许可（见对应目录内的 LICENSE）；
+- `music/` 目录下的音频、歌词与封面图，版权归原权利人，仅作个人欣赏，不得再分发；
+- 页面内嵌的第三方品牌图标归其各自所有者。
+
+【English (summary)】
+
+All original content in this repository is copyright HanYeGuGuang, all rights reserved. No copying, modification, distribution, sublicensing, mirroring or commercial use is permitted without the prior written consent of the author. Normal browsing, local viewing of source code for personal study, and uses permitted by applicable law are excepted. To request permission, contact xcnahida@126.com.
+
+Third-party parts are excluded from this notice: `ip-please/` and `ipo-please/` remain under the original author's MIT license; audio, lyrics and cover art under `music/` belong to their respective rights holders.
