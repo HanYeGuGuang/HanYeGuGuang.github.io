@@ -10,5 +10,9 @@
 /*.css
   Cache-Control: no-cache, must-revalidate
 
+/LICENSE
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache, must-revalidate
+
 /admin/*
   X-Robots-Tag: noindex
