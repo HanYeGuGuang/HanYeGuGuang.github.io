@@ -557,6 +557,7 @@
         tdS.appendChild(st); tr.appendChild(tdS);
 
         var td = document.createElement('td');
+        td.setAttribute('data-l', '操作');
         if (!owner) {
           var bb = document.createElement('button');
           bb.type = 'button'; bb.className = 'ghost sm';
@@ -580,6 +581,9 @@
           td.appendChild(bb); td.appendChild(db);
         }
         tr.appendChild(td);
+        ['用户名', '邮箱', '角色', '注册时间', '2FA', '状态', '操作'].forEach(function (lb, i) {
+          if (tr.children[i] && !tr.children[i].getAttribute('data-l')) tr.children[i].setAttribute('data-l', lb);
+        });
         tb.appendChild(tr);
       });
     }).catch(function (e) { toast(errText(e)); });
