@@ -185,7 +185,9 @@
   .menu-panel .navlinks a:hover{background:rgba(127,127,127,.12);color:var(--fg)}
   .menu-panel .navlinks a.on{color:var(--accent);background:rgba(91,141,239,.14)}
   .wk-n{float:right;font-size:11px;line-height:17px;padding:0 7px;border-radius:99px;background:rgba(91,141,239,.16);color:var(--accent);font-weight:600}
-  .nav-solo{display:block;margin-top:2px}
+  .nav-solo{display:block;margin:0 0 2px}
+  .menu-panel .navlinks a.nav-solo{padding-left:12px;font-weight:600;color:var(--fg)}
+  .nav-sep{height:1px;background:var(--line);margin:10px 6px 8px;flex:none}
   .menu-group.sub{margin:2px 0 2px 8px}
   .mg-head.sub{color:var(--dim);font-size:13px;font-weight:600;padding:9px 12px 9px 20px}
   .menu-group.sub a{padding-left:28px}
