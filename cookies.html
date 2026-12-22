@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="寒夜孤光个人博客的 Cookie 与隐私声明：本站用了哪些 Cookie、哪些本地存储、涉及哪些第三方请求，以及怎么撤回同意。">
+<meta name="description" content="寒夜孤光个人博客的 Cookie 与隐私声明：本站用了哪些 Cookie、哪些本地存储、涉及哪些第三方请求（含作品页内嵌播放器），以及怎么撤回同意。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="index">
 <title>Cookie 与隐私声明 · 寒夜孤光</title>
@@ -15,7 +15,7 @@
   <p class="doc-back"><a href="/">← 返回首页</a></p>
 
   <h1>Cookie 与隐私声明</h1>
-  <p class="doc-meta">生效日期：2026 年 12 月 21 日 · 最后更新：2026 年 12 月 21 日</p>
+  <p class="doc-meta">生效日期：2026 年 12 月 21 日 · 最后更新：2026 年 12 月 22 日</p>
 
   <p>这个站点是寒夜孤光（下称「本站」）的个人博客，没有商业化运营，也不靠广告或流量分成。下面说清本站会往你的浏览器里放什么、会向谁发请求，以及你可以怎么关掉。</p>
 
@@ -29,19 +29,19 @@
         <tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">用途</th><th scope="col">有效期</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>hg_consent</code></td><td>必要 · 第一方</td><td>记住你在 Cookie 提示条上点的「全部接受」或「仅必要」，下次不再重复弹窗</td><td>7 天</td></tr>
-        <tr><td><code>hg_rmb</code></td><td>功能 · 第一方</td><td>只在你勾选「记住账号与邮箱」后写入：登录账号、注册邮箱，以及一枚 64 位十六进制的<b>自动登录令牌</b>（不是密码）。令牌在服务端只存哈希、可随时吊销，用于 30 天内免密登录</td><td>30 天</td></tr>
+        <tr><td><code>hg_consent</code></td><td>必要</td><td>记住你在 Cookie 提示条上点的「全部接受」或「仅必要」，下次不再重复弹窗</td><td>7 天</td></tr>
+        <tr><td><code>hg_rmb</code></td><td>功能</td><td>只在你勾选「记住账号与邮箱」后写入：登录账号、注册邮箱，以及一枚 64 位十六进制的<b>自动登录令牌</b>（不是密码）。令牌在服务端只存哈希、可随时吊销，用于 30 天内免密登录</td><td>30 天</td></tr>
       </tbody>
     </table>
   </div>
-  <p>本站自己只写上面这几条。<code>hg_consent</code> 取值只有 <code>all</code> 和 <code>essential</code>，不含任何标识符，不用于追踪，也不参与画像或推荐；<code>hg_rmb</code> 只有在你勾了「记住」时才存在，不勾就是空的。</p>
+  <p>表格里两条都是<b>第一方 Cookie</b>，由本站域名直接写入。本站自己只写上面这几条。<code>hg_consent</code> 取值只有 <code>all</code> 和 <code>essential</code>，不含任何标识符，不用于追踪，也不参与画像或推荐；<code>hg_rmb</code> 只有在你勾了「记住」时才存在，不勾就是空的。</p>
   <p>关于 <code>hg_rmb</code> 要说清楚它是什么、不是什么：<b>本站任何地方都不保存你的密码</b>，Cookie 里没有密码，服务端也只有密码的哈希值（不可逆）。「记住」记住的是账号、邮箱和一枚随机令牌——它只能换登录会话，不能改密码、也读不到更多资料，而且随时可吊销：取消勾选立即吊销，改密码会让所有旧令牌同时作废，服务端 30 天后自动过期。</p>
   <p>另外要说明：<code>www.hanyeguguang.ccwu.cc</code> 这一入口经过 Cloudflare 代理，Cloudflare 会写入它自己的两个 Cookie——<code>__cf_bm</code>（约 30 分钟，用于区分真人与机器人）与 <code>cf_clearance</code>（人机验证通过后写入，约 30 分钟）。这两个由 Cloudflare 签发，本站读不到、也改不了；在 <code>github.io</code> 与 <code>pages.dev</code> 两个入口上不存在。</p>
 
   <h2>三、本站不使用的 Cookie</h2>
   <ul>
     <li>没有广告 Cookie、没有联盟营销 Cookie</li>
-    <li>没有 Google Analytics、百度统计之类的第三方统计脚本</li>
+    <li>没有 Google Analytics、百度统计之类的第三方统计脚本；唯一例外是 Cloudflare 自带的 Web Analytics（见第五节），它不写 Cookie、只汇总访问量这类聚合指标</li>
     <li>没有社交平台像素（Pixel）、没有跨站追踪器</li>
     <li>Cookie 里不存手机号，也不存两步验证密钥或恢复码</li>
     <li>不存密码，任何形式都不存（明文、Base64、加密都没有）；Cookie 与本地存储里都没有密码</li>
@@ -73,26 +73,38 @@
     <li><b>GitHub API（api.github.com）</b>：首页显示仓库 Star 数时请求，只读取公开数据</li>
     <li><b>ipwho.is / ipinfo.io / api.ipify.org</b>：只有你主动点「查询 IP」时才会请求，用于显示出口 IP 与归属地；本站不记录查询结果</li>
     <li><b>Cloudflare 人机验证（Turnstile / Challenge）</b>：<code>www.hanyeguguang.ccwu.cc</code> 有全站人机验证，页面会与 Cloudflare 的验证服务交互并可能执行一段校验脚本，用来判断访问者是不是机器人；结果只决定能不能打开页面，不进入本站数据库</li>
-    <li><b>Cloudflare Worker</b>：自建账号（注册/登录/两步验证）、评论、歌单与站内通知的中转，只在发生对应操作时请求</li>
+    <li><b>Cloudflare Worker</b>：自建账号（注册/登录/两步验证）、评论、歌单、短视频作品与站内通知的中转，只在发生对应操作时请求</li>
+    <li><b>Cloudflare Web Analytics</b>：<code>www.hanyeguguang.ccwu.cc</code> 由 Cloudflare 代理，可能加载一段访问统计脚本（<code>static.cloudflareinsights.com</code>）。它不写 Cookie、不做跨站追踪，只把页面访问量、来源、性能这类聚合指标交回 Cloudflare 后台，本站同样看不到单个访客的明细</li>
+    <li><b>视频平台播放器（只在作品页点播放时加载）</b>：见下一段</li>
   </ul>
   <p>跨域请求不会带上本站的 Cookie，这些第三方也拿不到 <code>hg_consent</code> 或 <code>hg_rmb</code>。</p>
 
-  <h2>六、自建账号涉及的数据</h2>
+  <h2>六、作品页与内嵌播放器</h2>
+  <p>作品页 <code>/works</code> 汇总我在 YouTube、哔哩哔哩、抖音、快手发布的短视频。这个页面本身不写任何 Cookie、不存本地数据，但它会接触三类第三方：</p>
+  <ul>
+    <li><b>视频缩略图</b>：打开页面时，封面图直接从各平台图床加载（<code>i.ytimg.com</code>、<code>i0.hdslb.com</code>、<code>p*.douyinpic.com</code> 等），这些图床会看到你的 IP 与浏览器信息</li>
+    <li><b>内嵌播放器</b>：你点开 YouTube 或哔哩哔哩的作品卡时，页面里才会载入对应平台的官方播放器（<code>www.youtube-nocookie.com</code> 或 <code>player.bilibili.com</code>）。按平台既有做法，这些播放器可能写入它们自己的 Cookie（例如 YouTube 的 <code>PREF</code>、<code>VISITOR_INFO1_LIVE</code>，B 站的 <code>buvid3</code>、<code>b_nut</code> 等），并记录这次播放；它们属于第三方 Cookie，不在本站控制范围内，也读不到本站的 Cookie</li>
+    <li><b>抖音 / 快手的作品卡</b>：不做内嵌，点击是在新标签打开原视频页，等于你直接访问该平台</li>
+  </ul>
+  <p>也就是说：<b>只看不点，作品页不触发任何播放器请求</b>；点了内嵌播放，才等于「访问了一次那个平台」。不想要第三方 Cookie，可以不点播放器，或点卡片底部的「去平台看」在新标签里看，再或者用浏览器的第三方 Cookie 拦截。</p>
+
+  <h2>七、自建账号涉及的数据</h2>
   <p>注册需要用户名和邮箱，密码只保存哈希值（本站拿不到也看不到原文），数据存放在 Cloudflare KV，仅用于登录与证明「这个账号是你」。不注册也能浏览全站、玩游戏、用播放器。</p>
   <p>开启两步验证后会多两项：一是 TOTP 密钥（扫码或手填进验证器 App 的那串字符），二是 <b>8 个一次性恢复码</b>，用于手机丢失时代替动态码登录。恢复码只在生成时显示一次，本站只存它们的哈希值，关掉窗口就再也看不到原文，所以请当场抄下来。登录时输入的备用码用过一次即作废。</p>
   <p>账号还有一个「角色」字段，可选值共 5 个：普通用户 / 认证用户 / 贡献者 / 所有者 / 管理员，新账号默认「普通用户」，每个账号最多同时持有 3 个角色。你可以在「我的账号 → 角色」里点「申请修改」，勾选 1～3 个目标角色并写一段不超过 120 字的理由；同一时间只能有一份待审申请，提交后 24 小时内不能重复提交；这份申请连同你的用户名和邮箱会存进 Cloudflare KV，提交成功后会给你的邮箱发一封「已收到申请」的确认邮件；等站长在后台通过或驳回，通过后角色立即生效，并会再发一封结果邮件。审核最晚会在七天内完成，结果会发到你的邮箱。如果申请的角色里包含「管理员」，审核通过时只会通知你已通过，**不会**随邮件附上后台账号和密码；你需要在「我的账号 → 角色」里点「申请开通后台账号」，这一步只会向站长发一封开通申请通知，站长随后在后台**自己指定**你的登录账号和一次性密码；通过后系统会延迟 1 分钟，再把管理后台地址、登录账号、一次性密码和被赋予的权限清单发到你的邮箱（驳回时只发一封结果邮件，不含任何凭据）。密码只以加盐哈希形式保存在 Cloudflare KV，系统不保存明文，邮件发出后无法再次查看，请在首次登录时立刻改掉。提交申请、审核结果、开通后台账号这三类动作都会在站长的管理后台留下操作日志（时间、动作、账号、来源 IP 与浏览器信息）。申请记录保留约 60 天，可以随时要求删除。后台账号被「停用」后，凭据记录只在后台保留 30 天，满 30 天由系统自动删除；30 天内重新启用则计时清零、账号立即恢复可用。</p>
   <p>需要删除账号、导出数据或清掉两步验证，发邮件给下面地址即可。</p>
 
-  <h2>七、怎么撤回或调整同意</h2>
+  <h2>八、怎么撤回或调整同意</h2>
   <ul>
     <li>首页页脚的「Cookie 设置」按钮可以重新调出提示条并改写选择</li>
     <li>登录框里取消「记住账号与邮箱」的勾选：<code>hg_rmb</code> 立刻删除，服务端那枚令牌同时吊销（即使 Cookie 被别人抄走也换不到会话）</li>
     <li>浏览器设置里删除本站 Cookie，等同撤回；下次访问会重新询问</li>
     <li>用无痕窗口访问，关闭窗口后 Cookie 与本地存储都会清空</li>
+    <li>不想让作品页连第三方：别点内嵌播放器，或直接在浏览器里对 <code>youtube-nocookie.com</code>、<code>player.bilibili.com</code> 屏蔽第三方 Cookie</li>
   </ul>
   <p>说明一下：本站目前只有「必要」和「功能」两类 Cookie，没有统计类、没有广告类，所以「仅必要」和「全部接受」在功能上没有差别——留着两个按钮，是为了以后真要加统计脚本时，你有明确的选择权。</p>
 
-  <h2>八、变更与联系方式</h2>
+  <h2>九、变更与联系方式</h2>
   <p>声明内容若有调整，会更新本页顶部的日期。有问题、要删数据、或者觉得哪里写得不清楚，可以发邮件到 <a href="mailto:xcnahida@126.com">xcnahida@126.com</a>，或到 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/issues" target="_blank" rel="noopener">GitHub 仓库</a> 开 Issue。</p>
 
   <p class="doc-back"><a href="/">← 返回首页</a></p>
