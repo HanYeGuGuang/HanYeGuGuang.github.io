@@ -55,6 +55,12 @@
   .scroll table{min-width:640px}
   #usrTable{min-width:880px}
   #usrTable .pill{white-space:nowrap}
+  @media (max-width:640px){
+    /* 窄屏先藏两列次要信息，让角色与状态能看到 */
+    #usrTable{min-width:680px}
+    #usrTable th:nth-child(4),#usrTable td:nth-child(4),
+    #usrTable th:nth-child(5),#usrTable td:nth-child(5){display:none}
+  }
   .pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .pill.ok{color:var(--ok);border-color:var(--ok)}
   .pill.bad{color:var(--bad);border-color:var(--bad)}
@@ -241,6 +247,6 @@
   </div>
 </div>
 <div id="toast"></div>
-<script src="admin.js?v=20261222del4"></script>
+<script src="admin.js?v=20261222del5"></script>
 </body>
 </html>
