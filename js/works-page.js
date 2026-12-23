@@ -17,6 +17,11 @@
       title: "Nahida's Eyes ⭐ #genshinimpact",
       credit: '原作 Berita Teyvat',
       creditUrl: 'https://www.youtube.com/@BeryIceyVat'
+    },
+    'm17980455308591150': {
+      file: 'video/kuaishou-intro.mp4',
+      cover: 'video/kuaishou-intro-169.jpg',
+      title: '个人博客网站已上线，访问前先看看介绍吧'
     }
   };
 
