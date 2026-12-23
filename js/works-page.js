@@ -19,8 +19,18 @@
       creditUrl: 'https://www.youtube.com/@BeryIceyVat'
     },
     'm17980455308591150': {
-      file: 'video/kuaishou-intro.mp4',
-      cover: 'video/kuaishou-intro-169.jpg',
+      file: 'video/blog-intro.mp4',
+      cover: 'video/blog-intro-169.jpg',
+      title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
+    },
+    'douyin-blog-intro': {
+      file: 'video/blog-intro.mp4',
+      cover: 'video/blog-intro-169.jpg',
+      title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
+    },
+    'bilibili-blog-intro': {
+      file: 'video/blog-intro.mp4',
+      cover: 'video/blog-intro-169.jpg',
       title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
     }
   };
@@ -152,7 +162,8 @@
       }
       var h = el('h2', 'section');
       h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
-      h.appendChild(el('span', 'tag', s.status === 'ok' ? '站点同步' : (s.status === 'manual' ? '手动精选' : '主页入口')));
+      var hasItems = !!(s.items && s.items.length) || !!(EXTRA[s.platform] && EXTRA[s.platform].length);
+      h.appendChild(el('span', 'tag', s.status === 'ok' ? '站点同步' : (hasItems ? '手动精选' : '主页入口')));
       body.appendChild(h);
 
       if (s.items && s.items.length) {
@@ -202,7 +213,7 @@
           g.appendChild(a);
         });
         body.appendChild(g);
-        if (s.status === 'manual') {
+        if (s.status === 'manual' || s.status === 'blocked') {
           var more = el('p', 'wk-more');
           var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
           ml.href = cleanUrl(s.url); ml.target = '_blank'; ml.rel = 'noopener';
