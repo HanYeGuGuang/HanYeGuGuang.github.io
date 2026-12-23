@@ -59,6 +59,16 @@
   .wk-bar b{color:#eef1f6;font-weight:600;font-size:13.5px}
   .wk-bar a{margin-left:auto}
   .wk-x{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+  /* 站内短片（本地视频，竖屏 9:16） */
+  .clip-sec{margin:0 0 clamp(20px,2.2vw,30px)}
+  .clip-grid{display:grid;gap:clamp(12px,1.2vw,18px);margin-top:clamp(12px,1.2vw,16px);
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));max-width:560px}
+  .wk-thumb.vert{aspect-ratio:9/16}
+  .wk-modal.vid .wk-box{width:min(400px,100%)}
+  .wk-modal.vid .wk-frame{aspect-ratio:9/16;height:min(74vh,720px)}
+  .wk-video{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none}
+  .wk-modal.vid .wk-video{display:block}
+  .wk-modal.vid .wk-frame iframe{display:none}
 
 </style>
 </head>
@@ -81,19 +91,37 @@
   </header>
   <div id="body"><p class="wk-note">正在读取作品…</p></div>
 
+  <section class="clip-sec" id="clips">
+    <h2 class="section">站内短片<span class="tag">站内播放</span></h2>
+    <div class="clip-grid">
+      <a class="card wk-card" href="video/nahidas-eyes.mp4" data-clip="video/nahidas-eyes.mp4" data-title="Nahida's Eyes · Berita Teyvat">
+        <div class="wk-thumb vert">
+          <img src="video/nahidas-eyes.jpg" alt="Nahida's Eyes 短片封面" loading="lazy">
+          <span class="pl wk-inpl">站内播放</span>
+        </div>
+        <div class="wk-body">
+          <p class="wk-name">Nahida's Eyes</p>
+          <div class="wk-date">15 秒 · 原作 Berita Teyvat</div>
+        </div>
+      </a>
+    </div>
+    <p class="wk-more"><a href="https://www.youtube.com/@BeryIceyVat" target="_blank" rel="noopener">原作频道 Berita Teyvat（@BeryIceyVat）→</a></p>
+  </section>
+
   <p class="foot">© 2026 HanYeGuGuang's personal blog<br>🇨🇳Leixi Town, Guixi City, Yingtan, Jiangxi Province, China<br>ZIP 335000</p>
 </main>
 
 <div class="wk-modal" id="wkModal" aria-hidden="true">
   <div class="wk-box" role="dialog" aria-modal="true" aria-label="作品播放">
     <div class="wk-frame"><iframe id="wkIframe" title="作品播放" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      <video id="wkVideo" class="wk-video" controls playsinline preload="metadata"></video>
       <button class="wk-x" id="wkClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="wk-bar"><b id="wkTitle"></b><a class="btn" id="wkOut" target="_blank" rel="noopener">去平台看</a></div>
   </div>
 </div>
 
-<script src="js/works-page.js?v=20261222j" defer></script>
+<script src="js/works-page.js?v=20261223clip" defer></script>
 <script src="js/particles.js?v=20261222j" defer></script>
 <script src="js/spark.js?v=20261222j" defer></script>
 </body>

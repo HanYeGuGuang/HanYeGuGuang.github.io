@@ -26,22 +26,43 @@
 
   var modal = document.getElementById('wkModal'),
       iframe = document.getElementById('wkIframe'),
+      video = document.getElementById('wkVideo'),
       mTitle = document.getElementById('wkTitle'),
       mOut = document.getElementById('wkOut');
 
+  function stopAll() {
+    if (iframe) iframe.removeAttribute('src');
+    if (video) { try { video.pause(); } catch (e) {} video.removeAttribute('src'); video.load(); }
+    modal.classList.remove('vid');
+  }
   function closePlayer() {
     if (!modal) return;
     modal.classList.remove('on');
     modal.setAttribute('aria-hidden', 'true');
-    iframe.removeAttribute('src');
+    stopAll();
     document.documentElement.style.overflow = '';
   }
   function openPlayer(it, src) {
     mTitle.textContent = it.title || '作品';
     mOut.href = it.url;
+    mOut.textContent = '去平台看';
+    modal.classList.remove('vid');
     iframe.src = src;
     modal.classList.add('on');
     modal.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+  }
+  /* 站内本地视频：同一弹窗，切到 <video> 竖屏模式 */
+  function openClip(file, title) {
+    mTitle.textContent = title || '短片';
+    mOut.href = file;
+    mOut.textContent = '下载原片';
+    iframe.removeAttribute('src');
+    modal.classList.add('vid', 'on');
+    modal.setAttribute('aria-hidden', 'false');
+    video.src = file;
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () {});
     document.documentElement.style.overflow = 'hidden';
   }
   if (modal) {
@@ -50,6 +71,15 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
   }
   window.__openWork = openPlayer;
+  window.__openClip = openClip;
+
+  /* 站内短片卡片：点开在站内播放，不跳外部页面 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      openClip(a.getAttribute('data-clip'), a.getAttribute('data-title'));
+    });
+  });
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
