@@ -28,7 +28,14 @@
       iframe = document.getElementById('wkIframe'),
       video = document.getElementById('wkVideo'),
       mTitle = document.getElementById('wkTitle'),
+      mPlat = document.getElementById('wkPlat'),
       mOut = document.getElementById('wkOut');
+
+  function setPlat(txt) {
+    if (!mPlat) return;
+    mPlat.textContent = txt || '';
+    if (txt) mPlat.removeAttribute('hidden'); else mPlat.setAttribute('hidden', '');
+  }
 
   function stopAll() {
     if (iframe) iframe.removeAttribute('src');
@@ -46,6 +53,7 @@
     mTitle.textContent = it.title || '作品';
     mOut.href = it.url;
     mOut.textContent = '去平台看';
+    setPlat('');
     modal.classList.remove('vid');
     iframe.src = src;
     modal.classList.add('on');
@@ -53,8 +61,9 @@
     document.documentElement.style.overflow = 'hidden';
   }
   /* 站内本地视频：同一弹窗，切到 <video> 竖屏模式 */
-  function openClip(file, title) {
+  function openClip(file, title, plat) {
     mTitle.textContent = title || '短片';
+    setPlat(plat || '');
     mOut.href = file;
     mOut.textContent = '下载原片';
     iframe.removeAttribute('src');
@@ -77,7 +86,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      openClip(a.getAttribute('data-clip'), a.getAttribute('data-title'));
+      openClip(a.getAttribute('data-clip'), a.getAttribute('data-title'), a.getAttribute('data-plat'));
     });
   });
 

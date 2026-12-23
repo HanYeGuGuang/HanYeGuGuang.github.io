@@ -69,6 +69,11 @@
   .wk-video{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none}
   .wk-modal.vid .wk-video{display:block}
   .wk-modal.vid .wk-frame iframe{display:none}
+  /* 来源平台标记 */
+  .wk-thumb .wk-src{background:#f03;color:#fff;font-weight:600;letter-spacing:.2px}
+  .src-tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;line-height:1.5;
+    margin-right:6px;background:rgba(240,0,51,.16);color:#ff3d5e;border:1px solid rgba(240,0,51,.3)}
+  .wk-bar .src-tag{margin-right:0;vertical-align:1px}
 
 </style>
 </head>
@@ -94,14 +99,15 @@
   <section class="clip-sec" id="clips">
     <h2 class="section">站内短片<span class="tag">站内播放</span></h2>
     <div class="clip-grid">
-      <a class="card wk-card" href="video/nahidas-eyes.mp4" data-clip="video/nahidas-eyes.mp4" data-title="Nahida's Eyes ⭐ #genshinimpact">
+      <a class="card wk-card" href="video/nahidas-eyes.mp4" data-clip="video/nahidas-eyes.mp4" data-title="Nahida's Eyes ⭐ #genshinimpact" data-plat="YouTube">
         <div class="wk-thumb vert">
           <img src="video/nahidas-eyes.jpg" alt="Nahida's Eyes 短片封面" loading="lazy">
+          <span class="pin wk-src">YouTube</span>
           <span class="pl wk-inpl">站内播放</span>
         </div>
         <div class="wk-body">
           <p class="wk-name">Nahida's Eyes ⭐ #genshinimpact</p>
-          <div class="wk-date">15 秒 · 原作 Berita Teyvat</div>
+          <div class="wk-date"><span class="src-tag">YouTube</span>15 秒 · 原作 Berita Teyvat</div>
         </div>
       </a>
     </div>
@@ -117,11 +123,11 @@
       <video id="wkVideo" class="wk-video" controls playsinline preload="metadata"></video>
       <button class="wk-x" id="wkClose" type="button" aria-label="关闭">×</button>
     </div>
-    <div class="wk-bar"><b id="wkTitle"></b><a class="btn" id="wkOut" target="_blank" rel="noopener">去平台看</a></div>
+    <div class="wk-bar"><span class="src-tag" id="wkPlat" hidden></span><b id="wkTitle"></b><a class="btn" id="wkOut" target="_blank" rel="noopener">去平台看</a></div>
   </div>
 </div>
 
-<script src="js/works-page.js?v=20261223clip" defer></script>
+<script src="js/works-page.js?v=20261223src" defer></script>
 <script src="js/particles.js?v=20261222j" defer></script>
 <script src="js/spark.js?v=20261222j" defer></script>
 </body>
