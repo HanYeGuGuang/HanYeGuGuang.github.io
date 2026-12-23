@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="avatar.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.ytimg.com https://*.hdslb.com https://*.douyinpic.com https://*.douyin.com https://*.kuaishou.com; media-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.bilibili.com https://open.douyin.com; connect-src 'self' https://cloudflareinsights.com https://api.hanyeguguang.ccwu.cc https://gh-login.hanyeguguang.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="style.css?v=20261223mq">
+<link rel="stylesheet" href="style.css?v=20261223two">
 <style>
   .pg-head{margin:0 0 clamp(18px,2vw,26px);padding-bottom:clamp(16px,1.6vw,22px);border-bottom:1px solid var(--line)}
   .pg-title{font-size:clamp(24px,1vw + 19px,34px);font-weight:700;letter-spacing:-.4px;margin:0 0 6px}
@@ -75,6 +75,8 @@
     margin-right:6px;background:rgba(240,0,51,.16);color:#ff3d5e;border:1px solid rgba(240,0,51,.3)}
   .wk-bar .src-tag{margin-right:0;vertical-align:1px}
   .wk-credit{margin-top:3px}
+  .clip-grid .wk-card{cursor:pointer}
+  .wk-src-link{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(56,132,255,.35)}
 
 </style>
 </head>
@@ -92,7 +94,7 @@
 <main class="wrap">
   <header class="pg-head">
     <h1 class="pg-title">短视频作品</h1>
-    <p class="pg-sub">这里汇总我在各平台发布的短视频。YouTube 由站点自动同步；哔哩哔哩、抖音、快手 由站长手动精选上架。页底另有一段站内短片，直接在站内播放。</p>
+    <p class="pg-sub">这里汇总我在各平台发布的短视频。YouTube 由站点自动同步；哔哩哔哩、抖音、快手 由站长手动精选上架。页底还有站内短片，直接在站内播放。</p>
     <div class="chips" id="plat"></div>
   </header>
   <div id="body"><p class="wk-note">正在读取作品…</p></div>
@@ -100,7 +102,7 @@
   <section class="clip-sec" id="clips">
     <h2 class="section">站内短片<span class="tag">站内播放</span></h2>
     <div class="clip-grid">
-      <a class="card wk-card" href="video/nahidas-eyes.mp4" data-clip="video/nahidas-eyes.mp4" data-title="Nahida's Eyes ⭐ #genshinimpact" data-plat="YouTube">
+      <div class="card wk-card" data-clip="video/nahidas-eyes.mp4" data-title="Nahida's Eyes ⭐ #genshinimpact" data-plat="YouTube">
         <div class="wk-thumb vert">
           <img src="video/nahidas-eyes.jpg" alt="Nahida's Eyes 短片封面" loading="lazy">
           <span class="pin wk-src">YouTube</span>
@@ -109,11 +111,22 @@
         <div class="wk-body">
           <p class="wk-name">Nahida's Eyes ⭐ #genshinimpact</p>
           <div class="wk-date"><span class="src-tag">YouTube</span>15 秒</div>
-          <div class="wk-date wk-credit">原作 Berita Teyvat</div>
+          <div class="wk-date wk-credit">原作 <a class="wk-src-link" href="https://www.youtube.com/@BeryIceyVat" target="_blank" rel="noopener">Berita Teyvat（@BeryIceyVat）</a></div>
         </div>
-      </a>
+      </div>
+      <div class="card wk-card" data-clip="video/2026-11-23.mp4" data-title="2026年11月23日" data-plat="YouTube">
+        <div class="wk-thumb vert">
+          <img src="video/2026-11-23.jpg" alt="2026年11月23日 短片封面" loading="lazy">
+          <span class="pin wk-src">YouTube</span>
+          <span class="pl wk-inpl">站内播放</span>
+        </div>
+        <div class="wk-body">
+          <p class="wk-name">2026年11月23日</p>
+          <div class="wk-date"><span class="src-tag">YouTube</span>23 秒</div>
+          <div class="wk-date wk-credit">来源 YouTube · 站内自留</div>
+        </div>
+      </div>
     </div>
-    <p class="wk-more"><a href="https://www.youtube.com/@BeryIceyVat" target="_blank" rel="noopener">原作频道 Berita Teyvat（@BeryIceyVat）→</a></p>
   </section>
 
   <p class="foot">© 2026 HanYeGuGuang's personal blog<br>🇨🇳Leixi Town, Guixi City, Yingtan, Jiangxi Province, China<br>ZIP 335000</p>
@@ -129,7 +142,7 @@
   </div>
 </div>
 
-<script src="js/works-page.js?v=20261223src" defer></script>
+<script src="js/works-page.js?v=20261223two" defer></script>
 <script src="js/particles.js?v=20261222j" defer></script>
 <script src="js/spark.js?v=20261222j" defer></script>
 </body>

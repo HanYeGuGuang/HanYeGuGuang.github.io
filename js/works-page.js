@@ -85,6 +85,7 @@
   /* 站内短片卡片：点开在站内播放，不跳外部页面 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function (a) {
     a.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return; /* 卡内链（原作频道）优先 */
       e.preventDefault();
       openClip(a.getAttribute('data-clip'), a.getAttribute('data-title'), a.getAttribute('data-plat'));
     });
