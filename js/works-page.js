@@ -117,8 +117,16 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 
+  /* 平台分区展示顺序：快手 → 抖音 → 哔哩哔哩 → YouTube */
+  var PLAT_ORDER = ['kuaishou', 'douyin', 'bilibili', 'youtube'];
+  function byOrder(a, b) {
+    var ia = PLAT_ORDER.indexOf(a.platform), ib = PLAT_ORDER.indexOf(b.platform);
+    if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+    return ia - ib;
+  }
+
   fetch(API + '/works?t=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
-    var src = (d && d.sources) || [];
+    var src = ((d && d.sources) || []).slice().sort(byOrder);
     var plat = document.getElementById('plat'), body = document.getElementById('body');
     plat.innerHTML = ''; body.innerHTML = '';
     if (!src.length) { body.appendChild(el('p', 'wk-note', '暂时拿不到作品列表，请稍后再来。')); return; }
