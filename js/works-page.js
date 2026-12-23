@@ -213,12 +213,6 @@
           g.appendChild(a);
         });
         body.appendChild(g);
-        if (s.status === 'manual' || s.status === 'blocked') {
-          var more = el('p', 'wk-more');
-          var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
-          ml.href = cleanUrl(s.url); ml.target = '_blank'; ml.rel = 'noopener';
-          more.appendChild(ml); body.appendChild(more);
-        }
         return;
       }
       var gate = el('div', 'card wk-gate');
