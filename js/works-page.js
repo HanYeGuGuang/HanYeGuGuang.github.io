@@ -23,6 +23,17 @@
       cover: 'video/blog-intro-169.jpg',
       title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
     },
+    /* 站长把同一支介绍片也发到了 YouTube，这里仍用本站原片播放 */
+    'm17980510434782071': {
+      file: 'video/blog-intro.mp4',
+      cover: 'video/blog-intro-169.jpg',
+      title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
+    },
+    'https://youtu.be/HPqv5g-v1PU?si=MlNET-JfiavMBXnQ': {
+      file: 'video/blog-intro.mp4',
+      cover: 'video/blog-intro-169.jpg',
+      title: '个人博客网站已上线，访问前先看看介绍吧#个人博客 #博客介绍 #寒夜孤光 #カンヤココウ'
+    },
     'douyin-blog-intro': {
       file: 'video/blog-intro.mp4',
       cover: 'video/blog-intro-169.jpg',
