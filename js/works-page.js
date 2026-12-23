@@ -3,6 +3,19 @@
   var API = 'https://api.hanyeguguang.ccwu.cc';
   var PLAT_NAME = { youtube: 'YouTube', bilibili: '哔哩哔哩', douyin: '抖音', kuaishou: '快手' };
 
+  /* 站内镜像：平台作品若在本地留了同一条片子，就用本地视频播放、本地封面，
+     并可按需覆盖标题。键取作品 id（YouTube 即视频 ID），拿不到 id 时退化为 URL 匹配。 */
+  var LOCAL = {
+    'UXADRzwq4-M': {
+      file: 'video/2026-11-23.mp4',
+      cover: 'video/2026-11-23.jpg',
+      title: '足球场上的动漫头'
+    }
+  };
+  function localOf(it) {
+    return LOCAL[it.id] || LOCAL[it.url] || null;
+  }
+
   /* ==== 站内播放 ==== */
   function embedSrc(it) {
     var u = it.url || '';
@@ -117,10 +130,17 @@
       if (s.items && s.items.length) {
         var g = el('div', 'wk-grid');
         s.items.forEach(function (it) {
+          var mir = localOf(it);
+          if (mir && mir.title) it = Object.assign({}, it, { title: mir.title });
+          if (mir && mir.cover) it = Object.assign({}, it, { cover: mir.cover });
           var a = el('a', 'card wk-card');
           var esrc = embedSrc(it);
           a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
-          if (esrc) { a.addEventListener('click', function (e) { e.preventDefault(); openPlayer(it, esrc); }); }
+          if (mir) {
+            a.addEventListener('click', function (e) { e.preventDefault(); openClip(mir.file, it.title, PLAT_NAME[s.platform] || s.label); });
+          } else if (esrc) {
+            a.addEventListener('click', function (e) { e.preventDefault(); openPlayer(it, esrc); });
+          }
           var th = el('div', 'wk-thumb play');
           if (it.cover) {
             var img = new Image(); img.loading = 'lazy'; img.src = it.cover; img.alt = '';
@@ -130,7 +150,7 @@
           }
           if (it.pin) th.appendChild(el('span', 'pin', '置顶'));
           th.appendChild(el('span', 'pl', PLAT_NAME[s.platform] || s.label));
-          if (esrc) th.appendChild(el('span', 'pl wk-inpl', '站内播放'));
+          if (esrc || mir) th.appendChild(el('span', 'pl wk-inpl', '站内播放'));
           a.appendChild(th);
           var cb = el('div', 'wk-body');
           cb.appendChild(el('p', 'wk-name', it.title || '（无标题）'));
