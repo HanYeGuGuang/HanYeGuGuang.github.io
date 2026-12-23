@@ -164,6 +164,10 @@
       h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
       var hasItems = !!(s.items && s.items.length) || !!(EXTRA[s.platform] && EXTRA[s.platform].length);
       h.appendChild(el('span', 'tag', s.status === 'ok' ? '站点同步' : (hasItems ? '手动精选' : '主页入口')));
+      var go = el('a', 'wk-go', '主页看全部 →');
+      go.href = cleanUrl(s.url); go.target = '_blank'; go.rel = 'noopener';
+      go.title = '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页';
+      h.appendChild(go);
       body.appendChild(h);
 
       if (s.items && s.items.length) {
@@ -213,11 +217,6 @@
           g.appendChild(a);
         });
         body.appendChild(g);
-        /* 每个有作品的分区都给一个回平台主页的入口 */
-        var more = el('p', 'wk-more');
-        var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
-        ml.href = cleanUrl(s.url); ml.target = '_blank'; ml.rel = 'noopener';
-        more.appendChild(ml); body.appendChild(more);
         return;
       }
       var gate = el('div', 'card wk-gate');
