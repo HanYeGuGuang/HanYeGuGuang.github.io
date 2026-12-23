@@ -20,16 +20,8 @@
     }
   };
 
-  /* 接口里没有、但要并进某个平台分区的作品（留了原片、站内播放） */
-  var EXTRA = {
-    youtube: [{
-      id: 'nahidas-eyes',
-      platform: 'youtube',
-      title: "Nahida's Eyes ⭐ #genshinimpact",
-      url: 'https://www.youtube.com/@BeryIceyVat',
-      at: Date.UTC(2025, 9, 27)
-    }]
-  };
+  /* 站内补充条目统一放 js/works-extra.js，角标与作品页共用 */
+  var EXTRA = window.HG_WORKS_EXTRA || {};
   function localOf(it) {
     return LOCAL[it.id] || LOCAL[it.url] || null;
   }
