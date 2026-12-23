@@ -184,7 +184,6 @@
   .menu-panel .navlinks a{padding:10px 12px 10px 20px;border-radius:12px;font-size:14px;color:var(--dim)}
   .menu-panel .navlinks a:hover{background:rgba(127,127,127,.12);color:var(--fg)}
   .menu-panel .navlinks a.on{color:var(--accent);background:rgba(91,141,239,.14)}
-  .wk-n{float:right;font-size:11px;line-height:17px;padding:0 7px;border-radius:99px;background:rgba(91,141,239,.16);color:var(--accent);font-weight:600}
   .nav-solo{display:block;margin:0 0 2px}
   .menu-panel .navlinks a.nav-solo{padding-left:12px;font-weight:600;color:var(--fg)}
   .nav-sep{height:1px;background:var(--line);margin:10px 6px 8px;flex:none}
