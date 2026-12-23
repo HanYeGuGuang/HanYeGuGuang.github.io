@@ -719,8 +719,21 @@
       .catch(function (e) { toast(errText(e)); });
   }
 
+  /* 平台分享文案里常夹着「该作品在快手被播放过…」和用引号代替的话题标签，
+     入库前统一清掉，避免作品卡标题出现一长串垃圾文本 */
+  function cleanShareTitle(t) {
+    t = String(t || '');
+    t = t.replace(/\s*该作品在[^\s]*?被播放过[\s\S]*$/, '');
+    t = t.replace(/\s*点击链接[，,]?打开【[^】]*】直接观看[！!]?/g, '');
+    t = t.replace(/\s*点击链接[\s\S]*$/, '');
+    t = t.replace(/["“”]/g, ' #');
+    t = t.replace(/\s+/g, ' ');
+    t = t.replace(/^[\s#|｜\-–—:：,，]+/, '').replace(/[\s#|｜\-–—:：,，]+$/, '');
+    return t;
+  }
+
   $('wkAdd').addEventListener('click', function () {
-    var title = $('wkTitle').value.trim(), url = $('wkUrl').value.trim();
+    var title = cleanShareTitle($('wkTitle').value), url = $('wkUrl').value.trim();
     if (!title || !/^https?:\/\//i.test(url)) { toast('标题必填，链接要以 http(s):// 开头'); return; }
     var at = 0;
     if ($('wkAt').value) at = new Date($('wkAt').value + 'T00:00:00').getTime();
@@ -749,8 +762,7 @@
       var m = line.match(/https?:\/\/[^\s|]+/i);
       if (!m) { skipped++; return; }
       var url = m[0];
-      var title = line.replace(url, '').replace(/[|｜]+$/, '').trim();
-      title = title.replace(/^[|｜\-–—:：]+/, '').trim();
+      var title = cleanShareTitle(line.replace(url, ''));
       if (!title) title = url;
       if (title.length > 120) title = title.slice(0, 120);
       wk.unshift({
