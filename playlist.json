@@ -39,6 +39,13 @@
       "url": "music/xingzhuizhuimeng.ogg",
       "pic": "music/xingzhuizhuimeng.jpg",
       "lrc": "music/xingzhuizhuimeng.lrc"
+    },
+    {
+      "name": "未命名片段",
+      "artist": "未知",
+      "url": "music/wuming-pianduan.ogg",
+      "pic": "music/wuming-pianduan.jpg",
+      "lrc": ""
     }
   ]
 }
