@@ -159,11 +159,10 @@
     plat.innerHTML = ''; body.innerHTML = '';
     if (!src.length) { body.appendChild(el('p', 'wk-note', '暂时拿不到作品列表，请稍后再来。')); return; }
     src.forEach(function (s) {
-      var c = el('span', 'chip');
+      var c = el('span', 'chip static');
       c.appendChild(el('b', '', PLAT_NAME[s.platform] || s.label));
       var n = (s.items || []).length + ((EXTRA[s.platform] || []).length);
       c.appendChild(el('i', '', n ? (n + ' 条') : '跳转主页'));
-      c.addEventListener('click', function () { window.open(cleanUrl(s.url), '_blank', 'noopener'); });
       plat.appendChild(c);
     });
 
