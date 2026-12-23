@@ -15,7 +15,7 @@
     { file: 'music/huiyipinhaogeini-wangerlang.mp3', name: '把回忆拼好给你', artist: '王贰浪', cover: 'music/huiyipinhaogeini-wangerlang.jpg' },
     { file: 'music/muxuhuixiang.mp3', name: '暮色回响', artist: '吉星出租', cover: 'music/muxuhuixiang.jpg' },
     { file: 'music/xingzhuizhuimeng.mp3', name: '星河追梦 (Beyond the Stars)', artist: '三角洲行动', cover: 'music/xingzhuizhuimeng.jpg' },
-    { file: 'music/nahidas-eyes.mp3', name: "Nahida's Eyes", artist: 'Berita Teyvat', cover: 'music/nahidas-eyes.jpg' }
+    { file: 'music/nahidas-eyes.mp3', name: "Nahida's Eyes ⭐ #genshinimpact", artist: 'Berita Teyvat', cover: 'music/nahidas-eyes.jpg' }
   ];
 
   /* 歌单来源：MetingJS 兼容接口（custom-meting-api 的 /api/playlist 就是这种格式，
