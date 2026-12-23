@@ -10,7 +10,25 @@
       file: 'video/2026-11-23.mp4',
       cover: 'video/2026-11-23.jpg',
       title: '足球场上的动漫头'
+    },
+    'nahidas-eyes': {
+      file: 'video/nahidas-eyes.mp4',
+      cover: 'video/nahidas-eyes.jpg',
+      title: "Nahida's Eyes ⭐ #genshinimpact",
+      credit: '原作 Berita Teyvat',
+      creditUrl: 'https://www.youtube.com/@BeryIceyVat'
     }
+  };
+
+  /* 接口里没有、但要并进某个平台分区的作品（留了原片、站内播放） */
+  var EXTRA = {
+    youtube: [{
+      id: 'nahidas-eyes',
+      platform: 'youtube',
+      title: "Nahida's Eyes ⭐ #genshinimpact",
+      url: 'https://www.youtube.com/@BeryIceyVat',
+      at: Date.UTC(2025, 9, 27)
+    }]
   };
   function localOf(it) {
     return LOCAL[it.id] || LOCAL[it.url] || null;
@@ -115,13 +133,16 @@
     src.forEach(function (s) {
       var c = el('span', 'chip');
       c.appendChild(el('b', '', PLAT_NAME[s.platform] || s.label));
-      var n = (s.items || []).length;
+      var n = (s.items || []).length + ((EXTRA[s.platform] || []).length);
       c.appendChild(el('i', '', n ? (n + ' 条') : '跳转主页'));
       c.addEventListener('click', function () { window.open(s.url, '_blank', 'noopener'); });
       plat.appendChild(c);
     });
 
     src.forEach(function (s) {
+      if (EXTRA[s.platform] && EXTRA[s.platform].length) {
+        s = Object.assign({}, s, { items: (s.items || []).concat(EXTRA[s.platform]) });
+      }
       var h = el('h2', 'section');
       h.appendChild(document.createTextNode(PLAT_NAME[s.platform] || s.label));
       h.appendChild(el('span', 'tag', s.status === 'ok' ? '站点同步' : (s.status === 'manual' ? '手动精选' : '主页入口')));
@@ -155,6 +176,17 @@
           var cb = el('div', 'wk-body');
           cb.appendChild(el('p', 'wk-name', it.title || '（无标题）'));
           cb.appendChild(el('div', 'wk-date', fmt(it.at)));
+          if (mir && mir.credit) {
+            var cd = el('div', 'wk-date wk-credit', '原作 ');
+            if (mir.creditUrl) {
+              var cl = el('a', 'wk-src-link', mir.credit.replace(/^原作\s*/, ''));
+              cl.href = mir.creditUrl; cl.target = '_blank'; cl.rel = 'noopener';
+              cd.appendChild(cl);
+            } else {
+              cd.textContent = mir.credit;
+            }
+            cb.appendChild(cd);
+          }
           a.appendChild(cb);
           g.appendChild(a);
         });
