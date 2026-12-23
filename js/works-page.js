@@ -13,7 +13,7 @@
     },
     'nahidas-eyes': {
       file: 'video/nahidas-eyes.mp4',
-      cover: 'video/nahidas-eyes.jpg',
+      cover: 'video/nahidas-eyes-169.jpg',
       title: "Nahida's Eyes ⭐ #genshinimpact",
       credit: '原作 Berita Teyvat',
       creditUrl: 'https://www.youtube.com/@BeryIceyVat'
