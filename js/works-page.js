@@ -115,6 +115,8 @@
   });
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  /* 后台手动粘贴的链接常带分享文案，取其中第一个真正的网址 */
+  function cleanUrl(u) { var m = String(u || '').match(/https?:\/\/[^\s"'\)）]+/); return m ? m[0] : (u || ''); }
   function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 
   /* 平台分区展示顺序：快手 → 抖音 → 哔哩哔哩 → YouTube */
@@ -135,7 +137,7 @@
       c.appendChild(el('b', '', PLAT_NAME[s.platform] || s.label));
       var n = (s.items || []).length + ((EXTRA[s.platform] || []).length);
       c.appendChild(el('i', '', n ? (n + ' 条') : '跳转主页'));
-      c.addEventListener('click', function () { window.open(s.url, '_blank', 'noopener'); });
+      c.addEventListener('click', function () { window.open(cleanUrl(s.url), '_blank', 'noopener'); });
       plat.appendChild(c);
     });
 
@@ -156,18 +158,22 @@
           if (mir && mir.cover) it = Object.assign({}, it, { cover: mir.cover });
           var a = el('a', 'card wk-card');
           var esrc = embedSrc(it);
-          a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+          a.href = cleanUrl(it.url); a.target = '_blank'; a.rel = 'noopener';
           if (mir) {
             a.addEventListener('click', function (e) { e.preventDefault(); openClip(mir.file, it.title, PLAT_NAME[s.platform] || s.label); });
           } else if (esrc) {
             a.addEventListener('click', function (e) { e.preventDefault(); openPlayer(it, esrc); });
           }
           var th = el('div', 'wk-thumb play');
+          var platName = PLAT_NAME[s.platform] || s.label || '视频';
+          function placeholder() { th.classList.add('noimg'); if (!th.querySelector('.ph')) th.appendChild(el('span', 'ph', platName)); }
           if (it.cover) {
             var img = new Image(); img.loading = 'lazy'; img.src = it.cover; img.alt = '';
-            img.onerror = function () { th.classList.add('play'); this.remove(); };
+            img.onerror = function () { this.remove(); placeholder(); };
             img.onload = function () { th.classList.remove('play'); };
             th.appendChild(img);
+          } else {
+            placeholder();
           }
           if (it.pin) th.appendChild(el('span', 'pin', '置顶'));
           th.appendChild(el('span', 'pl', PLAT_NAME[s.platform] || s.label));
@@ -194,7 +200,7 @@
         if (s.status === 'manual') {
           var more = el('p', 'wk-more');
           var ml = el('a', '', '去 ' + (PLAT_NAME[s.platform] || s.label) + ' 主页看全部 →');
-          ml.href = s.url; ml.target = '_blank'; ml.rel = 'noopener';
+          ml.href = cleanUrl(s.url); ml.target = '_blank'; ml.rel = 'noopener';
           more.appendChild(ml); body.appendChild(more);
         }
         return;

@@ -33,6 +33,9 @@
     display:flex;align-items:center;justify-content:center}
   .wk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .wk-thumb.play:before{content:"▶";font-size:24px;color:var(--dim)}
+  .wk-thumb.noimg{background:linear-gradient(135deg,rgba(91,141,239,.22),rgba(140,110,190,.18))}
+  .wk-thumb.noimg:before{display:none}
+  .wk-thumb .ph{font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--dim);opacity:.8}
   .wk-thumb .pl{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;
     padding:2px 8px;border-radius:99px}
   .wk-thumb .pin{position:absolute;left:8px;top:8px;background:var(--accent);color:#fff;font-size:10.5px;
@@ -114,7 +117,7 @@
 </div>
 
 <script src="js/works-extra.js?v=20261223x" defer></script>
-<script src="js/works-page.js?v=20261224ord" defer></script>
+<script src="js/works-page.js?v=20261224img" defer></script>
 <script src="js/particles.js?v=20261222j" defer></script>
 <script src="js/spark.js?v=20261222j" defer></script>
 </body>
