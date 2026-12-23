@@ -196,10 +196,27 @@
     elListBox.innerHTML = html;
   }
 
+  /* 曲名太长时在播放条内来回滚动，避免只剩「…」 */
+  function fitName(text) {
+    elName.classList.remove('mq');
+    elName.textContent = text;
+    elName.title = text;
+    var room = elName.clientWidth;
+    if (!room || elName.scrollWidth <= room + 2) return;
+    var sp = document.createElement('i');
+    sp.textContent = text;
+    elName.textContent = '';
+    elName.appendChild(sp);
+    elName.classList.add('mq');
+    var shift = sp.scrollWidth - elName.clientWidth;
+    elName.style.setProperty('--mpx', -shift + 'px');
+    elName.style.setProperty('--mpdur', Math.max(7, Math.round(shift / 18)) + 's');
+  }
+
   function paint() {
     var s = LIST[idx];
     elCover.src = s.cover; elCover.alt = s.name;
-    elName.textContent = s.name; elArtist.textContent = s.artist;
+    fitName(s.name); elArtist.textContent = s.artist;
     elPlayIco.setAttribute('d', audio.paused ? ICON_PLAY : ICON_PAUSE);
     elPlay.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
     mp.classList.toggle('playing', !audio.paused);
