@@ -1,0 +1,47 @@
+name: bump-ui-version
+# 临时工作流：把 index.html 里 js/ui.js 的版本查询串从 20261222j 改为 20261230d，
+# 提交后立即用 wrangler 发布，避免手机端旧缓存拿不到新版加载器。执行完即删除本文件。
+on:
+  push:
+    paths:
+      - .github/workflows/bump-ui-version.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - name: 改写版本串
+        run: |
+          set -euo pipefail
+          grep -n 'js/ui.js?v=' index.html
+          sed -i 's#js/ui.js?v=20261222j#js/ui.js?v=20261230d#g' index.html
+          grep -n 'js/ui.js?v=' index.html
+          if grep -q '20261222j' index.html; then echo '::error::旧版本串仍在，未改动'; exit 1; fi
+
+      - name: 提交并推送
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          if git diff --cached --quiet; then echo '无改动，跳过提交'; exit 0; fi
+          git commit -m 'fix(ui): ui.js 版本查询串提到 20261230d，强制刷新手机端旧缓存'
+          git push origin HEAD:main
+
+      - name: 发布到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: c7e96e49d3bcc1e54805b7d976ab70d6
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@3 pages deploy . --project-name hanyeguguang --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
