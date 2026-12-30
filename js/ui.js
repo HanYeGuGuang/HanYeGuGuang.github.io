@@ -91,3 +91,21 @@
     });
   });
 })();
+
+/* AI 助手：自行注入组件（站点 CSP 只允许同源脚本，配置走 data-*，无需任何内联脚本） */
+(function () {
+  if (window.__hyggAiLoader) return;
+  window.__hyggAiLoader = true;
+  if (document.querySelector('script[src*="ai-chat"]')) return;
+  var s = document.createElement('script');
+  s.src = 'js/ai-chat.js?v=20261230a';
+  s.async = true;
+  s.dataset.endpoint = '/api/ai/chat';
+  s.dataset.dockSelector = '#mp';
+  s.dataset.dockSize = '46';
+  s.dataset.dockGap = '10';
+  s.dataset.title = '寒夜孤光 · AI 助手';
+  s.dataset.subtitle = '由 AMD Radeon 云算力驱动';
+  s.dataset.model = 'Qwen3.8-Flash-Next';
+  document.body.appendChild(s);
+})();
