@@ -1,4 +1,5 @@
 name: deploy
+# 触发基线：2026-12-30（CLOUDFLARE_API_TOKEN 已配置，首次自动部署验证）
 # 只在 main 推送时发布到 Cloudflare Pages。
 # 该项目是直传模式（控制台里没有 Git 连接），所以由这个工作流补上「push 即上线」；
 # 只在生产分支触发，不产生任何预览构建。
