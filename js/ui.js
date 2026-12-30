@@ -96,9 +96,11 @@
 (function () {
   if (window.__hyggAiLoader) return;
   window.__hyggAiLoader = true;
+  // *.github.io 是纯静态镜像，没有 Pages Functions，注入了也点不开，直接跳过
+  if (/\.github\.io$/i.test(location.hostname)) return;
   if (document.querySelector('script[src*="ai-chat"]')) return;
   var s = document.createElement('script');
-  s.src = 'js/ai-chat.js?v=20261230a';
+  s.src = 'js/ai-chat.js?v=20261230b';
   s.async = true;
   s.dataset.endpoint = '/api/ai/chat';
   s.dataset.dockSelector = '#mp';
