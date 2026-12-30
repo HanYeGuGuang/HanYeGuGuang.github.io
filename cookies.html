@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="寒夜孤光个人博客的 Cookie 与隐私声明：本站用了哪些 Cookie、哪些本地存储、涉及哪些第三方请求（含作品页内嵌播放器），以及怎么撤回同意。">
+<meta name="description" content="寒夜孤光个人博客的 Cookie 与隐私声明：本站用了哪些 Cookie、哪些本地存储、涉及哪些第三方请求（含作品页内嵌播放器与站内 AI 助手的算力上游），以及怎么撤回同意。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="index">
 <title>Cookie 与隐私声明 · 寒夜孤光</title>
@@ -15,7 +15,7 @@
   <p class="doc-back"><a href="/">← 返回首页</a></p>
 
   <h1>Cookie 与隐私声明</h1>
-  <p class="doc-meta">生效日期：2026 年 12 月 21 日 · 最后更新：2026 年 12 月 22 日</p>
+  <p class="doc-meta">生效日期：2026 年 12 月 21 日 · 最后更新：2026 年 12 月 30 日</p>
 
   <p>这个站点是寒夜孤光（下称「本站」）的个人博客，没有商业化运营，也不靠广告或流量分成。下面说清本站会往你的浏览器里放什么、会向谁发请求，以及你可以怎么关掉。</p>
 
@@ -46,6 +46,7 @@
     <li>Cookie 里不存手机号，也不存两步验证密钥或恢复码</li>
     <li>不存密码，任何形式都不存（明文、Base64、加密都没有）；Cookie 与本地存储里都没有密码</li>
     <li>账号、邮箱与自动登录令牌只在你主动勾选「记住」时写入 <code>hg_rmb</code>，不勾则完全不写</li>
+    <li>站内 AI 助手<b>不写任何 Cookie</b>，对话记录只存在浏览器本地存储（见第八节）</li>
   </ul>
 
   <h2>四、浏览器本地存储（localStorage）</h2>
@@ -60,12 +61,13 @@
         <tr><td><code>hg_token</code> / <code>hg_acc</code></td><td>自建账号登录后的会话令牌、用户名与邮箱；不登录则不存在</td><td>自建账号登录</td></tr>
         <tr><td><code>hg_profile</code></td><td>你自己改的显示昵称、简介、头像（缩小成 96×96 的图片）与预设头像底色；只存在本机，换设备不会同步</td><td>我的账号 → 编辑资料</td></tr>
         <tr><td><code>hg_stars_v1</code></td><td>各仓库 Star 数的缓存，1 小时过期，避免频繁请求 GitHub</td><td>首页 Star 计数</td></tr>
+        <tr><td><code>hygg-ai-chat</code></td><td>站内 AI 助手的对话记录（最近若干轮问答），换设备不同步；面板里可一键清空</td><td>站内 AI 助手</td></tr>
         <tr><td><code>ip-please-lang</code> / <code>ip-please-save-v1</code></td><td>游戏《IP, PLEASE》的语言选择与存档</td><td>游戏页</td></tr>
         <tr><td><code>ipo-please-lang</code> / <code>ipo-please-save-v1</code></td><td>游戏《IPO, PLEASE》的语言选择与存档</td><td>游戏页</td></tr>
       </tbody>
     </table>
   </div>
-  <p>在浏览器里清除本站的网站数据，这些内容会一起消失；游戏存档也随之清空，属于预期行为。</p>
+  <p>在浏览器里清除本站的网站数据，这些内容会一起消失；游戏存档与 AI 对话记录也随之清空，属于预期行为。</p>
 
   <h2>五、会向哪些第三方发出请求</h2>
   <ul>
@@ -74,8 +76,9 @@
     <li><b>ipwho.is / ipinfo.io / api.ipify.org</b>：只有你主动点「查询 IP」时才会请求，用于显示出口 IP 与归属地；本站不记录查询结果</li>
     <li><b>Cloudflare 人机验证（Turnstile / Challenge）</b>：<code>www.hanyeguguang.ccwu.cc</code> 有全站人机验证，页面会与 Cloudflare 的验证服务交互并可能执行一段校验脚本，用来判断访问者是不是机器人；结果只决定能不能打开页面，不进入本站数据库</li>
     <li><b>Cloudflare Worker</b>：自建账号（注册/登录/两步验证）、评论、歌单、短视频作品与站内通知的中转，只在发生对应操作时请求</li>
+    <li><b>AMD Radeon 开发者云（<code>developer.amd.com.cn</code>）</b>：只有你在站内 AI 助手里发消息时才会请求，见第八节</li>
     <li><b>Cloudflare Web Analytics（平台级，非本站自建）</b>：<code>www.hanyeguguang.ccwu.cc</code> 由 Cloudflare 代理，可能加载一段访问统计脚本（<code>static.cloudflareinsights.com</code>）。它不写 Cookie、不做跨站追踪，只把页面访问量、来源、性能这类聚合指标交回 Cloudflare 后台，本站同样看不到单个访客的明细</li>
-    <li><b>视频平台播放器（只在作品页点播放时加载）</b>：见下一段</li>
+    <li><b>视频平台播放器（只在作品页点播放时加载）</b>：见第六节</li>
   </ul>
   <p>跨域请求不会带上本站的 Cookie，这些第三方也拿不到 <code>hg_consent</code> 或 <code>hg_rmb</code>。</p>
 
@@ -94,17 +97,28 @@
   <p>账号还有一个「角色」字段，可选值共 5 个：普通用户 / 认证用户 / 贡献者 / 所有者 / 管理员，新账号默认「普通用户」，每个账号最多同时持有 3 个角色。你可以在「我的账号 → 角色」里点「申请修改」，勾选 1～3 个目标角色并写一段不超过 120 字的理由；同一时间只能有一份待审申请，提交后 24 小时内不能重复提交；这份申请连同你的用户名和邮箱会存进 Cloudflare KV，提交成功后会给你的邮箱发一封「已收到申请」的确认邮件；等站长在后台通过或驳回，通过后角色立即生效，并会再发一封结果邮件。审核最晚会在七天内完成，结果会发到你的邮箱。如果申请的角色里包含「管理员」，审核通过时只会通知你已通过，<b>不会</b>随邮件附上后台账号和密码；你需要在「我的账号 → 角色」里点「申请开通后台账号」，这一步只会向站长发一封开通申请通知，站长随后在后台<b>自己指定</b>你的登录账号和一次性密码；通过后系统会延迟 1 分钟，再把管理后台地址、登录账号、一次性密码和被赋予的权限清单发到你的邮箱（驳回时只发一封结果邮件，不含任何凭据）。密码只以加盐哈希形式保存在 Cloudflare KV，系统不保存明文，邮件发出后无法再次查看，请在首次登录时立刻改掉。提交申请、审核结果、开通后台账号这三类动作都会在站长的管理后台留下操作日志（时间、动作、账号、来源 IP 与浏览器信息）。申请记录保留约 60 天，可以随时要求删除。后台账号被「停用」后，凭据记录只在后台保留 30 天，满 30 天由系统自动删除；30 天内重新启用则计时清零、账号立即恢复可用。</p>
   <p>需要删除账号、导出数据或清掉两步验证，发邮件给下面地址即可。</p>
 
-  <h2>八、怎么撤回或调整同意</h2>
+  <h2>八、站内 AI 助手涉及的数据</h2>
+  <ul>
+    <li><b>你输入的内容</b>：提问与对话上下文会随请求发到本站边缘代理（同源路径 <code>/api/ai/*</code>），再由代理转发给 <b>AMD Radeon 开发者云</b>的 OpenAI 兼容接口用于生成回答。这条链路之外不进任何地方：代理层不写访问日志、不存对话，本站数据库里也没有你的聊天内容。</li>
+    <li><b>站点检索</b>：为了让回答贴合本站，代理会把公开页面切块后的摘要（16 段，全部来自公开页面，不含任何访客数据）预先算成向量存在 Cloudflare KV；每次提问按相似度取最相关的 4 段随请求发出，所以上游会看到这几段公开文本。</li>
+    <li><b>不发送的东西</b>：不发送你的账号、邮箱、密码、<code>hg_consent</code>、<code>hg_rmb</code> 或其它本站 Cookie，也不读你的浏览历史。</li>
+    <li><b>限流计数</b>：为防止滥用，边缘按 Cloudflare 的 <code>CF-Connecting-IP</code> 记「这一小时用了几次」（键名形如 <code>rl:小时序号:IP</code>），<b>约 1 小时后自动过期</b>；这项计数不用于统计、画像，也不与其它数据关联。</li>
+    <li><b>对话记录</b>：默认只存在你本机的 <code>hygg-ai-chat</code>（localStorage），换设备不同步；面板里有「清空对话」，清完即从本机删除。</li>
+    <li><b>回答的性质</b>：由第三方模型生成，可能出错。涉及版本号、平台支持这类事实，请以站内原文与仓库为准。</li>
+  </ul>
+
+  <h2>九、怎么撤回或调整同意</h2>
   <ul>
     <li>首页页脚的「Cookie 设置」按钮可以重新调出提示条并改写选择</li>
     <li>登录框里取消「记住账号与邮箱」的勾选：<code>hg_rmb</code> 立刻删除，服务端那枚令牌同时吊销（即使 Cookie 被别人抄走也换不到会话）</li>
     <li>浏览器设置里删除本站 Cookie，等同撤回；下次访问会重新询问</li>
+    <li>不用 AI 助手就不用管：它不写 Cookie；想连本机记录一起清掉，在面板里点「清空对话」，或删除本站数据里的 <code>hygg-ai-chat</code></li>
     <li>用无痕窗口访问，关闭窗口后 Cookie 与本地存储都会清空</li>
     <li>不想让作品页连第三方：别点内嵌播放器，或直接在浏览器里对 <code>youtube-nocookie.com</code>、<code>player.bilibili.com</code> 屏蔽第三方 Cookie</li>
   </ul>
   <p>说明一下：<b>本站自建的两类 Cookie 只有「必要」和「功能」</b>，没有统计类、没有广告类，所以「仅必要」和「全部接受」在功能上没有差别——留着两个按钮，是为了以后真要加统计脚本时，你有明确的选择权。（<code>www</code> 入口上 Cloudflare 另外写的 <code>__cf_bm</code>、<code>cf_clearance</code> 属平台级 Cookie，见第二节，不受这两个按钮影响。）</p>
 
-  <h2>九、变更与联系方式</h2>
+  <h2>十、变更与联系方式</h2>
   <p>声明内容若有调整，会更新本页顶部的日期。有问题、要删数据、或者觉得哪里写得不清楚，可以发邮件到 <a href="mailto:xcnahida@126.com">xcnahida@126.com</a>，或到 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/issues" target="_blank" rel="noopener">GitHub 仓库</a> 开 Issue。</p>
 
   <p class="doc-back"><a href="/">← 返回首页</a></p>
