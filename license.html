@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="寒夜孤光个人博客的版权与许可说明：站点内容保留所有权利，使用前需获得作者书面同意；游戏镜像沿用原作者许可，音乐与图片版权归原权利人。">
+<meta name="description" content="寒夜孤光个人博客的版权与许可说明：站点内容与 AI 助手代码保留所有权利，使用前需获得作者书面同意；游戏镜像沿用原作者许可，音乐、图片与模型服务版权归各自权利人。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="index">
 <title>版权与许可 · 寒夜孤光</title>
@@ -15,12 +15,12 @@
   <p class="doc-back"><a href="/">← 返回首页</a></p>
 
   <h1>版权与许可</h1>
-  <p class="doc-meta">生效日期：2026 年 12 月 22 日 · 对应仓库 commit 见 GitHub</p>
+  <p class="doc-meta">生效日期：2026 年 12 月 22 日 · 最后更新：2026 年 12 月 30 日 · 对应仓库 commit 见 GitHub</p>
 
   <p>本站（<code>hanyeguguang.github.io</code>、<code>hanyeguguang.pages.dev</code>、<code>www.hanyeguguang.ccwu.cc</code> 三个入口同源）是我个人的非商业博客。下面说清哪些内容是我原创、用之前要不要先问我，哪些来自别人、版权归谁。</p>
 
   <h2>一、原创内容：保留所有权利</h2>
-  <p>本站的原创部分——站点 HTML / CSS / JavaScript 源码、文字、排版、照片、头像与站点图标——著作权归我所有，<b>保留所有权利</b>。完整条款见仓库根目录的 <a href="/LICENSE">LICENSE</a> 文件，中文原文如下：</p>
+  <p>本站的原创部分——站点 HTML / CSS / JavaScript 源码、文字、排版、照片、头像与站点图标，以及站内 AI 助手的前端组件与边缘代理代码——著作权归我所有，<b>保留所有权利</b>。完整条款见仓库根目录的 <a href="/LICENSE">LICENSE</a> 文件，中文原文如下：</p>
   <pre class="doc-pre">版权所有 (c) 2026 寒夜孤光 (HanYeGuGuang)。保留所有权利。
 
 本仓库的原创内容著作权归作者所有。除下列情形外，未经作者事先书面同意，不得复制、修改、翻译、分发、再许可、部署镜像或用于商业用途：
@@ -49,6 +49,7 @@
         <tr><td><code>music/</code></td><td>音频、歌词、封面图</td><td>版权归原权利人，<b>不在本许可范围内</b>，仅作个人欣赏用途，请勿再分发</td></tr>
         <tr><td><code>assets/</code>、<code>bg-*.jpg</code>、<code>avatar.*</code></td><td>背景插画、头像、站点图标</td><td>本人作品或已获授权使用，保留所有权利</td></tr>
         <tr><td><code>js/qr.js</code></td><td>二维码生成库</td><td>见同目录 <code>qr.LICENSE.txt</code></td></tr>
+        <tr><td><code>js/ai-chat.js</code>、<code>ai/ai-proxy.js</code>、<code>_worker.js</code></td><td>站内 AI 助手的前端组件、边缘代理与 Pages Functions 入口</td><td>本人原创代码，<b>保留所有权利</b>，不在任何开源许可下；未获书面同意不得复用或据此搭建同类服务</td></tr>
         <tr><td>页面内嵌 SVG 图标</td><td>GitHub、Cloudflare 等品牌图标</td><td>各自商标归其所有者，仅用于标识与致谢</td></tr>
       </tbody>
     </table>
@@ -56,9 +57,12 @@
 
   <h2>三、内容版权</h2>
   <p>站内文章、随笔、照片与短视频作品（含标题与描述）由我创作，<b>保留所有权利</b>。转载、摘编或用于训练用途前请先联系；带上原文链接的引用与分享不受限制。</p>
+  <p>站内 AI 助手返回的回答由第三方大模型实时生成，<b>不视为我的原创作品</b>，也不代表我的观点；如需引用，请标注「由站内 AI 生成」，并结合站内原文自行校对。</p>
 
   <h2>四、第三方服务</h2>
   <p>站点托管在 GitHub Pages 与 Cloudflare Pages，接口跑在 Cloudflare Workers。这些服务本身的条款与许可归各自提供方，与本页的版权声明无关。</p>
+  <p>站内 AI 助手的算力与模型由 <b>AMD Radeon 开发者云</b>提供（OpenAI 兼容接口），底层模型包括 Qwen、GLM、DeepSeek 等，其准确性、可用性与内容责任按各自服务条款处理，本站不对模型输出作任何担保。</p>
+  <p>同源接口 <code>/api/ai/*</code> 仅供应本站页面内的助手组件调用，<b>禁止</b>当作公共 API 批量调用、二次分发、嵌入第三方站点，或用于爬取与模型训练；发现滥用会直接封禁并可能变更路径。</p>
 
   <h2>五、联系方式</h2>
   <p>许可相关疑问、想复用某段代码但不确定范围，或认为某处内容侵犯了你的权利，发邮件到 <a href="mailto:xcnahida@126.com">xcnahida@126.com</a>，或到 <a href="https://github.com/HanYeGuGuang/HanYeGuGuang.github.io/issues" target="_blank" rel="noopener">GitHub 仓库</a> 开 Issue，我会尽快处理。</p>
