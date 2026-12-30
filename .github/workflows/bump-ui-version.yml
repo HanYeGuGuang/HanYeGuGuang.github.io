@@ -17,15 +17,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
 
       - name: 改写版本串
         run: |
           set -euo pipefail
-          grep -n 'js/ui.js?v=' index.html
+          echo '--- 改前 ---'; grep -n 'js/ui.js?v=' index.html
           sed -i 's#js/ui.js?v=20261222j#js/ui.js?v=20261230d#g' index.html
-          grep -n 'js/ui.js?v=' index.html
+          echo '--- 改后 ---'; grep -n 'js/ui.js?v=' index.html
           if grep -q '20261222j' index.html; then echo '::error::旧版本串仍在，未改动'; exit 1; fi
 
       - name: 提交并推送
@@ -36,7 +37,11 @@ jobs:
           git add index.html
           if git diff --cached --quiet; then echo '无改动，跳过提交'; exit 0; fi
           git commit -m 'fix(ui): ui.js 版本查询串提到 20261230d，强制刷新手机端旧缓存'
-          git push origin HEAD:main
+          echo '--- 尝试推送 ---'
+          if ! git push origin HEAD:main; then
+            echo '::error::git push 被拒。几乎都因仓库 Settings → Actions → General → Workflow permissions 仍为 Read repository contents，请改为 Read and write permissions 后重跑本工作流。'
+            exit 1
+          fi
 
       - name: 发布到 Cloudflare Pages
         env:
