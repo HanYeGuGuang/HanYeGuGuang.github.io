@@ -1,0 +1,39 @@
+name: deploy
+# 只在 main 推送时发布到 Cloudflare Pages。
+# 该项目是直传模式（控制台里没有 Git 连接），所以由这个工作流补上「push 即上线」；
+# 只在生产分支触发，不产生任何预览构建。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository_owner == 'HanYeGuGuang'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - name: 发布到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::warning::未配置 CLOUDFLARE_API_TOKEN，跳过部署（仓库 Settings → Secrets and variables → Actions 添加后即生效）"
+            exit 0
+          fi
+          npx --yes wrangler@3 pages deploy . \
+            --project-name hanyeguguang \
+            --branch main \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-dirty=true
