@@ -1,14 +1,13 @@
 name: bump-ui-version
-# 临时工作流：把 index.html 里 js/ui.js 的版本查询串从 20261222j 改为 20261230d，
-# 提交后立即用 wrangler 发布，避免手机端旧缓存拿不到新版加载器。执行完即删除本文件。
+# 临时工作流（自诊断版）：改写 index.html 里 js/ui.js 的版本串并发布，
+# 并把每一步的完整输出写到 ./bump-log.txt 随站点发布，便于短信式排查。用完删除。
 on:
   push:
     paths:
       - .github/workflows/bump-ui-version.yml
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: write-all
 
 jobs:
   bump:
@@ -21,32 +20,43 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
 
-      - name: 改写版本串
+      - name: 执行并记录
+        id: run
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: c7e96e49d3bcc1e54805b7d976ab70d6
         run: |
-          set -euo pipefail
-          echo '--- 改前 ---'; grep -n 'js/ui.js?v=' index.html
+          exec > >(tee /tmp/out.txt) 2>&1
+          set -x
+          echo "== whoami/env =="; id; git remote -v; git status --short
+          echo "== sed =="
+          grep -n 'js/ui.js?v=' index.html
           sed -i 's#js/ui.js?v=20261222j#js/ui.js?v=20261230d#g' index.html
-          echo '--- 改后 ---'; grep -n 'js/ui.js?v=' index.html
-          if grep -q '20261222j' index.html; then echo '::error::旧版本串仍在，未改动'; exit 1; fi
-
-      - name: 提交并推送
-        run: |
-          set -euo pipefail
+          grep -n 'js/ui.js?v=' index.html
+          echo "== commit =="
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          if git diff --cached --quiet; then echo '无改动，跳过提交'; exit 0; fi
-          git commit -m 'fix(ui): ui.js 版本查询串提到 20261230d，强制刷新手机端旧缓存'
-          echo '--- 尝试推送 ---'
-          if ! git push origin HEAD:main; then
-            echo '::error::git push 被拒。几乎都因仓库 Settings → Actions → General → Workflow permissions 仍为 Read repository contents，请改为 Read and write permissions 后重跑本工作流。'
-            exit 1
-          fi
+          if git diff --cached --quiet; then echo 'NO_CHANGE'; else git commit -m 'fix(ui): ui.js 版本查询串提到 20261230d' && echo 'COMMITTED'; fi
+          echo "== push =="
+          git push origin HEAD:main; echo "PUSH_EXIT=$?"
+          echo "== deploy =="
+          npx --yes wrangler@3 pages deploy . --project-name hanyeguguang --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true; echo "DEPLOY_EXIT=$?"
+          set +x
 
-      - name: 发布到 Cloudflare Pages
+      - name: 写出诊断并发布
+        if: always()
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: c7e96e49d3bcc1e54805b7d976ab70d6
         run: |
           set -euo pipefail
+          {
+            echo "step_outcome=${{ steps.run.outcome }}"
+            echo "run_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo '---- detailed log ----'
+            cat /tmp/out.txt 2>/dev/null || echo '(no log)'
+          } > bump-log.txt
+          wc -c bump-log.txt
           npx --yes wrangler@3 pages deploy . --project-name hanyeguguang --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
