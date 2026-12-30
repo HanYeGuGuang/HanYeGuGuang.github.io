@@ -2,6 +2,7 @@ name: deploy
 # 只在 main 推送时发布到 Cloudflare Pages。
 # 该项目是直传模式（控制台里没有 Git 连接），所以由这个工作流补上「push 即上线」；
 # 只在生产分支触发，不产生任何预览构建。
+# 缺 secret 时不再静默跳过，而是直接失败，避免「以为部署了其实没部署」。
 on:
   push:
     branches: [main]
@@ -23,17 +24,39 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
 
-      - name: 发布到 Cloudflare Pages
+      - name: 检查部署凭据
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            echo "::warning::未配置 CLOUDFLARE_API_TOKEN，跳过部署（仓库 Settings → Secrets and variables → Actions 添加后即生效）"
-            exit 0
+            echo "::error::未配置 CLOUDFLARE_API_TOKEN，部署已中止。请到仓库 Settings → Secrets and variables → Actions → New repository secret，新建名为 CLOUDFLARE_API_TOKEN 的令牌（需 Pages:Edit 权限），保存后重跑本工作流（Actions → deploy → Re-run jobs）。在此之前线上不会自动更新，需本地手动 wrangler 发布。"
+            exit 1
           fi
+
+      - name: 发布到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: c7e96e49d3bcc1e54805b7d976ab70d6
+        run: |
+          set -euo pipefail
           npx --yes wrangler@3 pages deploy . \
             --project-name hanyeguguang \
             --branch main \
             --commit-hash "$GITHUB_SHA" \
             --commit-dirty=true
+
+      - name: 线上冒烟检查
+        run: |
+          set -uo pipefail
+          code=""
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L https://hanyeguguang.pages.dev/about.html || true)
+            echo "第 $i 次：about.html → ${code}"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::部署后 5 次探测 about.html 均未返回 200（最后：${code}），请到 Cloudflare Pages 控制台核对部署状态。"
+            exit 1
+          fi
